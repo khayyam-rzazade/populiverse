@@ -1342,18 +1342,67 @@ $pv-faint: #6E6E6B;       // choices that match nothing, and the hint in the sea
   overflow: hidden;
 }
 
-// Search and order
+// Search, the Name and Surname boxes, and order. On a phone the four stand one
+// under the other; from md the two name boxes share a row of their own; from lg
+// all of them stand in one row.
 .pv-lib-bar {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "search"
+    "names"
+    "order";
   gap: 1rem 2.5rem;
   align-items: end;
   padding-bottom: 1.75rem;
 }
 
+.pv-lib-searchfield {
+  grid-area: search;
+}
+
+.pv-lib-names {
+  grid-area: names;
+}
+
+.pv-lib-orderfield {
+  grid-area: order;
+}
+
+// Name and Surname, with the one line that explains them underneath
+.pv-lib-names {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  align-items: end;
+}
+
+.pv-lib-hint {
+  grid-column: 1 / -1;
+  margin: -0.25rem 0 0;
+  color: $pv-muted;
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
 @include media-breakpoint-up(md) {
   .pv-lib-bar {
     grid-template-columns: minmax(0, 1fr) 15rem;
+    grid-template-areas:
+      "search order"
+      "names  names";
+  }
+
+  .pv-lib-names {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .pv-lib-bar {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) 13rem;
+    grid-template-areas: "search names order";
+    align-items: start;
   }
 }
 

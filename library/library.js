@@ -8,6 +8,7 @@
  *
  * What a visitor can do:
  *   - search in titles, authors, journals, abstracts and tags;
+ *   - narrow by the name and the surname of an author or an editor;
  *   - filter by approach, topic, region, country, method, type, year, journal
  *     and open access (inside one group the choices add up; across groups a
  *     work must fit all of them);
@@ -60,7 +61,8 @@
   var taxonomy = {};                // from library.json
   var label = {};                   // tag -> name shown
   var works = [];                   // the works, prepared for searching
-  var state = { q: "", sort: "author", from: null, to: null, oa: false, sel: {} };
+  var state = { q: "", name: "", surname: "", nameTerm: null, surnameTerm: null,
+                sort: "author", from: null, to: null, oa: false, sel: {} };
   var shown = PAGE_SIZE;
   var ui = {};                      // the parts of the page that get updated
 
@@ -93,6 +95,20 @@
       .replace(/\u0131/g, "i").replace(/\u00df/g, "ss").replace(/\u00f8/g, "o").replace(/\u0142/g, "l");
   }
 
+  // Runs of blanks become one blank, and letters and digits only. Both are for
+  // the Name and the Surname boxes, so that "de  Vreese" and "De Vreese" are one
+  // and the same, and a dot or a hyphen inside a name does not stand in the way.
+  function spacedOut(s) { return s.replace(/\s+/g, " ").trim(); }
+
+  function tightened(s) { return s.replace(/[^0-9a-z]+/g, ""); }
+
+  // The first word of a name: "Jean-Marie" and "J.-M." both begin at "jean" and "j".
+  function firstWord(s) {
+    var parts = s.split(/[^0-9a-z]+/);
+    for (var i = 0; i < parts.length; i++) if (parts[i]) return parts[i];
+    return "";
+  }
+
   function idOf(tag) { return tag.slice(tag.indexOf(":") + 1); }
 
   function nameOf(tag) { return label[tag] || idOf(tag); }
@@ -107,7 +123,8 @@
       (taxonomy[k].tags || []).forEach(function (t) { label[t.tag] = t.label; });
     });
     works = (data.entries || []).map(function (e, i) {
-      var people = (e.authors || []).concat(e.editors || []).map(function (p) {
+      var who = (e.authors || []).concat(e.editors || []);
+      var people = who.map(function (p) {
         return [p.given, p.family].filter(Boolean).join(" ");
       });
       var tags = [].concat(e.approach || [], e.topic || [], e.region || [], e.country || [], e.method || []);
@@ -115,6 +132,7 @@
       return {
         e: e,
         order: i,                                   // library.json is sorted by author, then year
+        names: who.map(onePerson),                  // for the Name and Surname boxes
         year: typeof e.year === "number" ? e.year : null,
         journal: journal,
         values: {
@@ -207,6 +225,101 @@
     }
   }
 
+  // ------------------------------------------------ the Name and Surname boxes
+  //
+  // The search box above looks everywhere. These two look at the people of a work
+  // only, its authors and its editors.
+  //   Surname  what was typed starts the surname, or starts any word of it, so
+  //            that "Kaltwasser" finds Rovira Kaltwasser, "Kessel" finds Van Kessel
+  //            and "Pose" finds Rodríguez-Pose. Zotero holds the same person now
+  //            under the whole surname and now under its last word.
+  //   Name     the first name starts with what was typed, and a first name and
+  //            its initial count as the same, because Zotero holds some people by
+  //            an initial alone ("S. Destradi" beside "Sandra Destradi"). When a
+  //            name opens with initials, the first full word after them is a first
+  //            name too: "Erdem" finds S. Erdem Aytaç.
+  // With both boxes filled, one and the same person has to answer both: a work by
+  // Sandra Smith and John Destradi is not a work of Sandra Destradi.
+
+  // The folding of the search box, and three things more that names need: the
+  // letters that carry no accent to take off (Đ, æ, œ), and the marks nobody sees
+  // or types (a soft hyphen, a blank of no width) that sit inside a few names.
+  // Kept apart from fold(), so that the search box stays exactly as it was.
+  function foldName(s) {
+    return fold(String(s === null || s === undefined ? "" : s).replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, ""))
+      .replace(/\u0111/g, "d").replace(/\u00e6/g, "ae").replace(/\u0153/g, "oe");
+  }
+
+  // One author or editor, folded once when the page loads, so that a letter typed
+  // in either box costs no more than a comparison.
+  //   tails  the surname from each of its words on: "van kessel" and "kessel".
+  //          The first is always the surname whole, as it stands.
+  //   given  the first word of the given name
+  //   also   the first full word after opening initials, when there is one
+  function onePerson(p) {
+    var family = foldName(p.family), given = foldName(p.given);
+    var tails = [{ spaced: spacedOut(family), tight: tightened(family) }];
+    var re = /[0-9a-z]+/g, m, first = true, rest;
+    while ((m = re.exec(family))) {
+      if (first) { first = false; continue; }             // the whole surname is there already
+      rest = family.slice(m.index);
+      tails.push({ spaced: spacedOut(rest), tight: tightened(rest) });
+    }
+    var words = given.split(/[^0-9a-z]+/).filter(Boolean), also = "", i;
+    if (words.length > 1 && words[0].length === 1) {
+      for (i = 1; i < words.length; i++) if (words[i].length > 1) { also = words[i]; break; }
+    }
+    return { tails: tails, given: words.length ? words[0] : "", also: also };
+  }
+
+  // What was typed, ready to be matched with. A box with no letter and no digit
+  // in it (a stray dot, a blank) narrows nothing and is left out.
+  function term(typed) {
+    var f = foldName(typed);
+    if (!tightened(f)) return null;
+    return { word: firstWord(f), spaced: spacedOut(f), tight: tightened(f) };
+  }
+
+  // The second try, on letters and digits alone, is what lets an ordinary hyphen
+  // find the hyphen of another kind that many surnames carry in Zotero.
+  function surnameHit(p, t) {
+    var i, tail;
+    for (i = 0; i < p.tails.length; i++) {
+      tail = p.tails[i];
+      if (tail.spaced.indexOf(t.spaced) === 0) return true;
+      if (tail.tight && tail.tight.indexOf(t.tight) === 0) return true;
+    }
+    return false;
+  }
+
+  function nameHit(p, t) {
+    if (!p.given) return false;
+    if (p.given.indexOf(t.word) === 0) return true;
+    if (p.given.length === 1 && t.word.indexOf(p.given) === 0) return true;
+    return !!p.also && p.also.indexOf(t.word) === 0;
+  }
+
+  // Does one and the same person of this work answer both boxes?
+  function peopleFit(w, name, surname) {
+    var list = w.names, i, p;
+    for (i = 0; i < list.length; i++) {
+      p = list[i];
+      if (name && !nameHit(p, name)) continue;
+      if (surname && !surnameHit(p, surname)) continue;
+      return true;
+    }
+    return false;
+  }
+
+  // What the two boxes hold, kept beside the words themselves so that the works
+  // are gone through once a change, not once a work.
+  function setPeople(name, surname) {
+    state.name = name;
+    state.surname = surname;
+    state.nameTerm = term(name);
+    state.surnameTerm = term(surname);
+  }
+
   // ---------------------------------------------------------------- the page address
 
   function emptySelection() {
@@ -220,6 +333,7 @@
     var years = works.map(function (w) { return w.year; }).filter(Boolean);
     // The search travels as "search=": Quarto's own site search uses "q=" and removes it.
     state.q = (p.get("search") || "").trim();
+    setPeople((p.get("name") || "").trim(), (p.get("surname") || "").trim());
     state.sort = SORTS.some(function (s) { return s[0] === p.get("sort"); }) ? p.get("sort") : "author";
     state.oa = p.get("oa") === "1";
     var from = parseInt(p.get("from"), 10), to = parseInt(p.get("to"), 10);
@@ -239,6 +353,9 @@
   function addressQuery() {
     var parts = [];
     if (state.q) parts.push("search=" + encodeURIComponent(state.q));
+    // a box that narrows nothing (a lone dot) is not a filter and stays out of the link
+    if (state.nameTerm) parts.push("name=" + encodeURIComponent(state.name));
+    if (state.surnameTerm) parts.push("surname=" + encodeURIComponent(state.surname));
     TAG_KEYS.forEach(function (k) {
       if (state.sel[k].size) {
         parts.push(k + "=" + Array.from(state.sel[k]).map(function (t) { return encodeURIComponent(idOf(t)); }).join(","));
@@ -261,7 +378,8 @@
   function activeCount() {
     var n = 0;
     Object.keys(state.sel).forEach(function (k) { n += state.sel[k].size; });
-    return n + (state.from ? 1 : 0) + (state.to ? 1 : 0) + (state.oa ? 1 : 0) + (state.q ? 1 : 0);
+    return n + (state.from ? 1 : 0) + (state.to ? 1 : 0) + (state.oa ? 1 : 0) + (state.q ? 1 : 0)
+             + (state.nameTerm ? 1 : 0) + (state.surnameTerm ? 1 : 0);
   }
 
   // ---------------------------------------------------------------- filtering
@@ -274,6 +392,7 @@
       var terms = fold(state.q).split(/\s+/).filter(Boolean);
       for (i = 0; i < terms.length; i++) if (w.text.indexOf(terms[i]) < 0) return false;
     }
+    if ((state.nameTerm || state.surnameTerm) && !peopleFit(w, state.nameTerm, state.surnameTerm)) return false;
     for (k in state.sel) {
       set = state.sel[k];
       if (k === skip || !set.size) continue;
@@ -394,7 +513,7 @@
           var open = abstract.hidden;
           abstract.hidden = !open;
           ev.currentTarget.setAttribute("aria-expanded", open ? "true" : "false");
-          ev.currentTarget.textContent = open ? "Hide abstract" : "Abstract";
+          ev.currentTarget.textContent = open ? "Hide Abstract" : "Abstract";
           if (!open) return;                         // it was just closed
           if (e.abstract) { abstract.textContent = e.abstract; return; }
           abstract.textContent = waitingText();
@@ -524,6 +643,7 @@
 
   function clearAll() {
     state.q = ""; state.from = null; state.to = null; state.oa = false;
+    setPeople("", "");
     state.sel = emptySelection();
     refresh(true);
   }
@@ -557,7 +677,8 @@
                               placeholder: "Type to narrow" });
     var more = el("button", { type: "button", class: "pv-lib-link pv-lib-showall" });
     var none = el("p", { class: "pv-lib-nomatch", text: "Nothing matches.", hidden: true });
-    var n = ui.narrow[key] = { q: "", all: false, input: input, more: more, none: none, options: options, noun: noun };
+    var n = ui.narrow[key] = { q: "", all: false, input: input, more: more, none: none, options: options,
+                               noun: noun, Noun: noun.charAt(0).toUpperCase() + noun.slice(1) };
     var timer = null;
     input.addEventListener("input", function () {
       window.clearTimeout(timer);
@@ -600,7 +721,7 @@
       for (i = 0; i < n.options.length; i++) n.options[i].row.hidden = false;
       seen = n.options.length;
       n.more.hidden = false;
-      n.more.textContent = "Show fewer";
+      n.more.textContent = "Show Fewer";
     } else {
       var line = cutoff(n.options, NARROW_TOP), room = NARROW_TOP;
       for (i = 0; i < n.options.length; i++) {
@@ -612,7 +733,7 @@
         if (show) seen++;
       }
       n.more.hidden = n.options.length <= NARROW_TOP;
-      n.more.textContent = "Show all " + n.options.length + " " + n.noun;
+      n.more.textContent = "Show All " + n.options.length + " " + n.Noun;
     }
     n.none.hidden = seen > 0;
   }
@@ -633,9 +754,36 @@
     });
     ui.sort = el("select", { id: "pv-lib-sort", onchange: function () { state.sort = ui.sort.value; refresh(true); } },
                  SORTS.map(function (s) { return el("option", { value: s[0], text: s[1] }); }));
+
+    // The Name and the Surname boxes. They need the light list only, so they work
+    // before the abstracts have arrived, and nothing is fetched when one is used.
+    // What a box holds is handed over with every letter, and only the redrawing
+    // waits. So a filter ticked in the same instant redraws with the name in it,
+    // and never empties a box that was just typed in.
+    var nameTimer = null;
+    function nameTyped() {
+      setPeople(ui.name.value.trim(), ui.surname.value.trim());
+      window.clearTimeout(nameTimer);
+      nameTimer = window.setTimeout(function () { refresh(true); }, 180);
+    }
+    ui.hint = el("p", { class: "pv-lib-hint", id: "pv-lib-names-hint",
+                        text: "These look at authors and editors only, and a first name also finds works that give just the initial." });
+    function personBox(id, labelText) {
+      var box = el("input", { type: "search", id: id, autocomplete: "off", spellcheck: "false",
+                              "aria-describedby": "pv-lib-names-hint" });
+      box.addEventListener("input", nameTyped);
+      return { box: box, field: el("div", { class: "pv-lib-field" }, [el("label", { for: id, text: labelText }), box]) };
+    }
+    var nameBox = personBox("pv-lib-name", "Name");
+    var surnameBox = personBox("pv-lib-surname", "Surname");
+    ui.name = nameBox.box;
+    ui.surname = surnameBox.box;
+    ui.names = el("div", { class: "pv-lib-names" }, [nameBox.field, surnameBox.field, ui.hint]);
+
     var bar = el("div", { class: "pv-lib-bar" }, [
-      el("div", { class: "pv-lib-field" }, [el("label", { for: "pv-lib-q", text: "Search the Library" }), ui.search]),
-      el("div", { class: "pv-lib-field" }, [el("label", { for: "pv-lib-sort", text: "Order" }), ui.sort])
+      el("div", { class: "pv-lib-field pv-lib-searchfield" }, [el("label", { for: "pv-lib-q", text: "Search the Library" }), ui.search]),
+      ui.names,
+      el("div", { class: "pv-lib-field pv-lib-orderfield" }, [el("label", { for: "pv-lib-sort", text: "Order" }), ui.sort])
     ]);
 
     // the filter groups
@@ -709,7 +857,7 @@
     // count that grows a moment later does not look like a fault.
     ui.pending = el("p", { class: "pv-lib-pending", hidden: true,
                            text: "Searching titles, authors, journals and tags. Abstracts are still loading\u2026" });
-    ui.clear = el("button", { type: "button", class: "pv-lib-link", text: "Clear filters", onclick: clearAll });
+    ui.clear = el("button", { type: "button", class: "pv-lib-link", text: "Clear Filters", onclick: clearAll });
     ui.bib = el("button", { type: "button", class: "pv-lib-link", text: "Download BibTeX", onclick: function (ev) {
       var button = ev.currentTarget;
       var give = function () {
@@ -731,8 +879,8 @@
     ui.csv = el("button", { type: "button", class: "pv-lib-link", text: "Download CSV", onclick: function () {
       download("populiverse-library-" + today() + ".csv", "text/csv;charset=utf-8", csv(current()));
     } });
-    ui.share = el("button", { type: "button", class: "pv-lib-link", text: "Copy link to this view", onclick: function (ev) {
-      copy(window.location.href, ev.currentTarget, "Copy link to this view", "Link copied");
+    ui.share = el("button", { type: "button", class: "pv-lib-link", text: "Copy Link to This View", onclick: function (ev) {
+      copy(window.location.href, ev.currentTarget, "Copy Link to This View", "Link copied");
     } });
     ui.tools = el("div", { class: "pv-lib-tools" }, [ui.bib, ui.csv, ui.share]);
     ui.status = el("span", { class: "pv-lib-offscreen", role: "status", "aria-live": "polite" });
@@ -740,7 +888,7 @@
     ui.more = el("button", { type: "button", class: "pv-lib-more", onclick: function () { shown += PAGE_SIZE; refresh(false); } });
     ui.empty = el("div", { class: "pv-lib-message", hidden: true }, [
       el("p", { text: "No work fits this search and these filters. Remove a filter or change the search." }),
-      el("p", null, [el("button", { type: "button", class: "pv-lib-link", text: "Clear filters", onclick: clearAll })])
+      el("p", null, [el("button", { type: "button", class: "pv-lib-link", text: "Clear Filters", onclick: clearAll })])
     ]);
 
     var results = el("section", { class: "pv-lib-results", "aria-label": "Works in the Library" }, [
@@ -764,6 +912,8 @@
 
     // the controls show the state
     if (document.activeElement !== ui.search) ui.search.value = state.q;
+    if (document.activeElement !== ui.name) ui.name.value = state.name;
+    if (document.activeElement !== ui.surname) ui.surname.value = state.surname;
     ui.sort.value = state.sort;
     if (ui.from) { ui.from.value = state.from || ""; ui.to.value = state.to || ""; }
     ui.oa.checked = state.oa;
@@ -804,7 +954,7 @@
     list.slice(0, shown).forEach(function (w) { ui.list.appendChild(drawWork(w)); });
     var left = list.length - Math.min(shown, list.length);
     ui.more.hidden = left <= 0;
-    ui.more.textContent = "Show " + Math.min(PAGE_SIZE, left) + " more";
+    ui.more.textContent = "Show " + Math.min(PAGE_SIZE, left) + " More";
     ui.empty.hidden = list.length > 0;
 
     // the line above the list

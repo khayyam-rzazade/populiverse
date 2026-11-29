@@ -710,9 +710,9 @@ local function item_line(info, it)
     '<div class="pv-cite">',
     "<p>" .. html .. "</p>",
     '<p class="pv-lib-tools">'
-      .. '<button type="button" class="pv-lib-link" data-copy="cite" hidden>Copy citation</button> '
+      .. '<button type="button" class="pv-lib-link" data-copy="cite" hidden>Copy Citation</button> '
       .. '<button type="button" class="pv-lib-link" data-copy="bib" hidden>Copy BibTeX</button> '
-      .. '<button type="button" class="pv-lib-link" data-copy="link" hidden>Copy link</button></p>',
+      .. '<button type="button" class="pv-lib-link" data-copy="link" hidden>Copy Link</button></p>',
     "</div>",
     "</details>",
     '<details class="pv-item-report">',
@@ -1174,7 +1174,7 @@ local function cite_block(info, pages)
     '<div class="pv-cite" id="pv-cite">',
     '<p id="pv-cite-text">' .. ref_html .. "</p>",
     '<p class="pv-lib-tools">',
-    '<button type="button" class="pv-lib-link" id="pv-cite-copy" hidden>Copy citation</button>',
+    '<button type="button" class="pv-lib-link" id="pv-cite-copy" hidden>Copy Citation</button>',
     '<button type="button" class="pv-lib-link" id="pv-cite-bib" hidden>Copy BibTeX</button>',
     "</p>",
     "</div>",

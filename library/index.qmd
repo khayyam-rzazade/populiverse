@@ -25,7 +25,7 @@ resources:
   <p class="pv-cite-label">How to cite the Library</p>
   <p id="pv-cite-text">Rzazade, Khayyam, ed. 2026–. <em>PopuliVerse Library</em>. https://populiverse.com/library/. Accessed <span id="pv-cite-date">[the date of your visit]</span>.</p>
   <p class="pv-lib-tools">
-    <button type="button" class="pv-lib-link" id="pv-cite-copy" hidden>Copy citation</button>
+    <button type="button" class="pv-lib-link" id="pv-cite-copy" hidden>Copy Citation</button>
     <button type="button" class="pv-lib-link" id="pv-cite-bib" hidden>Copy BibTeX</button>
   </p>
   <p class="pv-cite-how"><a href="#how-built">How Populi<em>Verse</em> Library Is Built</a></p>
