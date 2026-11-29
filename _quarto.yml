@@ -136,9 +136,6 @@ website:
 
   # The strip at the bottom of every page.
   page-footer:
-    left:
-      - text: "Editor and Founder: Khayyam RZAZADE"
-        href: about/editor.qmd
     center:
       - text: "Privacy"
         href: legal/privacy.qmd

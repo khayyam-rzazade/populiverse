@@ -98,7 +98,7 @@
       }
       root.appendChild(block("Who May Sign Up", null, access(d)));
       root.appendChild(block("The Accounts", null, h("p", null,
-        h("button", { class: "pv-button", type: "button", onclick: downloadCsv }, "Download the Accounts"),
+        h("button", { class: "pv-ws-btn", type: "button", onclick: downloadCsv }, "Download the Accounts"),
         h("span", { class: "pv-ws-small", text: " One spreadsheet file: names, emails, institutions, positions, fields, research interests, the answer on the Commentary, ORCID and newsletter." }))));
       root.appendChild(h("p", { class: "pv-ws-promise" }, "This desk shows the accounts and how they are used. It never shows what anyone keeps or writes in the Workspace: the server does not give it."));
     }
@@ -210,7 +210,7 @@
         });
       }
       fill(15);
-      return [table, rows.length > 15 ? h("p", null, h("button", { class: "pv-lib-link", type: "button", onclick: function () { fill(rows.length); this.remove(); } }, "Show all " + rows.length)) : null];
+      return [table, rows.length > 15 ? h("p", null, h("button", { class: "pv-ws-btn", type: "button", onclick: function () { fill(rows.length); this.remove(); } }, "Show All " + rows.length)) : null];
     }
 
     // Everyone who said Yes or Maybe Later, so that the editor can write to
@@ -260,7 +260,7 @@
         h("option", { value: "", text: "Every way to help (" + all.length + ")" }),
         fb.ways.map(function (w, i) { return h("option", { value: String(i), text: w.way + " (" + w.people.length + ")" }); }));
       var out = h("div");
-      var dl = h("button", { class: "pv-button", type: "button" }, "Download This List");
+      var dl = h("button", { class: "pv-ws-btn", type: "button" }, "Download This List");
       function rowsNow() { return pick.value === "" ? all : fb.ways[Number(pick.value)].people; }
       function draw() {
         while (out.firstChild) out.removeChild(out.firstChild);
@@ -315,7 +315,7 @@
             + st.digestLast.issue + ", to " + st.digestLast.sent + (st.digestLast.sent === 1 ? " reader." : " readers.") }));
         }
         var said = h("p", { class: bad ? "pv-ws-field-error" : "pv-ws-saved", "aria-live": "polite", text: msg || "" });
-        var test = h("button", { class: "pv-button", type: "button", onclick: function () {
+        var test = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
           test.disabled = true;
           said.className = "pv-ws-saved";
           said.textContent = "Sending\u2026";
@@ -324,7 +324,7 @@
             else draw(st, r.data.error || "That did not work. Please try again.", true);
           });
         } }, "Send It to Me First");
-        var flip = h("button", { class: "pv-button" + (st.digestOn ? " pv-ws-ghost" : ""), type: "button", disabled: !st.digestOn && !st.digestTested, onclick: function () {
+        var flip = h("button", { class: "pv-ws-btn" + (st.digestOn ? "" : " is-main"), type: "button", disabled: !st.digestOn && !st.digestTested, onclick: function () {
           flip.disabled = true;
           api("/api/desk/digest", { method: "POST", body: { on: !st.digestOn } }).then(function (r) {
             if (r.ok) draw(r.data, r.data.digestOn ? "Turned on." : "Turned off.");
@@ -374,7 +374,7 @@
         fb.answers.slice(0, n).forEach(function (a) { list.appendChild(one(a)); });
       }
       fill(20);
-      var more = fb.answers.length > 20 ? h("p", null, h("button", { class: "pv-lib-link", type: "button", onclick: function () { fill(fb.answers.length); this.remove(); } }, "Show all " + fb.answers.length)) : null;
+      var more = fb.answers.length > 20 ? h("p", null, h("button", { class: "pv-ws-btn", type: "button", onclick: function () { fill(fb.answers.length); this.remove(); } }, "Show All " + fb.answers.length)) : null;
       return [lede, counts, helping, list, more];
     }
 
@@ -395,14 +395,14 @@
       var box = h("div", { class: "pv-ws-access" });
       var state = h("p", { class: "pv-ws-access-state" },
         d.open ? "Open to everyone. Anyone can sign up, and guests are welcome." : "By invitation. Only the emails below can sign up, and there is no guest door.");
-      var toggle = h("button", { class: "pv-button" + (d.open ? " pv-ws-ghost" : ""), type: "button", onclick: function () {
+      var toggle = h("button", { class: "pv-ws-btn" + (d.open ? "" : " is-main"), type: "button", onclick: function () {
         toggle.disabled = true;
         api("/api/desk/open", { method: "POST", body: { open: !d.open } }).then(function () { load(); });
       } }, d.open ? "Close It to Invitations Only" : "Open It to Everyone");
       var area = h("textarea", { id: "ws-invites", rows: "3", placeholder: "One or more emails, separated by commas or new lines" });
       var msg = h("p", { class: "pv-ws-small", "aria-live": "polite" });
       var list = h("ul", { class: "pv-ws-invites" });
-      var addBtn = h("button", { class: "pv-button", type: "button", onclick: function () {
+      var addBtn = h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () {
         api("/api/desk/invites", { method: "POST", body: { emails: area.value } }).then(function (r) {
           if (!r.ok) { msg.textContent = r.data.error; return; }
           msg.textContent = r.data.added.length + " added." + (r.data.notEmails.length ? " Not emails: " + r.data.notEmails.join(", ") : "");
@@ -416,7 +416,7 @@
           (r.data.invites || []).forEach(function (i) {
             list.appendChild(h("li", null, h("span", { text: i.email }),
               h("span", { class: "pv-ws-small", text: i.joined ? "joined" : "not yet" }),
-              h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+              h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
                 api("/api/desk/invites", { method: "DELETE", body: { email: i.email } }).then(refresh);
               } }, "Remove")));
           });

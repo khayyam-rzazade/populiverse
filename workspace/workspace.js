@@ -185,7 +185,7 @@
         "The Workspace is new and we are still making it better. Everything you save stays yours and is not going anywhere. If something feels missing or awkward, write to the editor at ",
         h("span", { style: "white-space: nowrap", text: "editor@populiverse.com" }),
         " and tell us what would help."),
-      h("button", { class: "pv-lib-link pv-ws-trial-x", type: "button", "aria-label": "Hide this note", onclick: function () {
+      h("button", { class: "pv-ws-btn is-s pv-ws-trial-x", type: "button", "aria-label": "Hide this note", onclick: function () {
         try { window.localStorage.setItem(TRIAL_MARK, "hidden"); } catch (e) { /* hidden for this visit only */ }
         if (note.parentNode) note.parentNode.removeChild(note);
       } }, "Hide"));
@@ -285,7 +285,7 @@
     grid.appendChild(emailDoor(inert, null));
     var orcid = door("Sign In with ORCID",
       "New here? Sign in with your email first, then connect ORCID on your account page. After that, ORCID is all you need.",
-      h("button", { class: "pv-button pv-ws-orcid", type: "button", disabled: inert, onclick: orcidSignIn }, "Continue with ORCID"));
+      h("button", { class: "pv-ws-btn pv-ws-orcid", type: "button", disabled: inert, onclick: orcidSignIn }, "Continue with ORCID"));
     if (orcidRefused) {
       orcid.insertBefore(h("p", { class: "pv-ws-door-error", role: "alert" },
         "No account has this ORCID iD yet. Sign in or sign up with your email first. Then connect ORCID on your account page, and next time ORCID is enough."),
@@ -294,7 +294,7 @@
     grid.appendChild(orcid);
     if (open || inert) {
       grid.appendChild(door("Try It as a Guest", "No name, no email. Your work can be opened from this browser only, until you sign up.",
-        h("button", { class: "pv-button pv-ws-ghost", type: "button", disabled: inert, onclick: startGuest }, "Continue as a Guest")));
+        h("button", { class: "pv-ws-btn pv-ws-ghost", type: "button", disabled: inert, onclick: startGuest }, "Continue as a Guest")));
     }
     add(wrap, grid);
     add(wrap, h("p", { class: "pv-ws-small" }, "New to the Workspace? ",
@@ -313,7 +313,7 @@
     var box = h("section", { class: "pv-ws-door pv-ws-door-email" });
     var input = h("input", { type: "email", id: "ws-email", autocomplete: "email", required: true, disabled: inert, placeholder: "you@university.edu" });
     var err = h("p", { class: "pv-ws-field-error", "aria-live": "polite" });
-    var btn = h("button", { class: "pv-button", type: "submit", disabled: inert }, "Send Me a Code");
+    var btn = h("button", { class: "pv-ws-btn is-main", type: "submit", disabled: inert }, "Send Me a Code");
     var form = h("form", { class: "pv-ws-form", novalidate: true, onsubmit: function (e) {
       e.preventDefault();
       var email = input.value.trim().toLowerCase();
@@ -337,7 +337,7 @@
     clear(box);
     var input = h("input", { type: "text", id: "ws-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", pattern: "[0-9]{6}", required: true });
     var err = h("p", { class: "pv-ws-field-error", "aria-live": "polite" });
-    var btn = h("button", { class: "pv-button", type: "submit" }, "Sign In");
+    var btn = h("button", { class: "pv-ws-btn is-main", type: "submit" }, "Sign In");
     var form = h("form", { class: "pv-ws-form", novalidate: true, onsubmit: function (e) {
       e.preventDefault();
       var code = input.value.replace(/\D/g, "");
@@ -357,16 +357,16 @@
       h("p", null, "We sent a code to ", h("strong", { text: email }), ". It works for 10 minutes. It may take a minute to arrive, and it may be in your spam folder."),
       form,
       h("p", { class: "pv-ws-small" },
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () {
           api("/api/auth/email-otp/send-verification-otp", { method: "POST", body: { email: email, type: "sign-in" } }).then(function (r) {
             err.textContent = r.ok ? "A new code is on its way." : r.status === 429 ? tooMany(r, "Too many codes were asked from your network in the last few minutes. Please wait a few minutes and try again.") : "That did not work.";
           });
-        } }, "Send a new code"),
+        } }, "Send a New Code"),
         " · ",
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () {
           var fresh = emailDoor(false, null);
           box.parentNode.replaceChild(fresh, box);
-        } }, "Use another email")));
+        } }, "Use Another Email")));
     input.focus();
   }
 
@@ -434,7 +434,7 @@
       if (inst.rorId) {
         add(instBox, h("p", { class: "pv-ws-picked" },
           h("strong", { text: inst.name }), inst.country ? ", " + countryName(inst.country) : "", " ",
-          h("button", { class: "pv-lib-link", type: "button", onclick: function () { inst.rorId = null; inst.name = ""; drawInst(); } }, "Change")));
+          h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { inst.rorId = null; inst.name = ""; drawInst(); } }, "Change")));
         return;
       }
       if (inst.typed) {
@@ -443,7 +443,7 @@
         var c = h("select", { id: "ws-country", onchange: function () { inst.country = c.value; } }, h("option", { value: "" }, "Country of the institution"));
         codes.forEach(function (code) { c.appendChild(h("option", { value: code, selected: code === inst.country }, countryName(code))); });
         add(instBox, t, c, h("p", { class: "pv-ws-hint" },
-          h("button", { class: "pv-lib-link", type: "button", onclick: function () { inst.typed = false; inst.name = ""; drawInst(); focusInst(); } }, "Search the list instead")));
+          h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { inst.typed = false; inst.name = ""; drawInst(); focusInst(); } }, "Search the List Instead")));
         return;
       }
       var q = h("input", { type: "text", id: "ws-institution", role: "combobox", "aria-expanded": "false", "aria-controls": "ws-inst-list",
@@ -477,9 +477,9 @@
         if (e.key === "ArrowUp") { e.preventDefault(); (cur.previousSibling || q).focus(); }
       });
       add(instBox, q, list, note, h("p", { class: "pv-ws-hint" }, "From ROR, the open list of research institutions. Not in the list? ",
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () { inst.typed = true; inst.name = q.value; drawInst(); focusInst(); } }, "Type it yourself")));
+        h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { inst.typed = true; inst.name = q.value; drawInst(); focusInst(); } }, "Type It Yourself")));
     }
-    // After "Type it yourself" or "Search the list instead" the box is drawn
+    // After "Type It Yourself" or "Search the List Instead" the box is drawn
     // again, and the focus goes into it, where the reader has to type next
     // (Fable's check of batch 4, point 15).
     function focusInst() {
@@ -538,7 +538,7 @@
     instBox.addEventListener("click", function () { window.setTimeout(function () { settle("institution", instDone()); }, 0); });
     var news = opts.newsletter ? h("input", { type: "checkbox", id: "ws-news" }) : null;
     var formErr = h("p", { class: "pv-ws-field-error", "aria-live": "polite" });
-    var btn = h("button", { class: "pv-button", type: "submit" }, opts.button);
+    var btn = h("button", { class: "pv-ws-btn is-main", type: "submit" }, opts.button);
 
     var form = h("form", { class: "pv-ws-form pv-ws-details", novalidate: true, onsubmit: function (e) {
       e.preventDefault();
@@ -600,14 +600,14 @@
           h("h2", { class: "pv-ws-h", text: "Add Your Surname" }),
           h("p", null, "We now keep your first name and surname apart. Please check them, and you are in."),
           detailsForm(me, { nameOnly: true, button: "Save", done: function () { location.href = PAGES.home; } }),
-          h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-lib-link", type: "button", onclick: signOut }, "Sign out"))));
+          h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-ws-btn is-s", type: "button", onclick: signOut }, "Sign Out"))));
     }
     show(
       h("section", { class: "pv-ws-narrow" },
         h("h2", { class: "pv-ws-h", text: "Finish Your Account" }),
         h("p", null, "Signed in as ", h("strong", { text: me.email }), ". A few things, and you are in."),
         detailsForm(me, { newsletter: true, button: "Finish", done: function () { location.href = PAGES.home + "?welcome=1"; } }),
-        h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-lib-link", type: "button", onclick: signOut }, "Sign out"))));
+        h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-ws-btn is-s", type: "button", onclick: signOut }, "Sign Out"))));
   }
 
   // An account from before the form grew: the new answers, once, and nothing
@@ -619,7 +619,7 @@
         h("h2", { class: "pv-ws-h", text: "A Few More Answers" }),
         h("p", null, "The form has grown a little since you signed up. Please answer these, and you are back in."),
         detailsForm(me, { answersOnly: true, button: "Save", done: function () { location.href = PAGES.home; } }),
-        h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-lib-link", type: "button", onclick: signOut }, "Sign out"))));
+        h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-ws-btn is-s", type: "button", onclick: signOut }, "Sign Out"))));
   }
 
   // ------------------------------------------------------------ The head
@@ -632,32 +632,282 @@
   var TABS = [["home", "Home", "home"], ["shelf", "Shelf", "shelf"], ["notebook", "Notebook", "notebook"],
     ["write", "Write", "write"], ["projects", "Projects", "projects"], ["tools", "Tools", "tools"]];
 
-  function head(me, here) {
+  // The six rooms, each with its own colour (edition.scss names the six once),
+  // its own small drawing, and one plain line under its title that says what
+  // the room is for (the easy Workspace round of 29 November 2026, Parts B and
+  // C). The account and the desk are no room: they wear the Workspace's grey.
+  var ROOMS = {
+    home: ["Home", "Start something new, or carry on where you left off"],
+    shelf: ["Shelf", "Everything you saved"],
+    notebook: ["Notebook", "Pages you write for yourself"],
+    write: ["Write", "Drafts that cite what you saved"],
+    projects: ["Projects", "Each piece of your research in one place"],
+    tools: ["Tools", "Tools for the routine work of research"],
+    account: ["Your Account", "Your details, your data and your emails"],
+    desk: ["Your Desk", "Who uses the Workspace, and its settings"]
+  };
+
+  // Small line drawings, made here in a few strokes each, in the colour of the
+  // text around them (currentColor): no picture file, nothing from outside.
+  var ICONS = {
+    home: [["path", "M3.5 11.5L12 4l8.5 7.5"], ["path", "M6 10v10h12V10"], ["path", "M10 20v-5.5h4V20"]],
+    shelf: [["path", "M3 20.5h18"], ["rect", { x: 4.5, y: 4, width: 3.5, height: 16.5 }], ["rect", { x: 9.5, y: 6.5, width: 3.5, height: 14 }],
+      ["path", "M14.6 7.4l3.3-.9 3.4 13.1-3.3.9z"]],
+    notebook: [["rect", { x: 6, y: 3, width: 13, height: 18 }], ["path", "M3.5 7.5h4M3.5 12h4M3.5 16.5h4"], ["path", "M10 8h6M10 11.5h6M10 15h4"]],
+    write: [["path", "M4 20h4.5L19 9.5 14.5 5 4 15.5z"], ["path", "M12.5 7l4.5 4.5"], ["path", "M14 20h6"]],
+    projects: [["path", "M3 6.5h6.5l2 2.5H21v10.5H3z"], ["path", "M3 11.5h18"]],
+    tools: [["path", "M14.5 4.2a4.6 4.6 0 0 0-5.3 6.2L3.8 15.8a1.9 1.9 0 0 0 2.7 2.7l5.4-5.4a4.6 4.6 0 0 0 6.2-5.3l-2.8 2.8-2.6-.4-.4-2.6z"]],
+    notes: [["path", "M4.5 4.5h15v11h-9l-4.5 4v-4h-1.5z"], ["path", "M8 8.5h8M8 12h5"]],
+    account: [["circle", { cx: 12, cy: 8.5, r: 4 }], ["path", "M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"]],
+    desk: [["path", "M3 9.5h18v3H3z"], ["path", "M5 12.5V20M19 12.5V20"], ["path", "M8.5 9.5V6h7v3.5"]],
+    plus: [["path", "M12 5v14M5 12h14"]],
+    search: [["circle", { cx: 10.5, cy: 10.5, r: 6 }], ["path", "M15 15l5.5 5.5"]],
+    // the tools: a list of references, a funnel, a line of dates, a file
+    bibliography: [["path", "M6 3.5h9l4 4v13H6z"], ["path", "M15 3.5v4h4"], ["path", "M9 11.5h7M9 14.5h7M9 17.5h4.5"]],
+    cases: [["path", "M4 5h16l-6.2 7.2v5.8l-3.6 2v-7.8z"]],
+    chronology: [["path", "M3.5 12h17"], ["circle", { cx: 7, cy: 12, r: 1.8 }], ["circle", { cx: 13, cy: 12, r: 1.8 }],
+      ["circle", { cx: 18, cy: 12, r: 1.8 }], ["path", "M7 6.5v3M13 14.5v3M18 6.5v3"]],
+    casefile: [["path", "M3.5 6.5h6l2 2.5h9v11h-17z"], ["path", "M8 13.5h8M8 16.5h5"]]
+  };
+  function icon(name, cls) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "pv-ws-i" + (cls ? " " + cls : ""));
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    (ICONS[name] || []).forEach(function (part) {
+      var el = document.createElementNS(ns, part[0]);
+      if (typeof part[1] === "string") el.setAttribute("d", part[1]);
+      else Object.keys(part[1]).forEach(function (k) { el.setAttribute(k, part[1][k]); });
+      svg.appendChild(el);
+    });
+    return svg;
+  }
+
+  // The room a page belongs to sets the colour of everything that is the
+  // room's own: its tab, the band under its title, its main button and its
+  // drawing. The mark stands on the page and on the body, so that a part drawn
+  // outside the page's box (the short tour) wears the same colour.
+  function setRoom(room) {
+    app.setAttribute("data-room", room);
+    document.body.setAttribute("data-ws-room", room);
+  }
+
+  // The title of a room, its one line and its band. `opts` can name another
+  // title, line or drawing (a tool, the notes), and put buttons at its right.
+  function roomHead(here, opts) {
+    opts = opts || {};
+    var room = ROOMS[here] || ROOMS.home;
+    var title = opts.title || room[0];
+    var line = opts.line === undefined ? room[1] : opts.line;
+    return h("div", { class: "pv-ws-room" },
+      h("span", { class: "pv-ws-room-i" }, icon(opts.icon || here)),
+      h("div", { class: "pv-ws-room-tx" },
+        h("h1", { class: "pv-ws-room-t", text: title }),
+        line ? h("p", { class: "pv-ws-room-line", text: line }) : null),
+      h("div", { class: "pv-ws-room-end" }, opts.end || null, newMenu()));
+  }
+
+  // One "New" button at the right of every title (the easy Workspace round,
+  // Part E). It opens a short list of what a reader can start today, each in
+  // the colour of its room. It opens and closes by click, Enter or Space; the
+  // arrow keys move along the list; Esc closes it and gives the focus back;
+  // a click or a move elsewhere closes it.
+  var NEW = [
+    ["projects", "New Project", PAGES.projects + "?new=1"],
+    ["write", "New Draft", PAGES.write + "?new=1"],
+    ["notebook", "New Notebook Page", PAGES.notebook + "?new=1"],
+    ["search", "Search the Library", BASE + "../library/index.html"]
+  ];
+  var newMenus = 0;
+  function newMenu() {
+    var id = "ws-new-" + (++newMenus);
+    var wrap = h("div", { class: "pv-ws-new" });
+    var btn = h("button", { class: "pv-ws-btn is-room pv-ws-new-b", type: "button", "aria-expanded": "false", "aria-controls": id },
+      icon("plus"), "New");
+    var list = h("ul", { class: "pv-ws-new-m", id: id, hidden: true, "aria-label": "Start something new" },
+      NEW.map(function (n) {
+        return h("li", { class: "is-" + n[0] }, h("a", { class: "pv-ws-new-o", href: n[2] }, icon(n[0], "pv-ws-new-i"), h("span", { text: n[1] })));
+      }));
+    function links() { return Array.prototype.slice.call(list.querySelectorAll("a")); }
+    function open(focusFirst) {
+      list.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      document.addEventListener("click", outside, true);
+      if (focusFirst) links()[0].focus();
+    }
+    function shut(focus) {
+      list.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      document.removeEventListener("click", outside, true);
+      if (focus) btn.focus();
+    }
+    function outside(e) { if (!wrap.contains(e.target)) shut(false); }
+    btn.addEventListener("click", function () { if (list.hidden) open(false); else shut(false); });
+    wrap.addEventListener("keydown", function (e) {
+      var all = links(), at = all.indexOf(document.activeElement);
+      if ((e.key === "Escape" || e.key === "Esc") && !list.hidden) { e.preventDefault(); e.stopPropagation(); shut(true); return; }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (list.hidden) open(true); else all[(at + 1) % all.length].focus();
+      }
+      if (e.key === "ArrowUp" && !list.hidden) {
+        e.preventDefault();
+        all[at <= 0 ? all.length - 1 : at - 1].focus();
+      }
+    });
+    wrap.addEventListener("focusout", function (e) {
+      if (!list.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) shut(false);
+    });
+    add(wrap, btn, list);
+    return wrap;
+  }
+
+  function head(me, here, opts) {
+    setRoom(ROOMS[here] ? here : "home");
+    // On a phone the tabs are a bar at the foot of the screen (edition.scss);
+    // this mark makes room for it at the foot of the page.
+    document.body.classList.add("pv-ws-has-tabs");
     var list = h("ul", { class: "pv-ws-tablist" });
     TABS.forEach(function (t) {
-      add(list, h("li", null, t[0] === here
-        ? h("span", { class: "pv-ws-tab is-on", "aria-current": "page", text: t[1] })
-        : h("a", { class: "pv-ws-tab", href: PAGES[t[2]], text: t[1] })));
+      var inner = [icon(t[0], "pv-ws-tab-i"), h("span", { class: "pv-ws-tab-w", text: t[1] })];
+      add(list, h("li", { class: "is-" + t[0] }, t[0] === here
+        ? h("span", { class: "pv-ws-tab is-on is-" + t[0], "aria-current": "page" }, inner)
+        : h("a", { class: "pv-ws-tab is-" + t[0], href: PAGES[t[2]] }, inner)));
     });
-    var links = [];
+    // The "?" beside the tabs opens the short tour again (Part H).
+    var help = h("button", { class: "pv-ws-help", type: "button", "aria-label": "Show the Short Tour", title: "Show the Short Tour",
+      onclick: function () { startTour(help); } }, h("span", { "aria-hidden": "true", text: "?" }));
+    add(list, h("li", { class: "pv-ws-tab-help" }, help));
+    firstVisit();
+    var links = [h("a", { href: PAGES.guide }, "How to Use Your Workspace")];
     if (here !== "account") links.push(h("a", { href: PAGES.account }, "Account"));
     if (me.editor && here !== "desk") links.push(h("a", { href: PAGES.desk }, "Your Desk"));
-    links.push(h("button", { class: "pv-lib-link", type: "button", onclick: signOut }, "Sign Out"));
+    links.push(h("button", { class: "pv-ws-btn is-s", type: "button", onclick: signOut }, "Sign Out"));
+    // On a phone the tabs are at the foot of the screen and need all its width
+    // for their six words, so the "?" of the tour stands in this line instead.
+    var helpTop = h("button", { class: "pv-ws-help pv-ws-help-top", type: "button", "aria-label": "Show the Short Tour", title: "Show the Short Tour",
+      onclick: function () { startTour(helpTop); } }, h("span", { "aria-hidden": "true", text: "?" }));
+    links.push(helpTop);
     var who = me.guest
       ? h("span", null, "You are a ", h("strong", null, "guest"))
       : h("span", null, "Signed in as ", h("strong", { text: me.name }));
     // Who is signed in comes first in the page, on its own quiet line, and the
-    // board of the six tools under it. The six are the work, so they are the
-    // loudest thing here and no longer share a line with the housekeeping.
+    // six tabs under it, each with its drawing and its colour. On a phone the
+    // tabs stand at the foot of the screen, so all six are always in sight.
     var bar = h("div", { class: "pv-ws-head" },
       h("p", { class: "pv-ws-who" }, who, h("span", { class: "pv-ws-bar-links" }, links.map(function (l, i) {
-        return i ? [h("span", { class: "pv-ws-dot", "aria-hidden": "true", text: "\u00b7" }), l] : l;
+        // A dot between two links; a button needs none, its line sets it apart.
+        return i && l.tagName === "A" ? [h("span", { class: "pv-ws-dot", "aria-hidden": "true", text: "\u00b7" }), l] : l;
       }))),
       h("nav", { class: "pv-ws-tabs", "aria-label": "Workspace" }, list));
-    var out = [bar, h("p", { class: "pv-ws-small pv-ws-guide" },
-      h("a", { href: PAGES.guide }, "How to Use Your Workspace"))];
+    var out = [bar, roomHead(here, opts)];
     if (me.guest) out.push(guestStrip(me, here));
     return out;
+  }
+
+  // ------------------------------------------------------------ The short tour
+
+  // Four steps on the first visit, each pointing at a tab of the real screen:
+  // save, note, project, write (the easy Workspace round, Part H). It can be
+  // skipped, it comes by itself once, and the "?" beside the tabs opens it
+  // again. This browser remembers that it came; nothing is kept on the server.
+  // The guide page stays as it is, for the whole story with pictures.
+  var TOUR_MARK = "pv-workspace-tour";
+  var TOUR = [
+    ["shelf", "Save What You Read", "Press Save on any work, Monitor item, actor or country across the site. Everything you save waits here, on your Shelf."],
+    ["notebook", "Add Your Notes", "Press Note beside anything you saved, and your note stays with it. For longer thoughts, write a page in your Notebook."],
+    ["projects", "Start a Project", "A project keeps your question, cases, works, notes and draft together, in three steps. Collect, Think, Write."],
+    ["write", "Write and Cite", "Write your draft here. Type @ to cite what you saved, and the reference list builds itself."]
+  ];
+  var tourAsked = false;
+  function firstVisit() {
+    if (tourAsked) return;
+    tourAsked = true;
+    window.setTimeout(function () {
+      var seen;
+      try { seen = window.localStorage.getItem(TOUR_MARK); } catch (e) { return; /* a browser that keeps nothing: no tour by itself */ }
+      if (seen) return;
+      try { window.localStorage.setItem(TOUR_MARK, "seen"); } catch (e) { return; }
+      if (document.querySelector(".pv-ws-tablist")) startTour(null);
+    }, 500);
+  }
+
+  var tour = null;
+  function startTour(from) {
+    if (tour) return;
+    var at = 0;
+    var box = h("div", { class: "pv-ws-tour", role: "dialog", "aria-modal": "false", "aria-labelledby": "ws-tour-t", "aria-describedby": "ws-tour-w" });
+    var count = h("p", { class: "pv-ws-tour-n" });
+    var title = h("h2", { id: "ws-tour-t", class: "pv-ws-tour-t" });
+    var words = h("p", { id: "ws-tour-w", class: "pv-ws-tour-w" });
+    var arrow = h("span", { class: "pv-ws-tour-arrow", "aria-hidden": "true" });
+    var skip = h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { close(); } }, "Skip the Tour");
+    var prev = h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { go(at - 1); } }, "Back");
+    var next = h("button", { class: "pv-ws-btn is-s is-main", type: "button", onclick: function () {
+      if (at === TOUR.length - 1) close(); else go(at + 1);
+    } }, "Next");
+    add(box, arrow, count, title, words, h("p", { class: "pv-ws-tour-row" }, skip, h("span", { class: "pv-ws-tour-gap" }), prev, next));
+    document.body.appendChild(box);
+    var target = null;
+    function go(i) {
+      at = Math.max(0, Math.min(TOUR.length - 1, i));
+      var s = TOUR[at];
+      if (target) target.classList.remove("is-tour");
+      target = document.querySelector(".pv-ws-tablist li.is-" + s[0] + " .pv-ws-tab");
+      if (target) target.classList.add("is-tour");
+      box.className = "pv-ws-tour is-" + s[0];
+      count.textContent = "Step " + (at + 1) + " of " + TOUR.length;
+      title.textContent = s[1];
+      words.textContent = s[2];
+      prev.hidden = at === 0;
+      next.textContent = at === TOUR.length - 1 ? "Done" : "Next";
+      place(true);
+      next.focus();
+    }
+    // Under the tab on a wide screen; above it on a phone, where the tabs
+    // stand at the foot of the screen.
+    function place(scroll) {
+      if (!target) return;
+      var r = target.getBoundingClientRect();
+      var fixed = getComputedStyle(target.closest(".pv-ws-tabs")).position === "fixed";
+      var bw = box.offsetWidth;
+      var left = Math.max(12, Math.min(r.left + r.width / 2 - bw / 2, window.innerWidth - bw - 12));
+      var point = Math.max(18, Math.min(r.left + r.width / 2 - left, bw - 18));
+      arrow.style.left = point + "px";
+      if (fixed) {
+        box.classList.add("is-above");
+        box.style.position = "fixed";
+        box.style.top = "auto";
+        box.style.bottom = (window.innerHeight - r.top + 14) + "px";
+        box.style.left = left + "px";
+        return;
+      }
+      box.classList.remove("is-above");
+      box.style.position = "absolute";
+      box.style.bottom = "auto";
+      box.style.top = (r.bottom + window.scrollY + 14) + "px";
+      box.style.left = (left + window.scrollX) + "px";
+      if (scroll && (r.top < 0 || r.bottom + 14 + box.offsetHeight > window.innerHeight)) {
+        window.scrollTo(0, Math.max(0, r.top + window.scrollY - 90));
+      }
+    }
+    function onKey(e) { if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); close(); } }
+    function onSize() { place(false); }
+    function close() {
+      if (target) target.classList.remove("is-tour");
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onSize);
+      tour = null;
+      var back = from || Array.prototype.filter.call(document.querySelectorAll(".pv-ws-help"), function (b) { return b.offsetParent; })[0];
+      if (back) back.focus();
+    }
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onSize);
+    tour = { close: close };
+    go(0);
   }
 
   function guestStrip(me, here) {
@@ -666,7 +916,7 @@
       : "As a guest you keep " + (me.kept || 0) + " of " + (me.keptLimit || 0) + " things.";
     return h("div", { class: "pv-ws-guest" },
       h("p", null, "Your work can be opened from this browser only, and is lost if you sign out, clear the browser or change device. " + count),
-      h("button", { class: "pv-button", type: "button", onclick: function () {
+      h("button", { class: "pv-ws-btn is-room", type: "button", onclick: function () {
         var slot = document.getElementById("ws-guest-signup");
         clear(slot);
         slot.appendChild(emailDoor(false, "Sign Up to Keep Your Work"));
@@ -692,8 +942,8 @@
       // A plain div: Quarto moves an <aside> into the page margin.
       h("div", { class: "pv-ws-side" },
         h("div", { class: "pv-ws-side-head" },
-          h("h2", { class: "pv-ws-h", text: "Notebook" }),
-          h("button", { class: "pv-button", type: "button", onclick: newPage }, "New Page")),
+          h("h2", { class: "pv-ws-h", text: "Your Pages" }),
+          h("button", { class: "pv-ws-btn is-main", type: "button", onclick: newPage }, "New Page")),
         search, pickRow, count, listEl),
       editorEl);
 
@@ -770,13 +1020,13 @@
       shell.classList.remove("is-open");
       clear(editorEl);
       if (!state.pages.length && !state.q && !state.project) {
-        add(editorEl, emptyState("notebook", "Your Notebook is empty.", h("button", { class: "pv-button", type: "button", onclick: newPage }, "Start a Page")));
+        add(editorEl, emptyState("notebook", "Your Notebook is empty.", h("button", { class: "pv-ws-btn is-room", type: "button", onclick: newPage }, "Start a Page")));
         return;
       }
       add(editorEl, h("div", { class: "pv-ws-blank" },
         h("p", { class: "pv-ws-blank-t", text: state.pages.length ? "Pick a page, or start a new one." : "Your Notebook is empty." }),
         h("p", { text: "A page takes bold, italic, a heading, a quote and a list, and @ cites a work or a Monitor item." }),
-        h("button", { class: "pv-button", type: "button", onclick: newPage }, "Start a Page")));
+        h("button", { class: "pv-ws-btn is-room", type: "button", onclick: newPage }, "Start a Page")));
     }
 
     // A page with no title and no words, that nobody has written in yet. "New
@@ -853,11 +1103,11 @@
       clear(editorEl);
       titleEl = h("input", { type: "text", class: "pv-ws-title", maxlength: "200", placeholder: "Title", "aria-label": "Title of the page", value: page.title });
       statusEl = h("span", { class: "pv-ws-status", "aria-live": "polite", text: "Saved" });
-      var del = h("button", { class: "pv-lib-link", type: "button", onclick: function () { confirmDelete(del); } }, "Delete this page");
+      var del = h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { confirmDelete(del); } }, "Delete This Page");
       projectRow = h("span", { class: "pv-ws-pick-in" });
       add(editorEl,
         h("div", { class: "pv-ws-editor-head" },
-          h("button", { class: "pv-lib-link pv-ws-backlist", type: "button", onclick: function () { flush().then(function () { state.open = null; drawList(); blank(); }); } }, "← All Pages"),
+          h("button", { class: "pv-ws-btn is-s pv-ws-backlist", type: "button", onclick: function () { flush().then(function () { state.open = null; drawList(); blank(); }); } }, "← All Pages"),
           statusEl),
         titleEl);
       var slot = h("div");
@@ -936,7 +1186,7 @@
           statusEl.textContent = "";
           editorEl.insertBefore(h("div", { class: "pv-ws-note is-error", role: "alert" },
             "This page was changed in another window. Copy what you wrote here if you need it, then ",
-            h("button", { class: "pv-lib-link", type: "button", onclick: function () { state.dirty = false; openPage(page.id); } }, "load the newest text"), "."),
+            h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { state.dirty = false; openPage(page.id); } }, "load the newest text"), "."),
             editorEl.firstChild);
           return;
         }
@@ -949,7 +1199,7 @@
     function confirmDelete(btn) {
       var row = btn.parentNode;
       var ask = h("span", { class: "pv-ws-ask" }, "Delete this page for good? ",
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () {
           api("/api/pages/" + encodeURIComponent(state.open.id), { method: "DELETE" }).then(function (r) {
             if (!r.ok && r.status !== 404) { alertBox(r.data.error || "The page could not be deleted."); return; }
             state.open = null; state.dirty = false;
@@ -958,8 +1208,8 @@
             tidy();
             load().then(blank);
           });
-        } }, "Yes, delete"), " · ",
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () { row.replaceChild(btn, ask); } }, "Keep it"));
+        } }, "Yes, Delete"), " · ",
+        h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { row.replaceChild(btn, ask); } }, "Keep It"));
       row.replaceChild(ask, btn);
     }
   }
@@ -999,11 +1249,11 @@
       section("ORCID", me.orcid
         ? [h("p", null, "Connected: ", h("a", { href: "https://orcid.org/" + me.orcid, rel: "noopener", text: "https://orcid.org/" + me.orcid }),
             ". You can sign in with ORCID."),
-          h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+          h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
             api("/api/me/orcid", { method: "DELETE" }).then(function () { location.reload(); });
           } }, "Disconnect ORCID")]
         : [h("p", { text: "Connect your ORCID iD, and you can sign in with ORCID from then on." }),
-          h("button", { class: "pv-button pv-ws-orcid", type: "button", onclick: function () {
+          h("button", { class: "pv-ws-btn pv-ws-orcid", type: "button", onclick: function () {
             api("/api/auth/link-social", { method: "POST", body: {
               provider: "orcid", callbackURL: HERE + PAGES.account + "?orcid=yes", errorCallbackURL: HERE + PAGES.account + "?orcid=no"
             } }).then(function (r) {
@@ -1025,12 +1275,12 @@
       ]),
       section("Sign Out Everywhere", [
         h("p", { text: "Ends every session of this account, on every device, this one too." }),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
           api("/api/auth/revoke-sessions", { method: "POST", body: {} }).then(function () {
             remember(false, true);
             location.href = PAGES.home + "?signedout=1";
           });
-        } }, "Sign out everywhere")
+        } }, "Sign Out Everywhere")
       ]),
       deleteSection(me));
     show(blocks);
@@ -1042,7 +1292,7 @@
 
   function downloadButton() {
     var note = h("span", { class: "pv-ws-small", "aria-live": "polite" });
-    var btn = h("button", { class: "pv-button", type: "button", onclick: function () {
+    var btn = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
       btn.disabled = true;
       note.textContent = " Preparing the file…";
       api("/api/me/export", { raw: true }).then(function (res) {
@@ -1067,7 +1317,7 @@
   function deleteSection(me) {
     var box = h("input", { type: "checkbox", id: "ws-del" });
     var err = h("p", { class: "pv-ws-field-error", "aria-live": "polite" });
-    var btn = h("button", { class: "pv-button pv-ws-danger", type: "button", onclick: function () {
+    var btn = h("button", { class: "pv-ws-btn is-danger", type: "button", onclick: function () {
       if (!box.checked) { err.textContent = "Please tick the box first."; return; }
       btn.disabled = true;
       api("/api/me", { method: "DELETE", body: { confirm: "delete" } }).then(function (r) {
@@ -1076,7 +1326,7 @@
         if (r.data.fresh === false) {
           clear(err);
           add(err, "For safety, deleting needs a sign-in in the last 15 minutes. ",
-            h("button", { class: "pv-lib-link", type: "button", onclick: signOut }, "Sign out and sign in again"), ", then come back here.");
+            h("button", { class: "pv-ws-btn is-s", type: "button", onclick: signOut }, "Sign out and sign in again"), ", then come back here.");
           return;
         }
         err.textContent = r.data.error || "That did not work. Please try again.";
@@ -1245,7 +1495,7 @@
       if (into) {
         add(adding, h("p", { class: "pv-ws-adding" },
           h("span", null, "Adding to ", h("strong", { text: into.title })),
-          h("a", { class: "pv-lib-link", href: PAGES.projects + "?p=" + encodeURIComponent(into.id), text: "Back to the Project" })));
+          h("a", { class: "pv-ws-btn is-s", href: PAGES.projects + "?p=" + encodeURIComponent(into.id), text: "Back to the Project" })));
       }
       if (myProjects.length) load();
     });
@@ -1337,7 +1587,7 @@
       if (state.kind === "work" && n) {
         add(tools, bibtexButton());
         if (window.PVWriteTools) {
-          add(tools, h("button", { class: "pv-lib-link", type: "button", onclick: function (e) {
+          add(tools, h("button", { class: "pv-ws-btn", type: "button", onclick: function (e) {
             window.PVWriteTools.annotated(e.currentTarget, state.project || null);
           } }, "Annotated Bibliography"));
         }
@@ -1356,12 +1606,12 @@
         if (w) add(strip, h("span", { class: "pv-ws-read-part is-" + r[0], style: "width:" + w + "%" }));
       });
       var row = h("p", { class: "pv-ws-read-keys", role: "group", "aria-label": "Show" });
-      add(row, h("button", { class: "pv-lib-link" + (state.status ? "" : " is-on"), type: "button",
+      add(row, h("button", { class: "pv-ws-seg" + (state.status ? "" : " is-on"), type: "button",
         "aria-pressed": state.status ? "false" : "true",
         onclick: function () { state.status = ""; state.from = 0; load(); } },
         "All " + READING.reduce(function (s, r) { return s + (bars[r[0]] || 0); }, 0)));
       READING.forEach(function (r) {
-        add(row, h("button", { class: "pv-lib-link" + (state.status === r[0] ? " is-on" : ""), type: "button",
+        add(row, h("button", { class: "pv-ws-seg" + (state.status === r[0] ? " is-on" : ""), type: "button",
           "aria-pressed": state.status === r[0] ? "true" : "false",
           onclick: function () { state.status = state.status === r[0] ? "" : r[0]; state.from = 0; load(); } },
           h("span", { class: "pv-ws-swatch is-" + r[0], "aria-hidden": "true" }), r[1] + " " + (bars[r[0]] || 0)));
@@ -1371,7 +1621,7 @@
 
     function bibtexButton() {
       var note = h("span", { class: "pv-ws-small", "aria-live": "polite" });
-      var btn = h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+      var btn = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
         btn.disabled = true;
         note.textContent = " Fetching the Library's references…";
         api("/api/keep?kind=work&from=0&order=author").then(function (r) {
@@ -1414,25 +1664,25 @@
       things.forEach(function (t) { add(ul, thingRow(t, data, load, state.addto)); });
       add(ui.list, ul);
       if (d.more) {
-        add(ui.list, h("button", { class: "pv-lib-more", type: "button",
-          onclick: function () { state.from += 25; load(); } }, "Show more"));
+        add(ui.list, h("button", { class: "pv-ws-btn pv-ws-showmore", type: "button",
+          onclick: function () { state.from += 25; load(); } }, "Show More"));
       }
       if (state.from) {
-        add(ui.list, h("p", null, h("button", { class: "pv-lib-link", type: "button",
-          onclick: function () { state.from = 0; load(); } }, "Back to the first")));
+        add(ui.list, h("p", null, h("button", { class: "pv-ws-btn", type: "button",
+          onclick: function () { state.from = 0; load(); } }, "Back to the First")));
       }
     }
 
     function empty(d) {
       if (state.q || state.status || state.tag) {
         return h("div", { class: "pv-ws-blank" }, h("p", { class: "pv-ws-blank-t", text: "Nothing here under those words." }),
-          h("p", null, h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+          h("p", null, h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
             state.q = ""; state.status = ""; state.tag = ""; state.project = ""; ui.search.value = ""; state.from = 0; load();
-          } }, "Show everything again")));
+          } }, "Show Everything Again")));
       }
       // Nothing of this kind: one line, one button to where it is saved from.
       var go = SAVE_FROM[state.kind] || SAVE_FROM.work;
-      return emptyState(state.kind, go[0], h("a", { class: "pv-button", href: BASE + go[1], text: go[2] }));
+      return emptyState(state.kind, go[0], h("a", { class: "pv-ws-btn is-main", href: BASE + go[1], text: go[2] }));
     }
   }
 
@@ -1504,7 +1754,7 @@
       var inIt = (t.projects || []).some(function (p) { return p.id === addto; });
       add(end, inIt
         ? h("span", { class: "pv-ws-small pv-ws-in-project", text: "In This Project" })
-        : h("button", { class: "pv-button pv-ws-add-here", type: "button", onclick: function (e) {
+        : h("button", { class: "pv-ws-btn is-s is-room pv-ws-add-here", type: "button", onclick: function (e) {
             var b = e.currentTarget;
             b.disabled = true;
             api("/api/projects/" + encodeURIComponent(addto) + "/things", { method: "POST", body: { kind: t.kind, ref: t.ref } }).then(function (r) {
@@ -1515,7 +1765,7 @@
           } }, "Add to This Project"));
     }
     if (t.kind === "work" && t.abstract) add(end, abstractButton(t, li, reload));
-    add(end, h("button", { class: "pv-lib-link", type: "button",
+    add(end, h("button", { class: "pv-ws-btn is-s", type: "button",
       onclick: function () { noteBox(t, li, reload); } }, t.note ? "Edit Note" : "Note"));
     add(end, moreButton(t, li, row, end, reload));
     add(row, end);
@@ -1580,7 +1830,7 @@
     var order = ["to-read", "reading", "read"];
     var now = t.status || "to-read";
     var next = order[(order.indexOf(now) + 1) % order.length];
-    return h("button", { class: "pv-lib-link pv-ws-status-link", type: "button",
+    return h("button", { class: "pv-ws-btn is-s pv-ws-status-link", type: "button",
       "aria-label": "Reading: " + READING_NAME[now] + ". Change to " + READING_NAME[next],
       onclick: function () {
         api("/api/keep/status", { method: "POST", body: { kind: t.kind, ref: t.ref, status: next } }).then(reload);
@@ -1603,7 +1853,7 @@
   function moreButton(t, li, row, end, reload) {
     var id = "ws-more-" + (++mores);
     var wrap = h("span", { class: "pv-ws-more" });
-    var btn = h("button", { class: "pv-lib-link pv-ws-more-b", type: "button", "aria-expanded": "false", "aria-controls": id }, "More");
+    var btn = h("button", { class: "pv-ws-btn is-s pv-ws-more-b", type: "button", "aria-expanded": "false", "aria-controls": id }, "More");
     var menu = h("span", { class: "pv-ws-more-m", id: id, hidden: true });
     function open() {
       menu.hidden = false;
@@ -1625,9 +1875,9 @@
       if (!menu.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) shut(false);
     });
     add(menu,
-      h("button", { class: "pv-lib-link", type: "button", onclick: function () { shut(false); tagForm(t, row, end, reload, btn); } }, "Add a Tag"),
-      h("button", { class: "pv-lib-link", type: "button", onclick: function () { shut(false); projectBox(t, li, reload, btn); } }, "Add to Project"),
-      h("button", { class: "pv-lib-link", type: "button", onclick: function () { shut(false); removeThing(t, wrap, reload, btn); } }, "Remove"));
+      h("button", { class: "pv-ws-btn", type: "button", onclick: function () { shut(false); tagForm(t, row, end, reload, btn); } }, "Add a Tag"),
+      h("button", { class: "pv-ws-btn", type: "button", onclick: function () { shut(false); projectBox(t, li, reload, btn); } }, "Add to Project"),
+      h("button", { class: "pv-ws-btn", type: "button", onclick: function () { shut(false); removeThing(t, wrap, reload, btn); } }, "Remove"));
     add(wrap, btn, menu);
     return wrap;
   }
@@ -1647,8 +1897,8 @@
         if (!r.ok) { err.textContent = " " + (r.data.error || "That tag could not be added."); return; }
         reload();
       });
-    } }, input, h("button", { class: "pv-lib-link", type: "submit", text: "Add" }),
-      h("button", { class: "pv-lib-link", type: "button", onclick: cancel }, "Cancel"), err);
+    } }, input, h("button", { class: "pv-ws-btn is-s", type: "submit", text: "Add" }),
+      h("button", { class: "pv-ws-btn is-s", type: "button", onclick: cancel }, "Cancel"), err);
     input.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); cancel(); } });
     row.insertBefore(form, end);
     input.focus();
@@ -1662,7 +1912,7 @@
       box = h("div", { class: "pv-ws-projbox" });
       if (!list.length) {
         add(box, h("p", { class: "pv-ws-small", text: "No projects yet." }),
-          h("p", null, h("a", { class: "pv-lib-link", href: PAGES.projects, text: "Start one" })));
+          h("p", null, h("a", { class: "pv-ws-btn is-s", href: PAGES.projects, text: "Start One" })));
       } else {
         var inside = {};
         (t.projects || []).forEach(function (p) { inside[p.id] = true; });
@@ -1682,7 +1932,7 @@
         add(box, err);
       }
       add(box, h("p", { class: "pv-keep-row" },
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () { box.parentNode.removeChild(box); back.focus(); } }, "Close")));
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function () { box.parentNode.removeChild(box); back.focus(); } }, "Close")));
       box.addEventListener("keydown", function (e) {
         if ((e.key === "Escape" || e.key === "Esc") && box.parentNode) { e.preventDefault(); box.parentNode.removeChild(box); back.focus(); }
       });
@@ -1701,12 +1951,12 @@
       });
     }
     if (!t.note) return gone();
-    var keep = h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+    var keep = h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () {
       ask.parentNode.replaceChild(wrap, ask);
       back.focus();
     } }, "Keep");
     var ask = h("span", { class: "pv-ws-ask", role: "group", "aria-label": "Remove it and your note?" }, h("span", { text: "Remove it and your note?" }),
-      h("button", { class: "pv-lib-link", type: "button", onclick: gone }, "Remove"), keep);
+      h("button", { class: "pv-ws-btn is-s", type: "button", onclick: gone }, "Remove"), keep);
     wrap.parentNode.replaceChild(ask, wrap);
     keep.focus();
   }
@@ -1723,7 +1973,7 @@
     var box = h("div", { class: "pv-ws-notebox" },
       h("label", { class: "pv-ws-label-s", for: id, text: "Your Note" }), area, err,
       h("p", { class: "pv-ws-notebox-row" },
-        h("button", { class: "pv-button", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () {
           api("/api/keep/note", { method: "POST", body: { kind: t.kind, ref: t.ref, body: area.value } }).then(function (r) {
             if (!r.ok) { err.textContent = r.data.error || "That note could not be saved just now."; return; }
             var now = !!area.value.trim();
@@ -1732,7 +1982,7 @@
             reload();
           });
         } }, "Save Note"),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () { box.parentNode.removeChild(box); } }, "Cancel")));
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function () { box.parentNode.removeChild(box); } }, "Cancel")));
     li.appendChild(box);
     area.focus();
   }
@@ -1741,7 +1991,7 @@
   // it marks them; a click on a marked passage unmarks it.
   function abstractButton(t, li, reload) {
     var here = !!openAbstracts[t.ref];
-    var btn = h("button", { class: "pv-lib-link", type: "button", "aria-expanded": here ? "true" : "false",
+    var btn = h("button", { class: "pv-ws-btn is-s", type: "button", "aria-expanded": here ? "true" : "false",
       text: here ? "Hide Abstract" : "Abstract", onclick: function () {
         var open = li.querySelector(".pv-ws-abstract");
         if (open) {
@@ -1791,7 +2041,7 @@
         h("span", { class: "pv-ws-label-s", text: "No longer in the abstract" }),
         lost.map(function (m) {
           return h("span", { class: "pv-ws-lost-one" }, h("em", { text: "“" + m.text + "”" }),
-            h("button", { class: "pv-lib-link", type: "button",
+            h("button", { class: "pv-ws-btn is-s", type: "button",
               onclick: function () { api("/api/keep/mark", { method: "POST", body: { remove: m.id } }).then(reload); } }, "Unmark"));
         })));
     }
@@ -1816,13 +2066,13 @@
       var ask = home.querySelector(".pv-ws-markask");
       if (ask) ask.parentNode.removeChild(ask);
       ask = h("p", { class: "pv-ws-markask" },
-        h("button", { class: "pv-button", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () {
           api("/api/keep/mark", { method: "POST", body: { kind: t.kind, ref: t.ref, at: from, text: words.slice(0, 1000) } }).then(function (r) {
             if (!r.ok) { ask.textContent = r.data.error || "That passage could not be marked just now."; return; }
             reload();
           });
         } }, "Mark This Passage"),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () { ask.parentNode.removeChild(ask); } }, "Cancel"));
+        h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { ask.parentNode.removeChild(ask); } }, "Cancel"));
       box.parentNode.insertBefore(ask, box.nextSibling);
     }
     return box;
@@ -1892,7 +2142,7 @@
     // leads back to it, with Notes as the kind shown here (Part C).
     var kindsNav = h("nav", { class: "pv-ws-kinds", "aria-label": "Kind" });
     noteCount = me.notes || 0;
-    show(head(me, "shelf"), kindsNav, ui.bar, ui.body);
+    show(head(me, "shelf", { title: "Notes", line: "Every note you wrote, beside what it is on", icon: "notes" }), kindsNav, ui.bar, ui.body);
     projects().then(function () { if (myProjects.length) load(); });
     load();
     drawKinds({});
@@ -1962,9 +2212,9 @@
       if (!list.length) {
         if (state.q || on().length || state.project) {
           add(ui.list, h("div", { class: "pv-ws-blank" }, h("p", { class: "pv-ws-blank-t", text: "No note under those words." }),
-            h("p", null, h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+            h("p", null, h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
               state.q = ""; state.on = {}; state.project = ""; ui.search.value = ""; state.from = 0; load();
-            } }, "Show every note again"))));
+            } }, "Show Every Note Again"))));
           return;
         }
         add(ui.list, h("div", { class: "pv-ws-blank" },
@@ -1975,8 +2225,8 @@
       var ul = h("ul", { class: "pv-ws-notes" });
       list.forEach(function (n) { add(ul, noteRow(n, data, load)); });
       add(ui.list, ul);
-      if (d.more) add(ui.list, h("button", { class: "pv-lib-more", type: "button", onclick: function () { state.from += 25; load(); } }, "Show more"));
-      if (state.from) add(ui.list, h("p", null, h("button", { class: "pv-lib-link", type: "button", onclick: function () { state.from = 0; load(); } }, "Back to the first")));
+      if (d.more) add(ui.list, h("button", { class: "pv-ws-btn pv-ws-showmore", type: "button", onclick: function () { state.from += 25; load(); } }, "Show More"));
+      if (state.from) add(ui.list, h("p", null, h("button", { class: "pv-ws-btn", type: "button", onclick: function () { state.from = 0; load(); } }, "Back to the First")));
     }
   }
 
@@ -1991,9 +2241,9 @@
     var words = h("p", { class: "pv-ws-note-words", text: n.body });
     add(li, words);
     var meta = h("p", { class: "pv-ws-note-meta" }, h("span", { text: when(n.note_changed) }));
-    add(meta, h("button", { class: "pv-lib-link", type: "button", onclick: function () { edit(); } }, "Edit"));
-    add(meta, h("button", { class: "pv-lib-link", type: "button", onclick: function (e) { toNotebook(e.currentTarget); } }, "Send to Notebook"));
-    add(meta, h("button", { class: "pv-lib-link", type: "button", onclick: function () { askDelete(meta); } }, "Delete"));
+    add(meta, h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { edit(); } }, "Edit"));
+    add(meta, h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function (e) { toNotebook(e.currentTarget); } }, "Send to Notebook"));
+    add(meta, h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { askDelete(meta); } }, "Delete"));
     add(li, meta);
     return li;
 
@@ -2007,13 +2257,13 @@
       var box = h("div", { class: "pv-ws-notebox" },
         h("label", { class: "pv-ws-label-s", for: id, text: "Your Note" }), area, err,
         h("p", { class: "pv-ws-notebox-row" },
-          h("button", { class: "pv-button", type: "button", onclick: function () {
+          h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () {
             api("/api/keep/note", { method: "POST", body: { kind: n.kind, ref: n.ref, body: area.value } }).then(function (r) {
               if (!r.ok) { err.textContent = r.data.error || "That note could not be saved just now."; return; }
               reload();
             });
           } }, "Save Note"),
-          h("button", { class: "pv-lib-link", type: "button", onclick: function () { box.parentNode.removeChild(box); } }, "Cancel")));
+          h("button", { class: "pv-ws-btn", type: "button", onclick: function () { box.parentNode.removeChild(box); } }, "Cancel")));
       li.appendChild(box);
       area.focus();
     }
@@ -2054,10 +2304,10 @@
 
     function askDelete(row) {
       var ask = h("span", { class: "pv-ws-ask" }, h("span", { text: "Delete this note? The thing stays on your shelf." }),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () {
           api("/api/keep/note", { method: "POST", body: { kind: n.kind, ref: n.ref, body: "" } }).then(reload);
         } }, "Delete"),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () { row.removeChild(ask); } }, "Keep"));
+        h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { row.removeChild(ask); } }, "Keep"));
       row.appendChild(ask);
     }
   }
@@ -2114,15 +2364,33 @@
     var news = h("div", { class: "pv-ws-home-new", "aria-live": "polite" }, h("p", { class: "pv-ws-small", text: "Looking for what is new\u2026" }));
     var parts = h("div", { class: "pv-ws-home" },
       h("section", { class: "pv-ws-home-part", "aria-labelledby": "ws-cont-h" },
-        h("h2", { id: "ws-cont-h", class: "pv-ws-h", text: "Continue" }), cont),
+        h("h2", { id: "ws-cont-h", class: "pv-ws-sec-h", text: "Continue" }), cont),
       h("section", { class: "pv-ws-home-part", "aria-labelledby": "ws-home-h" },
-        h("h2", { id: "ws-home-h", class: "pv-ws-h", text: "What Is New" }), news));
-    show(head(me, "home"), welcome, parts, cardDue(me) ? feedbackCard(me) : null);
+        h("h2", { id: "ws-home-h", class: "pv-ws-sec-h", text: "What Is New" }), news));
+    // Home asks what the reader wants to do (the easy Workspace round, Part
+    // D): four large cards, each in the colour of its room, then the reader's
+    // projects, then Continue and What Is New as before.
+    var start = h("section", { class: "pv-ws-todo", "aria-labelledby": "ws-do-h" },
+      h("h2", { id: "ws-do-h", class: "pv-ws-sec-h", text: "What Do You Want to Do?" }),
+      h("div", { class: "pv-ws-cards" }, START.map(function (c) {
+        return h("div", { class: "pv-ws-card-do is-" + c[0] },
+          h("span", { class: "pv-ws-card-i" }, icon(c[0])),
+          h("h3", { class: "pv-ws-card-t", text: c[1] }),
+          h("p", { class: "pv-ws-card-w", text: c[2] }),
+          h("p", { class: "pv-ws-card-b" }, h("a", { class: "pv-ws-btn is-main", href: c[4], text: c[3] })));
+      })));
+    var mine = h("div", { class: "pv-ws-pcards", "aria-live": "polite" }, h("p", { class: "pv-ws-small", text: "Loading\u2026" }));
+    var yours = h("section", { class: "pv-ws-yours", "aria-labelledby": "ws-yours-h" },
+      h("h2", { id: "ws-yours-h", class: "pv-ws-sec-h" }, icon("projects", "pv-ws-sec-i"), "Your Projects"), mine);
+    show(head(me, "home"), welcome, start, yours, parts, cardDue(me) ? feedbackCard(me) : null);
     // The project last changed is the first of the list, which the server
     // orders by its last change.
-    var lastProject = api("/api/projects").then(function (r) {
-      return r.ok && r.data.projects && r.data.projects.length ? r.data.projects[0] : null;
+    var projectList = api("/api/projects").then(function (r) {
+      var list = r.ok && r.data.projects ? r.data.projects : null;
+      drawProjectCards(mine, list);
+      return list || [];
     });
+    var lastProject = projectList.then(function (list) { return list.length ? list[0] : null; });
     monitorRaw().then(function (mon) {
       return api("/api/home", { method: "POST", body: { issue: mon && mon.folder ? mon.folder : "" } }).then(function (r) {
         if (!r.ok) {
@@ -2136,6 +2404,46 @@
     });
   }
 
+  // The four cards of Home: the room, a few words, and one button into it.
+  var START = [
+    ["shelf", "Save and Read", "Keep what you read on the site, and find it all here.", "Open the Shelf", PAGES.shelf],
+    ["notebook", "Take Notes", "Write pages for yourself, and cite what you saved with @.", "Open the Notebook", PAGES.notebook],
+    ["write", "Write", "Draft a text whose reference list builds itself.", "Start Writing", PAGES.write],
+    ["tools", "Use a Tool", "Choose cases, build a chronology or make a bibliography.", "Open the Tools", PAGES.tools]
+  ];
+
+  // The reader's projects as cards, the three last changed, and a card that
+  // starts a new one. More than three: a link to all of them.
+  var HOME_PROJECTS = 3;
+  function drawProjectCards(box, list) {
+    clear(box);
+    if (!list) {
+      add(box, h("p", { class: "pv-ws-small", text: "Your projects could not be loaded just now." }));
+      return;
+    }
+    var row = h("ul", { class: "pv-ws-pcard-row" });
+    list.slice(0, HOME_PROJECTS).forEach(function (p) {
+      var c = p.counts || {};
+      var counts = [
+        plural(c.cases || 0, "case", "cases"),
+        plural(c.works || 0, "work", "works"),
+        c.draft ? "a draft" : null
+      ].filter(Boolean).join(" · ");
+      add(row, h("li", null, h("a", { class: "pv-ws-pcard" + (projectMark(p.colour) ? " has-colour is-" + p.colour : ""),
+        href: PAGES.projects + "?p=" + encodeURIComponent(p.id) },
+        h("span", { class: "pv-ws-pcard-t", text: p.title }),
+        p.question ? h("span", { class: "pv-ws-pcard-q", text: cut(p.question, 90) }) : null,
+        h("span", { class: "pv-ws-pcard-n", text: counts + " · Edited " + DATE.format(new Date(p.updated_at)) }))));
+    });
+    add(row, h("li", null, h("a", { class: "pv-ws-pcard is-new", href: PAGES.projects + "?new=1" },
+      icon("plus", "pv-ws-pcard-plus"), h("span", { class: "pv-ws-pcard-t", text: "Start a Project" }))));
+    add(box, row);
+    if (list.length > HOME_PROJECTS) {
+      add(box, h("p", { class: "pv-ws-small pv-ws-pcard-all" },
+        h("a", { href: PAGES.projects, text: "All " + list.length + " projects" })));
+    }
+  }
+
   // Up to three lines, each a link: the draft, the project and the Notebook
   // page last changed.
   function drawContinue(box, d, project) {
@@ -2145,7 +2453,9 @@
     if (project) rows.push(["Project", project.title, PAGES.projects + "?p=" + encodeURIComponent(project.id), project.updated_at]);
     if (d.lastPage) rows.push(["Notebook", d.lastPage.title || "Untitled", PAGES.notebook + "?page=" + encodeURIComponent(d.lastPage.id), d.lastPage.updated_at]);
     if (!rows.length) {
-      add(box, emptyState("cont", "Nothing started yet.", h("a", { class: "pv-button", href: PAGES.projects + "?new=1", text: "Start a Project" })));
+      // Start a Project stands one row above, on its card (Part D), so the
+      // empty Continue keeps its drawing and its line without a second one.
+      add(box, emptyState("cont", "Nothing started yet.", null));
       return;
     }
     add(box, h("ul", { class: "pv-ws-cont" }, rows.map(function (r) {
@@ -2163,7 +2473,7 @@
     if (!follows.length) {
       clear(news);
       add(news, emptyState("item", "Save an actor or a country to follow it here.",
-        h("a", { class: "pv-button", href: BASE + "../actors/index.html", text: "Actors in Monitor" })));
+        h("a", { class: "pv-ws-btn", href: BASE + "../actors/index.html", text: "Actors in Monitor" })));
       return;
     }
     var since = d.since && d.since.at ? d.since : null;
@@ -2268,7 +2578,7 @@
       return [h("p", null, NEWSLETTER_LINE + " ", h("a", { href: "../newsletter/index.html" }, "Sign up on the Newsletter page"), ".")];
     }
     var said = h("p", { class: "pv-ws-saved", "aria-live": "polite" });
-    var btn = h("button", { class: "pv-button", type: "button", onclick: function () {
+    var btn = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
       btn.disabled = true;
       api("/api/me/newsletter", { method: "POST", body: {} }).then(function (r) {
         if (r.ok) {
@@ -2313,7 +2623,7 @@
     }
     function shut() {
       clear(box);
-      var open = h("button", { class: "pv-button", type: "button", onclick: function () {
+      var open = h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () {
         clear(box);
         add(box, title(), feedbackForm(me, null, function () {
           clear(box);
@@ -2326,7 +2636,7 @@
       } }, "Answer Four Questions");
       add(box, title(),
         h("p", { text: "You have now used the Workspace on five different days. Would you tell us how it is going? There are four short questions." }),
-        h("p", { class: "pv-ws-card-row" }, open, h("button", { class: "pv-lib-link", type: "button", onclick: notNow }, "Not Now")));
+        h("p", { class: "pv-ws-card-row" }, open, h("button", { class: "pv-ws-btn", type: "button", onclick: notNow }, "Not Now")));
     }
     shut();
     return box;
@@ -2378,7 +2688,7 @@
     var missing = h("textarea", { id: "ws-fb-missing", rows: "4", maxlength: "2000" });
     missing.value = prior.missing || "";
     var formErr = h("p", { class: "pv-ws-field-error", "aria-live": "polite" });
-    var send = h("button", { class: "pv-button", type: "submit" }, "Send");
+    var send = h("button", { class: "pv-ws-btn is-main", type: "submit" }, "Send");
     var form = h("form", { class: "pv-ws-form pv-ws-fb", novalidate: true, onsubmit: function (e) {
       e.preventDefault();
       Object.keys(errs).forEach(function (k) { errs[k].textContent = ""; });
@@ -2411,7 +2721,7 @@
         : "If you tick a way to help, the editor may write to you about it." }),
       formErr,
       h("p", { class: "pv-ws-card-row" }, send,
-        cancel ? h("button", { class: "pv-lib-link", type: "button", onclick: cancel }, cancelLabel || "Cancel") : null));
+        cancel ? h("button", { class: "pv-ws-btn", type: "button", onclick: cancel }, cancelLabel || "Cancel") : null));
     return form;
   }
 
@@ -2426,7 +2736,7 @@
           ? "You answered on " + DATE_LONG.format(new Date(answer.changed)) + ". You can change your answer once a day."
           : "Four short questions on how PopuliVerse works for you. The answer goes to the editor." }),
         thanked ? h("p", { class: "pv-ws-saved", role: "status", text: "Thank you. Your answer has reached the editor." }) : null,
-        h("button", { class: "pv-button", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
           clear(body);
           add(body, feedbackForm(me, answer, function () { load(true); }, function () { draw(answer); }, "Cancel"));
           var first = body.querySelector("input");
@@ -2446,6 +2756,6 @@
     countryName: countryName, DATE_LONG: DATE_LONG, head: head, when: when, plural: plural, cut: cut,
     site: site, frame: frame, KINDS: KINDS, crossLinks: crossLinks, params: params,
     PAGES: PAGES, BASE: BASE, projects: projects, copyText: copyText, mark: mark, emptyState: emptyState,
-    projectMark: projectMark, PROJECT_COLOURS: PROJECT_COLOURS
+    projectMark: projectMark, PROJECT_COLOURS: PROJECT_COLOURS, icon: icon
   };
 })();

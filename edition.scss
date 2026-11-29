@@ -6928,3 +6928,1267 @@ $pv-project-colours: (
   height: 0.875rem;
   margin: 0;
 }
+
+// ===========================================================================
+// The easy Workspace (the round of 29 November 2026, from the plan of 28
+// November). Buttons that look like buttons, a colour for each room, tabs
+// with a drawing and a title with one plain line, and a Home that asks what
+// the reader wants to do. The Workspace only: the rest of the site is as it was.
+// ===========================================================================
+
+// ---- the six rooms, each with its own colour
+//
+// Muted, deep and of about the same weight, so that no two read as a flag or
+// a party. Text in the paper's colour on each is at 5.8 to 1 or more, and each
+// stands at 5.8 to 1 or more against the paper. The light tint of each is the
+// colour at one part in ten on the paper; the colour on its tint is at 4.5 to
+// 1 or more. The account and the desk are no room and wear the Workspace's grey.
+$pv-room-home:     #56694C;  // moss
+$pv-room-shelf:    #765A33;  // umber
+$pv-room-notebook: #3E5B74;  // slate blue
+$pv-room-write:    #76465F;  // plum
+$pv-room-projects: #33605F;  // teal
+$pv-room-tools:    #55507E;  // indigo
+$pv-room-self:     #4A4A4A;  // grey
+
+$pv-rooms: (
+  home: $pv-room-home,
+  shelf: $pv-room-shelf,
+  notebook: $pv-room-notebook,
+  write: $pv-room-write,
+  projects: $pv-room-projects,
+  tools: $pv-room-tools,
+  account: $pv-room-self,
+  desk: $pv-room-self
+);
+
+// The room of the page sets two custom properties that everything of the room
+// reads: its colour and its tint. A part that belongs to another room (a card
+// of Home, a tab) sets them again for itself.
+body.pv-ws {
+  --ws-room: #{$pv-room-home};
+  --ws-room-tint: #{mix($pv-room-home, $pv-paper, 10%)};
+}
+
+@each $name, $colour in $pv-rooms {
+  body.pv-ws[data-ws-room="#{$name}"],
+  body.pv-ws .is-#{$name} {
+    --ws-room: #{$colour};
+    --ws-room-tint: #{mix($colour, $pv-paper, 10%)};
+  }
+}
+
+// The drawings: thin strokes in the colour of the text around them.
+.pv-ws-i {
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// ---- A. buttons that look like buttons
+//
+// Every action is a button. The main one of a page is filled with the colour
+// of its room; every other one is drawn in a thin line, and fills with the
+// room's tint under the pointer. Underlined words are kept for links that lead
+// somewhere.
+body.pv-ws .pv-ws-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.375rem 1rem;
+  background: #fff;
+  border: 1px solid #767676;
+  border-radius: 0;
+  color: $pv-ink;
+  font-family: $pv-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+body.pv-ws .pv-ws-btn:hover {
+  background: var(--ws-room-tint);
+  border-color: var(--ws-room);
+  color: $pv-ink;
+}
+
+body.pv-ws .pv-ws-btn:focus-visible {
+  outline: 2px solid $pv-ink;
+  outline-offset: 2px;
+}
+
+body.pv-ws .pv-ws-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+body.pv-ws .pv-ws-btn.is-main {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.375rem;
+  background: var(--ws-room);
+  border-color: var(--ws-room);
+  color: $pv-paper;
+  font-size: 0.9375rem;
+}
+
+body.pv-ws .pv-ws-btn.is-main:hover {
+  background: $pv-ink;
+  border-color: $pv-ink;
+  color: $pv-paper;
+}
+
+// A button of the room drawn in its colour: strong, but not the page's main one.
+body.pv-ws .pv-ws-btn.is-room {
+  border-color: var(--ws-room);
+  color: var(--ws-room);
+}
+
+body.pv-ws .pv-ws-btn.is-room:hover {
+  color: $pv-ink;
+}
+
+body.pv-ws .pv-ws-btn.is-danger {
+  border-color: $pv-commentary;
+  color: $pv-commentary;
+}
+
+body.pv-ws .pv-ws-btn.is-danger:hover {
+  background: $pv-commentary;
+  border-color: $pv-commentary;
+  color: $pv-paper;
+}
+
+// The small ones: on a row of the shelf or of the notes, in a question that
+// asks "are you sure", inside a sentence, and in the line of who is signed in.
+body.pv-ws .pv-ws-btn.is-s,
+body.pv-ws .pv-ws-ask .pv-ws-btn,
+body.pv-ws .pv-ws-small .pv-ws-btn,
+body.pv-ws .pv-ws-hint .pv-ws-btn,
+body.pv-ws .pv-ws-note .pv-ws-btn,
+body.pv-ws .pv-ws-note-meta .pv-ws-btn,
+body.pv-ws .pv-ws-tagform .pv-ws-btn,
+body.pv-ws td .pv-ws-btn {
+  min-height: 2rem;
+  padding: 0.1875rem 0.6875rem;
+  font-size: 0.8125rem;
+}
+
+body.pv-ws .pv-ws-btn.is-s.is-main {
+  min-height: 2.25rem;
+}
+
+// A button inside a sentence keeps a little air on each side.
+body.pv-ws .pv-ws-note .pv-ws-btn,
+body.pv-ws .pv-ws-small .pv-ws-btn,
+body.pv-ws .pv-ws-field-error .pv-ws-btn {
+  margin: 0.125rem 0.25rem;
+  vertical-align: middle;
+}
+
+// Rows of buttons: one even gap.
+.pv-ws-thing-end,
+.pv-ws-note-meta,
+.pv-ws-ask,
+.pv-ws-pfoot,
+.pv-ws-tool-row,
+.pv-ws-notebox-row,
+.pv-ws-card-row,
+.pv-ws-shelf-tools,
+.pv-ws-foot-end,
+.pv-ws-head-end,
+body.pv-ws .pv-keep-row {
+  gap: 0.5rem 0.5rem;
+}
+
+.pv-ws-ask {
+  align-items: center;
+}
+
+.pv-ws-shelf-tools,
+.pv-ws-note-meta,
+.pv-ws-notebox-row,
+.pv-ws-card-row,
+.pv-ws-tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+// A link that leads somewhere: underlined words, as on the rest of the site.
+body.pv-ws .pv-ws-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: $pv-ink;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+// "Show more" under a list: one wide button.
+body.pv-ws .pv-ws-btn.pv-ws-showmore {
+  display: flex;
+  margin: 1.5rem 0 0;
+  padding: 0 1.75rem;
+  min-height: 3rem;
+}
+
+// "More" opens a small box of three choices: in it they are the lines of a
+// menu, each one a full line to press.
+.pv-ws-more-b::after {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  margin: -0.1875rem 0 0 0.125rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.pv-ws-more-b[aria-expanded="true"]::after {
+  margin-top: 0.1875rem;
+  transform: rotate(225deg);
+}
+
+.pv-ws-more-m {
+  padding: 0.25rem 0;
+}
+
+body.pv-ws .pv-ws-more-m .pv-ws-btn {
+  justify-content: flex-start;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  background: #fff;
+  border: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+body.pv-ws .pv-ws-more-m .pv-ws-btn:hover,
+body.pv-ws .pv-ws-more-m .pv-ws-btn:focus-visible {
+  background: var(--ws-room-tint);
+}
+
+// The reading status of a work keeps its small square of colour.
+body.pv-ws .pv-ws-status-link .pv-ws-swatch {
+  margin-right: 0;
+}
+
+// The reading bar's keys: a row of toggles, the one shown filled with the tint.
+.pv-ws-read-keys {
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+body.pv-ws .pv-ws-seg {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.1875rem 0.75rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  border-radius: 0;
+  color: $pv-ink;
+  font-family: $pv-serif;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+body.pv-ws .pv-ws-seg:hover {
+  border-color: var(--ws-room);
+}
+
+body.pv-ws .pv-ws-seg.is-on {
+  background: var(--ws-room-tint);
+  border-color: var(--ws-room);
+  font-weight: 700;
+}
+
+// The kinds of the shelf: each a toggle with its dot, the one shown drawn in
+// the shelf's colour. On a phone they wrap, so Notes is never out of sight.
+.pv-ws-kinds {
+  margin: 0 0 1.5rem;
+  overflow-x: visible;
+}
+
+.pv-ws-kinds-row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body.pv-ws .pv-ws-kind {
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.875rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  text-decoration: none;
+}
+
+body.pv-ws .pv-ws-kind:hover {
+  border-color: var(--ws-room);
+  color: $pv-ink;
+}
+
+body.pv-ws .pv-ws-kind.is-on {
+  background: var(--ws-room-tint);
+  border-color: var(--ws-room);
+  text-decoration: none;
+}
+
+body.pv-ws .pv-ws-kind .pv-ws-mark {
+  align-self: center;
+  margin: 0 0.125rem 0 0;
+}
+
+body.pv-ws .pv-ws-kind.pv-ws-kind-notes {
+  margin-left: 0.75rem;
+  padding-left: 0.875rem;
+  border-left: 1px solid $pv-hairline;
+}
+
+body.pv-ws .pv-ws-kind.pv-ws-kind-notes.is-on {
+  border-left-color: var(--ws-room);
+}
+
+// ---- B and C. the head: who is signed in, the six tabs, the room's title
+
+.pv-ws-head {
+  margin-bottom: 0;
+}
+
+.pv-ws-who a {
+  white-space: nowrap;
+}
+
+.pv-ws-tabs {
+  border-bottom: 0;
+}
+
+.pv-ws-tablist {
+  gap: 0.25rem;
+  padding: 0;
+  background: none;
+}
+
+.pv-ws-tablist > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+// Each tab: its drawing in the colour of its room, its word, and a line of
+// that colour along its foot. The tab of the page is filled with the colour.
+body.pv-ws .pv-ws-tab {
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  padding: 0 0.75rem;
+  background: var(--ws-room-tint);
+  border-bottom: 3px solid var(--ws-room);
+  color: $pv-ink;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.pv-ws .pv-ws-tab .pv-ws-tab-i {
+  color: var(--ws-room);
+}
+
+body.pv-ws a.pv-ws-tab:hover {
+  background: #fff;
+  color: $pv-ink;
+}
+
+body.pv-ws .pv-ws-tab.is-on {
+  background: var(--ws-room);
+  color: $pv-paper;
+  font-weight: 700;
+}
+
+body.pv-ws .pv-ws-tab.is-on .pv-ws-tab-i {
+  color: $pv-paper;
+}
+
+// The title of the room: its drawing, its name, the one line of what it is
+// for, on the room's tint, with a band of its colour under it.
+.pv-ws-room {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 1.5rem 0 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--ws-room-tint);
+  border-bottom: 5px solid var(--ws-room);
+}
+
+.pv-ws-room-i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--ws-room);
+  color: $pv-paper;
+}
+
+.pv-ws-room-i .pv-ws-i {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.pv-ws-room-tx {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pv-ws-app h1.pv-ws-room-t {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 400;
+}
+
+.pv-ws-room-line {
+  margin: 0.125rem 0 0;
+  color: $pv-muted;
+  font-size: 0.9375rem;
+}
+
+.pv-ws-room-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+// The headings of the parts of a page: a little larger than the small labels.
+.pv-ws-app h2.pv-ws-sec-h {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.pv-ws-sec-i {
+  color: var(--ws-room);
+}
+
+// The guest's strip and the trial note sit with the rest.
+.pv-ws-guest {
+  margin: -0.75rem 0 1.75rem;
+}
+
+// On a phone the six tabs are a bar fixed at the foot of the screen: each one
+// its drawing above its word, all six in sight, nothing to slide sideways.
+@include media-breakpoint-down(md) {
+  .pv-ws-tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    width: auto;
+    overflow: visible;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    background: $pv-paper;
+    border-top: 1px solid $pv-hairline;
+    box-shadow: 0 -2px 8px rgba(17, 17, 17, 0.06);
+  }
+
+  .pv-ws-tablist {
+    gap: 0;
+  }
+
+  body.pv-ws .pv-ws-tab {
+    flex-direction: column;
+    gap: 0.1875rem;
+    min-height: 3.75rem;
+    padding: 0.375rem 0.125rem 0.25rem;
+    background: $pv-paper;
+    border-bottom: 0;
+    border-top: 3px solid transparent;
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.1;
+  }
+
+  body.pv-ws .pv-ws-tab.is-on {
+    background: var(--ws-room);
+    border-top-color: var(--ws-room);
+  }
+
+  body.pv-ws a.pv-ws-tab:hover {
+    background: var(--ws-room-tint);
+  }
+
+  .pv-ws-tab-w {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // On the narrowest phones (320 wide) the six words still stand whole.
+  @media (max-width: 359.98px) {
+    body.pv-ws .pv-ws-tab {
+      padding-left: 0;
+      padding-right: 0;
+      font-size: 0.625rem;
+    }
+  }
+
+  // Room at the foot of the page for the bar, and the "back to top" button
+  // lifted above it.
+  body.pv-ws-has-tabs {
+    padding-bottom: 4.5rem;
+  }
+
+  body.pv-ws-has-tabs #quarto-back-to-top {
+    bottom: 5.25rem;
+  }
+
+  .pv-ws-room {
+    margin: 0.75rem 0 1.5rem;
+    padding: 0.875rem 1rem;
+  }
+
+  .pv-ws-room-i {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .pv-ws-room-i .pv-ws-i {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .pv-ws-app h1.pv-ws-room-t {
+    font-size: 1.375rem;
+  }
+
+  .pv-ws-room-line {
+    font-size: 0.875rem;
+  }
+}
+
+@media print {
+  .pv-ws-room-i,
+  .pv-ws-tabs {
+    display: none !important;
+  }
+
+  .pv-ws-room {
+    padding: 0;
+    background: none;
+    border-bottom-width: 2px;
+  }
+}
+
+// ---- D. Home: what do you want to do?
+
+.pv-ws-todo {
+  margin: 0 0 2.5rem;
+}
+
+.pv-ws-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@include media-breakpoint-up(sm) {
+  .pv-ws-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .pv-ws-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// A card: on the tint of its room, with a band of its colour on top, its
+// drawing in a round of that colour, its name, a few words and its button.
+.pv-ws-card-do {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.25rem 1.25rem 1.375rem;
+  background: var(--ws-room-tint);
+  border-top: 5px solid var(--ws-room);
+}
+
+.pv-ws-card-i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.875rem;
+  border-radius: 50%;
+  background: var(--ws-room);
+  color: $pv-paper;
+}
+
+.pv-ws-card-i .pv-ws-i {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.pv-ws-app h3.pv-ws-card-t {
+  margin: 0 0 0.375rem;
+  font-size: 1.25rem;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.pv-ws-card-w {
+  flex: 1 1 auto;
+  margin: 0 0 1rem;
+  color: $pv-muted;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.pv-ws-card-b {
+  margin: 0;
+}
+
+@include media-breakpoint-down(sm) {
+  // On a phone a card lays its drawing beside its name, to keep it short.
+  .pv-ws-card-do {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.875rem;
+    padding: 1rem;
+  }
+
+  .pv-ws-card-i {
+    grid-row: span 2;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+  }
+
+  .pv-ws-card-w {
+    margin-bottom: 0.75rem;
+  }
+
+  .pv-ws-card-b {
+    grid-column: 1 / -1;
+  }
+
+  .pv-ws-card-b .pv-ws-btn {
+    width: 100%;
+  }
+}
+
+// Your Projects: the projects as cards, in the colour of Projects, and a card
+// that starts a new one.
+.pv-ws-yours {
+  --ws-room: #{$pv-room-projects};
+  --ws-room-tint: #{mix($pv-room-projects, $pv-paper, 10%)};
+  margin: 0 0 2.75rem;
+}
+
+.pv-ws-pcard-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@include media-breakpoint-up(sm) {
+  .pv-ws-pcard-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .pv-ws-pcard-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.pv-ws-pcard-row > li {
+  display: flex;
+}
+
+body.pv-ws a.pv-ws-pcard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 7.5rem;
+  padding: 1rem 1.125rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  border-left: 5px solid var(--ws-room);
+  color: $pv-ink;
+  text-decoration: none;
+}
+
+body.pv-ws a.pv-ws-pcard:hover {
+  background: var(--ws-room-tint);
+  border-color: var(--ws-room);
+}
+
+.pv-ws-pcard-t {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.pv-ws-pcard-q {
+  font-size: 0.875rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: $pv-muted;
+}
+
+.pv-ws-pcard-n {
+  margin-top: auto;
+  font-size: 0.8125rem;
+  color: $pv-muted;
+}
+
+@each $name, $colour in $pv-project-colours {
+  body.pv-ws a.pv-ws-pcard.is-#{$name} { border-left-color: $colour; }
+}
+
+// The card that starts a project: a dashed line in the colour of Projects,
+// a plus and the words, so that it reads as something to press.
+body.pv-ws a.pv-ws-pcard.is-new {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border: 1.5px dashed var(--ws-room);
+  color: var(--ws-room);
+}
+
+body.pv-ws a.pv-ws-pcard.is-new .pv-ws-pcard-t {
+  text-decoration: none;
+}
+
+.pv-ws-pcard-plus {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.pv-ws-pcard-all {
+  margin: 0.75rem 0 0;
+}
+
+// Continue and What Is New take the same headings as the parts above them.
+.pv-ws-home-part {
+  padding-top: 0;
+  border-top: 0;
+}
+
+// ---- E. one "New" button at the right of every title
+
+.pv-ws-new {
+  position: relative;
+}
+
+body.pv-ws .pv-ws-new-b {
+  background: #fff;
+}
+
+body.pv-ws .pv-ws-new-b .pv-ws-i {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.pv-ws-new-m {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  z-index: 40;
+  min-width: 15rem;
+  margin: 0;
+  padding: 0.375rem 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid $pv-ink;
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.12);
+}
+
+.pv-ws-new-m[hidden] {
+  display: none;
+}
+
+body.pv-ws a.pv-ws-new-o {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  color: $pv-ink;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+body.pv-ws a.pv-ws-new-o:hover,
+body.pv-ws a.pv-ws-new-o:focus-visible {
+  background: var(--ws-room-tint);
+  outline-offset: -2px;
+}
+
+body.pv-ws .pv-ws-new-i {
+  color: var(--ws-room);
+}
+
+// The Library is no room of the Workspace: its line keeps the ink.
+body.pv-ws .is-search {
+  --ws-room: #{$pv-ink};
+  --ws-room-tint: #{mix($pv-ink, $pv-paper, 6%)};
+}
+
+@include media-breakpoint-down(md) {
+  .pv-ws-room {
+    flex-wrap: wrap;
+  }
+
+  .pv-ws-new-m {
+    min-width: 14rem;
+  }
+}
+
+// ---- F. a project in three steps: Collect, Think, Write
+//
+// Each step wears the colour of the room it leans on: Collect the Shelf's,
+// Think the Notebook's, Write the colour of Write. Its heading carries its
+// number, its name and its counts; its panels stand under it. A panel with
+// nothing in it is one line: its name, a few words and its button.
+
+.pv-ws-step {
+  margin: 0 0 2rem;
+}
+
+.pv-ws-step-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.875rem;
+  margin: 0 0 1rem;
+  padding: 0.625rem 1rem;
+  background: var(--ws-room-tint);
+  border-left: 5px solid var(--ws-room);
+}
+
+.pv-ws-step-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ws-room);
+  color: $pv-paper;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.pv-ws-app h3.pv-ws-step-t {
+  margin: 0;
+  font-size: 1.375rem;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.pv-ws-step-c {
+  margin-left: auto;
+  color: $pv-muted;
+  font-size: 0.875rem;
+}
+
+.pv-ws-step-panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  // A filled panel moves up beside another filled one, so that a one-line
+  // empty panel between them leaves no gap (Fable's check of this round).
+  grid-auto-flow: row dense;
+  align-items: start;
+  gap: 1rem 1.5rem;
+}
+
+@include media-breakpoint-up(md) {
+  .pv-ws-step-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pv-ws-step.is-notebook .pv-ws-step-panels {
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .pv-ws-step.is-notebook .pv-ws-step-panels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pv-ws-step .pv-ws-panel {
+  border-top: 3px solid var(--ws-room);
+}
+
+.pv-ws-app .pv-ws-phead h4,
+.pv-ws-app h4.pv-ws-pempty-t {
+  margin: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+// A panel with nothing in it yet: one line.
+.pv-ws-panel.is-empty {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  padding: 0.75rem 1.125rem;
+  border-top-width: 1px;
+  border-left: 3px solid var(--ws-room);
+  background: #fff;
+}
+
+.pv-ws-pempty-w {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: $pv-muted;
+  font-size: 0.875rem;
+}
+
+.pv-ws-pempty-b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  margin: 0;
+}
+
+// The one draft spans the step.
+.pv-ws-step.is-write .pv-ws-step-panels {
+  grid-template-columns: 1fr;
+}
+
+// An empty panel takes the whole width of its step, so that its name, its
+// words and its button stand on one line.
+.pv-ws-step-panels > .pv-ws-panel.is-empty {
+  grid-column: 1 / -1;
+}
+
+.pv-ws-panel.is-empty .pv-ws-pempty-t {
+  flex: none;
+  min-width: 7rem;
+}
+
+// On a phone the drawing, the title and the button New stay on one row; the
+// title's line wraps beside the drawing.
+@include media-breakpoint-down(md) {
+  .pv-ws-room {
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+  }
+
+  .pv-ws-room-end {
+    flex: none;
+    align-self: flex-start;
+  }
+}
+
+// ---- G. the tools as cards, in groups by what the reader wants to do
+//
+// Each group a heading, one line and a row of cards that wraps; a tool of a
+// later batch is one more card in a group, or one more group, in the same look.
+
+.pv-ws-tgroup {
+  margin: 0 0 2.5rem;
+}
+
+.pv-ws-app h2.pv-ws-sec-h + .pv-ws-tgroup-w {
+  margin: -0.625rem 0 1rem;
+  color: $pv-muted;
+  font-size: 0.9375rem;
+}
+
+.pv-ws-tcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-ws-tcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.125rem 1.25rem 1.25rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  border-top: 4px solid var(--ws-room);
+}
+
+.pv-ws-tcard-i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--ws-room-tint);
+  color: var(--ws-room);
+}
+
+.pv-ws-tcard-i .pv-ws-i {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.pv-ws-app h3.pv-ws-tcard-t {
+  margin: 0 0 0.375rem;
+  font-size: 1.1875rem;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.pv-ws-tcard-w {
+  flex: 1 1 auto;
+  margin: 0 0 1rem;
+  color: $pv-muted;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.pv-ws-tcard-b {
+  margin: 0;
+}
+
+.pv-ws-tcard-b .pv-ws-btn {
+  min-width: 6rem;
+}
+
+@include media-breakpoint-down(md) {
+  .pv-ws-room {
+    align-items: flex-start;
+  }
+}
+
+// ---- H. the short tour, and the "?" beside the tabs that opens it again
+
+.pv-ws-tablist > li.pv-ws-tab-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 3.25rem;
+}
+
+body.pv-ws .pv-ws-help {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #767676;
+  border-radius: 50%;
+  color: $pv-ink;
+  font-family: $pv-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.pv-ws .pv-ws-help:hover {
+  background: var(--ws-room-tint);
+  border-color: var(--ws-room);
+}
+
+body.pv-ws .pv-ws-tab.is-tour {
+  position: relative;
+  z-index: 2;
+  outline: 3px solid $pv-ink;
+  outline-offset: 2px;
+}
+
+.pv-ws-tour {
+  position: absolute;
+  z-index: 1050;
+  width: 21rem;
+  max-width: calc(100vw - 24px);
+  padding: 1rem 1.125rem 0.875rem;
+  background: #fff;
+  border: 1px solid $pv-ink;
+  border-top: 5px solid var(--ws-room);
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.18);
+  font-family: $pv-serif;
+  color: $pv-ink;
+}
+
+.pv-ws-tour-arrow {
+  position: absolute;
+  top: -12px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: var(--ws-room);
+  transform: rotate(45deg);
+}
+
+.pv-ws-tour.is-above .pv-ws-tour-arrow {
+  top: auto;
+  bottom: -8px;
+  background: #fff;
+  border-right: 1px solid $pv-ink;
+  border-bottom: 1px solid $pv-ink;
+}
+
+.pv-ws-tour-n {
+  margin: 0 0 0.25rem;
+  color: $pv-muted;
+  font-size: 0.8125rem;
+}
+
+h2.pv-ws-tour-t {
+  margin: 0 0 0.375rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.1875rem;
+  font-weight: 400;
+}
+
+.pv-ws-tour-w {
+  margin: 0 0 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.pv-ws-tour-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.pv-ws-tour-gap {
+  flex: 1 1 auto;
+}
+
+.pv-ws-tour [hidden] {
+  display: none !important;
+}
+
+@include media-breakpoint-down(md) {
+  .pv-ws-tablist > li.pv-ws-tab-help {
+    min-width: 2.5rem;
+    border-top: 3px solid transparent;
+  }
+
+  body.pv-ws .pv-ws-help {
+    width: 1.875rem;
+    height: 1.875rem;
+    font-size: 0.875rem;
+  }
+
+  body.pv-ws .pv-ws-tab.is-tour {
+    outline-offset: -4px;
+  }
+}
+
+@media print {
+  .pv-ws-tour {
+    display: none !important;
+  }
+}
+
+// One "?" in sight at a time: beside the tabs on a wide screen, in the line of
+// who is signed in on a phone.
+body.pv-ws .pv-ws-help-top {
+  display: none;
+}
+
+@include media-breakpoint-down(md) {
+  .pv-ws-tablist > li.pv-ws-tab-help {
+    display: none;
+  }
+
+  body.pv-ws .pv-ws-help-top {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.875rem;
+  }
+}
+
+// ---- J. the footer without the editor's line
+//
+// The line "Editor and Founder" left the footer (the plan of 28 November,
+// Part J). Quarto still writes an empty left box, which would leave a blank
+// row under the double rule; it is taken away, so the links stand where the
+// line stood. The rest of the footer is as it was.
+.nav-footer .nav-footer-left {
+  display: none;
+}
+
+// The line around a toggle (the kinds of the shelf, the reading keys) is what
+// shows it can be pressed, so it stands at 3 to 1 or more against white and
+// the paper, as every mark that is not text does.
+body.pv-ws .pv-ws-kind,
+body.pv-ws .pv-ws-seg {
+  border-color: #878785;
+}
+
+body.pv-ws .pv-ws-kind.pv-ws-kind-notes {
+  border-left-color: #878785;
+}
+
+@media print {
+  .pv-ws-room-end {
+    display: none !important;
+  }
+}

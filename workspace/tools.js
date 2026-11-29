@@ -203,7 +203,7 @@
   }
 
   function linkRow(tool, state, said) {
-    var btn = h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+    var btn = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
       copyText(addressOf(tool, state), btn, "Copy the Link to This View", "Link copied");
     } }, "Copy the Link to This View");
     return btn;
@@ -299,10 +299,11 @@
 
   function toolPage(me, title, lede) {
     var body = h("div", { class: "pv-ws-tool-page" });
-    show(head(me, "tools"),
+    // The tool's own name and line stand in the title of the room (the easy
+    // Workspace round, Part C), in the colour of Tools.
+    var tool = TOOLS.filter(function (t) { return t.name === title; })[0];
+    show(head(me, "tools", { title: title, line: lede || "", icon: tool ? tool.icon : "tools" }),
       h("p", { class: "pv-ws-small pv-ws-noprint" }, h("a", { href: PAGES.tools }, "Back to the tools")),
-      h("h2", { class: "pv-ws-h", text: title }),
-      lede ? h("p", { class: "pv-ws-lede-s", text: lede }) : null,
       body);
     return body;
   }
@@ -617,8 +618,8 @@
     fill(50);
     add(wrap, h("div", { class: "pv-ws-table-wrap" }, table));
     if (found.rows.length > 50) {
-      var more = h("button", { class: "pv-lib-link", type: "button", onclick: function () { fill(found.rows.length); more.remove(); } },
-        "Show all " + found.rows.length);
+      var more = h("button", { class: "pv-ws-btn", type: "button", onclick: function () { fill(found.rows.length); more.remove(); } },
+        "Show All " + found.rows.length);
       add(wrap, h("p", null, more));
     }
     return wrap;
@@ -670,7 +671,7 @@
   function statementBlock(d, S, found) {
     var words = statementWords(d, S, found);
     var said = says();
-    var copy = h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+    var copy = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
       copyText(words, copy, "Copy the Statement", "Copied");
     } }, "Copy the Statement");
     return h("section", { class: "pv-ws-section pv-ws-statement" },
@@ -683,7 +684,7 @@
     var said = says();
     var state = {};
     Object.keys(S).forEach(function (k) { state[k] = S[k]; });
-    var csv = h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+    var csv = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
       if (!found.rows.length) { saying(said, "Nothing to download"); return; }
       if (S.cases === "countries") {
         csvFile(["country", "iso3", "region", "place_in_that_period", "on_the_monitors_list", "in_power_today", "why_it_matched", "page", "selected_on"],
@@ -957,7 +958,7 @@
         cells.push(r.url
           ? h("a", { href: r.url, text: r.reference })
           : h("span", null, h("span", { class: "pv-ws-mine-mark", text: "Your own" }), " ", h("span", { text: r.reference }),
-              " ", h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+              " ", h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
                 api("/api/events/" + encodeURIComponent(r.id), { method: "DELETE" }).then(function () { reload(); });
               } }, "Remove")));
         return h("tr", { class: r.mine ? "is-mine" : "" }, cells.map(function (c, i) {
@@ -973,7 +974,7 @@
 
     // Out: a Word file for an appendix, and the table as data.
     var titleOf = "Chronology, " + names + ", " + from + " to " + to;
-    var word = h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+    var word = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
       if (!rows.length) { saying(said, "Nothing to put in a file"); return; }
       makeWord({
         title: titleOf,
@@ -997,7 +998,7 @@
       }, said);
     } }, "Word File for an Appendix");
 
-    var csv = h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+    var csv = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
       if (!rows.length) { saying(said, "Nothing to download"); return; }
       csvFile(["date", "date_end", "on", "what_happened", "type", "reference", "link", "added_by", "source", "made_on"],
         rows.map(function (r) {
@@ -1030,7 +1031,7 @@
     var what = h("input", { type: "text", id: "pv-ev-what", maxlength: "600" });
     var source = h("input", { type: "text", id: "pv-ev-source", maxlength: "300" });
     var err = h("p", { class: "pv-ws-field-error", "aria-live": "polite" });
-    var btn = h("button", { class: "pv-button", type: "submit" }, "Add the Event");
+    var btn = h("button", { class: "pv-ws-btn is-main", type: "submit" }, "Add the Event");
     var form = h("form", { class: "pv-ws-form", novalidate: true, onsubmit: function (e) {
       e.preventDefault();
       Object.keys(errs).forEach(function (k) { errs[k].textContent = ""; });
@@ -1267,8 +1268,8 @@
     blocks.push({ heading: "How to Cite", level: 2 });
     blocks.push({ text: cite });
 
-    var printBtn = h("button", { class: "pv-lib-link", type: "button", onclick: function () { window.print(); } }, "Print This Page");
-    var word = h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+    var printBtn = h("button", { class: "pv-ws-btn", type: "button", onclick: function () { window.print(); } }, "Print This Page");
+    var word = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
       makeWord({ title: "Case File: " + title, file: "case-file-" + s.name, blocks: blocks,
         foot: "Made with the Case File of the PopuliVerse Workspace. Every verdict is its dataset's own, and PopuliVerse settles no disagreement between them. populiverse.com" }, said);
     } }, "Word File");
@@ -1279,26 +1280,52 @@
 
   // ============================================================ the board
 
+  // Each tool: its address, its name, its drawing, the one line of what the
+  // reader gets on its card, and the group it stands in on the Tools tab (the
+  // easy Workspace round, Part G). The longer line under its title is its own
+  // page's (caseSelection and the others). A tool of a
+  // later batch takes its place here, in a group that exists or in a new one,
+  // and the Tools tab draws its card with no new design.
   var TOOLS = [
-    { id: "cases", name: "Case Selection",
-      blurb: "The countries, parties and leaders that match your criteria, each with why it matched, and a statement you can paste into a methods section.",
+    { id: "cases", name: "Case Selection", icon: "cases", group: "cases",
+      line: "The cases that match your criteria, with a statement for your methods section.",
       open: caseSelection },
-    { id: "chronology", name: "Chronology Maker",
-      blurb: "The Monitor's items on an actor, a country or the cases of a project, in order, with the events you add yourself.",
+    { id: "chronology", name: "Chronology Maker", icon: "chronology", group: "cases",
+      line: "The Monitor's items on your cases in order, with events of your own.",
       open: chronology },
-    { id: "casefile", name: "Case File",
-      blurb: "One briefing on an actor or a country, to print or to keep, with what the datasets say and what the Library holds.",
+    { id: "casefile", name: "Case File", icon: "casefile", group: "cases",
+      line: "One briefing on an actor or a country, to print or to keep.",
       open: caseFile }
   ];
 
-  // The three tools on the Tools tab, beside the Annotated Bibliography.
-  function board(list) {
-    return TOOLS.map(function (t) {
-      return h("div", { class: "pv-ws-tool" },
-        h("h3", { class: "pv-ws-tool-h", text: t.name }),
-        h("p", { text: t.blurb }),
-        h("p", { class: "pv-ws-tool-row" },
-          h("a", { class: "pv-lib-link", href: PAGES.tools + "?tool=" + t.id, text: "Open " + t.name })));
+  // The groups of the Tools tab, by what the reader wants to do.
+  var GROUPS = [
+    ["literature", "Work with Your Literature", "Turn the works you saved into files you can use"],
+    ["cases", "Choose and Follow Your Cases", "Pick cases by clear criteria, and see what happened to them"]
+  ];
+
+  // One card: the drawing, the name, one line and one button, Open.
+  function card(t) {
+    return h("li", { class: "pv-ws-tcard" },
+      h("span", { class: "pv-ws-tcard-i" }, W.icon(t.icon)),
+      h("h3", { class: "pv-ws-tcard-t", text: t.name }),
+      h("p", { class: "pv-ws-tcard-w", text: t.line }),
+      h("p", { class: "pv-ws-tcard-b" },
+        h("a", { class: "pv-ws-btn is-room", href: PAGES.tools + "?tool=" + t.id, "aria-label": "Open " + t.name, text: "Open" })));
+  }
+
+  // The Tools tab: the tools as cards, in their groups. `more` are the tools
+  // that live in other files (the Annotated Bibliography, in write.js).
+  function board(list, more) {
+    var all = (more || []).concat(TOOLS);
+    return GROUPS.map(function (g) {
+      var mine = all.filter(function (t) { return t.group === g[0]; });
+      if (!mine.length) return null;
+      var id = "ws-tg-" + g[0];
+      return h("section", { class: "pv-ws-tgroup", "aria-labelledby": id },
+        h("h2", { id: id, class: "pv-ws-sec-h", text: g[1] }),
+        h("p", { class: "pv-ws-tgroup-w", text: g[2] }),
+        h("ul", { class: "pv-ws-tcards" }, mine.map(card)));
     });
   }
 
@@ -1307,9 +1334,9 @@
   // finds can be added to this project.
   function fromProject(projectId) {
     return h("p", { class: "pv-ws-tool-row" },
-      h("a", { class: "pv-lib-link", href: PAGES.tools + "?tool=chronology&p=" + encodeURIComponent(projectId), text: "Chronology Maker" }),
-      h("a", { class: "pv-lib-link", href: PAGES.tools + "?tool=casefile", text: "Case File" }),
-      h("a", { class: "pv-lib-link", href: PAGES.tools + "?tool=cases", text: "Case Selection" }));
+      h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=chronology&p=" + encodeURIComponent(projectId), text: "Chronology Maker" }),
+      h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=casefile", text: "Case File" }),
+      h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=cases", text: "Case Selection" }));
   }
 
   // The tool named in the address, with its whole view in the address too.

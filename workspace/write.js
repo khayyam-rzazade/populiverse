@@ -678,7 +678,7 @@
       h("div", { class: "pv-ws-side" },
         h("div", { class: "pv-ws-side-head" },
           h("h2", { class: "pv-ws-h", text: "Drafts" }),
-          h("button", { class: "pv-button", type: "button", onclick: function () { newDraft(null); } }, "New Draft")),
+          h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () { newDraft(null); } }, "New Draft")),
         listEl),
       paper);
     show(head(me, "write"), shell);
@@ -689,6 +689,9 @@
       ((both[1].data && both[1].data.figures) || []).forEach(function (f) { state.figures[f.id] = f; });
     });
     load().then(function () {
+      // "New Draft" under the button New (the easy Workspace round, Part E):
+      // a fresh draft opens, or the empty one that waits, as with New Draft.
+      if (params.get("new")) return newDraft(null);
       var want = params.get("draft");
       if (want) return openDraft(want);
       // "Start the Draft" in a project: its draft opens, and is started if
@@ -736,13 +739,13 @@
       clear(paper);
       // Nothing written at all: the drawing, one line, one button (Part E).
       if (!state.drafts.length) {
-        add(paper, emptyState("write", "Nothing written yet.", h("button", { class: "pv-button", type: "button", onclick: function () { newDraft(null); } }, "Start a Draft")));
+        add(paper, emptyState("write", "Nothing written yet.", h("button", { class: "pv-ws-btn is-room", type: "button", onclick: function () { newDraft(null); } }, "Start a Draft")));
         return;
       }
       add(paper, h("div", { class: "pv-ws-blank" },
         h("p", { class: "pv-ws-blank-t", text: state.drafts.length ? "Pick a draft, or start a new one." : "Nothing written yet." }),
         h("p", { text: "A draft cites a work or a Monitor item with @, takes in a chart you sent from a Data page, and builds its own reference list." }),
-        h("button", { class: "pv-button", type: "button", onclick: function () { newDraft(null); } }, "Start a Draft")));
+        h("button", { class: "pv-ws-btn is-room", type: "button", onclick: function () { newDraft(null); } }, "Start a Draft")));
     }
 
     // "New Draft" opens a loose draft that nobody has written in yet, if there
@@ -794,14 +797,14 @@
       countEl = h("span", { class: "pv-ws-dates" });
       refsEl = h("div", { class: "pv-ws-refs" });
 
-      var toWord = h("button", { class: "pv-button pv-ws-ghost", type: "button", onclick: function () { toWordFile(toWord); } }, "Export to Word");
+      var toWord = h("button", { class: "pv-ws-btn", type: "button", onclick: function () { toWordFile(toWord); } }, "Export to Word");
       var where = data.project
         ? h("a", { class: "pv-ws-small", href: PAGES.projects + "?p=" + encodeURIComponent(data.project.id) }, projectMark(data.project.colour), "In " + data.project.title)
         : projectPicker();
 
       add(paper,
         h("div", { class: "pv-ws-editor-head" },
-          h("button", { class: "pv-lib-link pv-ws-backlist", type: "button", onclick: function () { flush().then(function () { state.open = null; drawList(); blank(); }); } }, "← All Drafts"),
+          h("button", { class: "pv-ws-btn is-s pv-ws-backlist", type: "button", onclick: function () { flush().then(function () { state.open = null; drawList(); blank(); }); } }, "← All Drafts"),
           where,
           h("span", { class: "pv-ws-head-end" }, statusEl, toWord)),
         titleEl);
@@ -822,7 +825,7 @@
       add(paper, refsEl,
         h("div", { class: "pv-ws-editor-foot" }, countEl,
           h("span", { class: "pv-ws-foot-end" },
-            h("button", { class: "pv-lib-link", type: "button", onclick: function () { askDelete(); } }, "Delete this draft"))));
+            h("button", { class: "pv-ws-btn", type: "button", onclick: function () { askDelete(); } }, "Delete This Draft"))));
       drawRefs();
       (fresh ? titleEl : editor).focus();
       titleEl.addEventListener("input", changed);
@@ -885,7 +888,7 @@
           statusEl.textContent = "";
           paper.insertBefore(h("div", { class: "pv-ws-note is-error", role: "alert" },
             "This draft was changed in another window. Copy what you wrote here if you need it, then ",
-            h("button", { class: "pv-lib-link", type: "button", onclick: function () { state.dirty = false; openDraft(d.id); } }, "load the newest text"), "."), paper.firstChild);
+            h("button", { class: "pv-ws-btn", type: "button", onclick: function () { state.dirty = false; openDraft(d.id); } }, "load the newest text"), "."), paper.firstChild);
           return;
         }
         statusEl.textContent = r.status === 401 ? "Not saved: you are signed out." : r.data.error ? "Not saved: " + r.data.error : "Not saved. Trying again…";
@@ -1018,7 +1021,7 @@
       });
       add(refsEl, h("p", { class: "pv-ws-refs-foot" },
         h("em", { text: "Built from what you cite, in Chicago author-date." }),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function (e) { bibtex(e.currentTarget, refs); } }, "Download BibTeX of the Works Cited")));
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function (e) { bibtex(e.currentTarget, refs); } }, "Download BibTeX of the Works Cited")));
     }
 
     // The BibTeX of the works cited: the Monitor's own entries, and for the
@@ -1070,7 +1073,7 @@
       if (!card) { fetchCards([value]); return; }
       if (!card.note) return;
       add(bar, h("em", { class: "pv-ws-small", text: "You have a note on this." }));
-      add(bar, h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+      add(bar, h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
         editor.insertQuote(card.note + "\nMy note on " + shortName(value.kind, card));
       } }, "Insert My Note"));
     }
@@ -1115,7 +1118,7 @@
             } },
               h("span", { class: "pv-ws-item-t", text: f.title }),
               h("span", { class: "pv-ws-item-d", text: "Data as of " + (f.day || "") })),
-            h("button", { class: "pv-lib-link", type: "button", onclick: function (e) {
+            h("button", { class: "pv-ws-btn", type: "button", onclick: function (e) {
               var btn = e.currentTarget;
               api("/api/figures/" + encodeURIComponent(f.id), { method: "DELETE" }).then(function () {
                 delete state.figures[f.id];
@@ -1125,7 +1128,7 @@
         });
         add(box, ul);
       }
-      add(box, h("p", { class: "pv-keep-row" }, h("button", { class: "pv-keep-b", type: "button", onclick: function () { box.parentNode.removeChild(box); } }, "Close")));
+      add(box, h("p", { class: "pv-keep-row" }, h("button", { class: "pv-ws-btn", type: "button", onclick: function () { box.parentNode.removeChild(box); } }, "Close")));
       var bar = ed.shell && ed.shell.querySelector(".pv-ed-bar");
       if (bar && bar.parentNode) bar.parentNode.insertBefore(box, bar.nextSibling);
       else paper.appendChild(box);
@@ -1180,16 +1183,16 @@
       var foot = paper.querySelector(".pv-ws-editor-foot .pv-ws-foot-end");
       clear(foot);
       add(foot, h("span", { class: "pv-ws-ask" }, h("span", { text: "Delete this draft for good?" }),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
           api("/api/drafts/" + encodeURIComponent(state.open.id), { method: "DELETE" }).then(function () {
             state.open = null; state.dirty = false;
             load().then(blank);
           });
-        } }, "Yes, delete"),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+        } }, "Yes, Delete"),
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
           clear(foot);
-          add(foot, h("button", { class: "pv-lib-link", type: "button", onclick: function () { askDelete(); } }, "Delete this draft"));
-        } }, "Keep it")));
+          add(foot, h("button", { class: "pv-ws-btn", type: "button", onclick: function () { askDelete(); } }, "Delete This Draft"));
+        } }, "Keep It")));
     }
   }
 
@@ -1209,7 +1212,7 @@
         // No project yet: the drawing, one line and one button, which opens
         // the form (Part E). "Start a Project" on Home opens the form at once.
         if (!list.length) {
-          var empty = emptyState("project", "No projects yet.", h("button", { class: "pv-button", type: "button", onclick: function () {
+          var empty = emptyState("project", "No projects yet.", h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () {
             if (empty.parentNode) empty.parentNode.removeChild(empty);
             startForm(true);
             body.querySelector("#pj-t").focus();
@@ -1220,7 +1223,7 @@
         }
         add(body, h("div", { class: "pv-ws-head-row pv-ws-projects-head" },
           h("p", { class: "pv-ws-count-line", text: plural(list.length, "project", "projects") }),
-          h("button", { class: "pv-button", type: "button", onclick: function () { startForm(true); } }, "New Project")));
+          h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () { startForm(true); } }, "New Project")));
         if (list.length) {
           var ul = h("ul", { class: "pv-ws-projects" });
           list.forEach(function (p) {
@@ -1243,6 +1246,11 @@
           add(body, ul);
         }
         startForm(!!params.get("new"));
+        // "New Project" under the button New: the form, with the title ready.
+        if (params.get("new")) {
+          var t = body.querySelector("#pj-t");
+          if (t) { t.focus(); if (t.scrollIntoView) t.scrollIntoView({ block: "center" }); }
+        }
       });
     }
 
@@ -1261,7 +1269,7 @@
         colour.el,
         h("p", { class: "pv-ws-small", text: "You can change all of it later." }),
         err,
-        h("button", { class: "pv-button", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () {
           api("/api/projects", { method: "POST", body: { title: title.value, question: question.value, colour: colour.value() } }).then(function (r) {
             if (!r.ok) { err.textContent = r.data.error || "That project could not be started."; return; }
             location.href = PAGES.projects + "?p=" + encodeURIComponent(r.data.project.id);
@@ -1292,6 +1300,9 @@
       var items = things.filter(function (t) { return t.kind === "item"; });
       var charts = things.filter(function (t) { return t.kind === "chart"; });
       var notes = things.filter(function (t) { return t.note; });
+      var pages = d.pages || [];
+      var toShelf = PAGES.shelf + "?project=" + encodeURIComponent(p.id);
+      var addFrom = function (kind) { return PAGES.shelf + "?kind=" + kind + "&addto=" + encodeURIComponent(p.id); };
 
       add(body,
         h("p", { class: "pv-ws-crumb" }, h("a", { href: PAGES.projects, text: "All Projects" }),
@@ -1299,126 +1310,175 @@
         h("h2", { class: "pv-ws-project-h" + colourClass(p.colour), text: p.title }),
         question(p));
 
-      var grid = h("div", { class: "pv-ws-panels" });
-      add(body, grid);
+      // A project in three steps (the easy Workspace round, Part F): Collect,
+      // Think and Write, each with a heading in the colour of the room it
+      // leans on, and its counts. Every panel keeps all it has; a panel with
+      // nothing in it yet shrinks to one line with its button.
+      var collect = step(1, "Collect", "shelf", [
+        plural(works.length, "work", "works"), plural(cases.length, "case", "cases"),
+        plural(items.length, "Monitor item", "Monitor items"), charts.length ? plural(charts.length, "chart", "charts") : null]);
+      var think = step(2, "Think", "notebook", [
+        plural(notes.length, "note", "notes"), plural(pages.length, "page", "pages"),
+        window.PVTools ? plural(1 + window.PVTools.count, "tool", "tools") : null]);
+      var writing = step(3, "Write", "write", [
+        d.draft ? plural(d.draft.words, "word in the draft", "words in the draft") : "No draft yet"]);
+      add(body, collect.el, think.el, writing.el);
 
-      // Cases
-      var casePanel = panel("Cases", String(cases.length));
-      if (!cases.length) add(casePanel.body, h("p", { class: "pv-ws-small", text: "Save an actor or a country, then add it here." }));
-      cases.forEach(function (t) {
-        var row = h("div", { class: "pv-ws-prow" },
-          h("span", { class: "pv-ws-prow-top" },
-            h("span", null, mark(t.kind), t.url ? h("a", { href: t.url, text: t.title }) : h("span", { text: t.title })),
-            h("span", { class: "pv-ws-small", text: t.kind === "country" ? "Country" : t.extra || "Actor" })));
-        var links = crossLinks(t, data);
-        if (links.length) {
-          var line = h("span", { class: "pv-ws-small" });
-          links.forEach(function (l, i) { if (i) add(line, h("span", { class: "pv-ws-dot", "aria-hidden": "true", text: "·" })); add(line, l); });
-          add(row, line);
-        }
-        add(casePanel.body, row);
-      });
-      // The whole shelf, on its actors, ready to add to this project (Fable's
-      // check of batches 2 and 3, point 10).
-      add(casePanel.foot, h("a", { class: "pv-lib-link", href: PAGES.shelf + "?kind=actor&addto=" + encodeURIComponent(p.id), text: "Add a Case from Your Shelf" }));
-      add(grid, casePanel.el);
+      // Collect: Literature
+      if (!works.length) {
+        // The way to the shelf stays on the line too, as it stood on the old
+        // panel (Fable's check of the easy Workspace round, the small things).
+        add(collect.grid, emptyPanel("Literature", "No works in this project yet.", [
+          h("a", { class: "pv-ws-btn", href: addFrom("work"), text: "Add Works from Your Shelf" }),
+          h("a", { class: "pv-ws-go", href: toShelf, text: "Open on Your Shelf" })]));
+      } else {
+        // One short line a work, so that the panel stays short; the whole
+        // references are on the shelf and in the Annotated Bibliography (the
+        // live check before the trial, point 4).
+        var litPanel = panel("Literature", plural(works.length, "work", "works"));
+        add(litPanel.body, readingBar(d.reading || {}));
+        works.slice(0, 5).forEach(function (t) {
+          var whole = plainOf(t.cite || t.title);
+          add(litPanel.body, h("p", { class: "pv-ws-prow pv-ws-lit", title: whole }, mark("work"), cut(whole, 110)));
+        });
+        if (works.length > 5) add(litPanel.body, h("p", { class: "pv-ws-small", text: "and " + (works.length - 5) + " more" }));
+        add(litPanel.foot,
+          h("a", { class: "pv-ws-btn", href: addFrom("work"), text: "Add Works from Your Shelf" }),
+          h("button", { class: "pv-ws-btn", type: "button", onclick: function (e) { annotated(e.currentTarget, p.id); } }, "Annotated Bibliography"),
+          h("a", { class: "pv-ws-go", href: toShelf, text: "Open on Your Shelf" }));
+        add(collect.grid, litPanel.el);
+      }
 
-      // Literature: one short line a work, so that the panel stays short; the
-      // whole references are on the shelf and in the Annotated Bibliography
-      // (the live check before the trial, point 4).
-      var litPanel = panel("Literature", plural(works.length, "work", "works"));
-      add(litPanel.body, readingBar(d.reading || {}));
-      works.slice(0, 5).forEach(function (t) {
-        var whole = plainOf(t.cite || t.title);
-        add(litPanel.body, h("p", { class: "pv-ws-prow pv-ws-lit", title: whole }, mark("work"), cut(whole, 110)));
-      });
-      if (works.length > 5) add(litPanel.body, h("p", { class: "pv-ws-small", text: "and " + (works.length - 5) + " more" }));
-      add(litPanel.foot,
-        h("a", { class: "pv-lib-link", href: PAGES.shelf + "?project=" + encodeURIComponent(p.id), text: "Open on Your Shelf" }),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function (e) { annotated(e.currentTarget, p.id); } }, "Annotated Bibliography"));
-      add(grid, litPanel.el);
+      // Collect: Cases. The whole shelf, on its actors, ready to add to this
+      // project (Fable's check of batches 2 and 3, point 10).
+      var addCase = h("a", { class: "pv-ws-btn", href: addFrom("actor"), text: "Add a Case from Your Shelf" });
+      if (!cases.length) {
+        add(collect.grid, emptyPanel("Cases", "Save an actor or a country, then add it here.", addCase));
+      } else {
+        var casePanel = panel("Cases", String(cases.length));
+        cases.forEach(function (t) {
+          var row = h("div", { class: "pv-ws-prow" },
+            h("span", { class: "pv-ws-prow-top" },
+              h("span", null, mark(t.kind), t.url ? h("a", { href: t.url, text: t.title }) : h("span", { text: t.title })),
+              h("span", { class: "pv-ws-small", text: t.kind === "country" ? "Country" : t.extra || "Actor" })));
+          var links = crossLinks(t, data);
+          if (links.length) {
+            var line = h("span", { class: "pv-ws-small" });
+            links.forEach(function (l, i) { if (i) add(line, h("span", { class: "pv-ws-dot", "aria-hidden": "true", text: "·" })); add(line, l); });
+            add(row, line);
+          }
+          add(casePanel.body, row);
+        });
+        add(casePanel.foot, addCase);
+        add(collect.grid, casePanel.el);
+      }
 
-      // Events: the Monitor's items of the cases, the saved ones filled
-      add(grid, eventsPanel(cases, items, data, p).el);
+      // Collect: Events, the Monitor's items of the cases, the saved ones filled
+      add(collect.grid, eventsPanel(cases, items, data, p).el);
 
-      // The tools, from inside the project (batch 4, Part B). The Chronology
-      // Maker opens on this project's own cases.
+      // Collect: every Monitor item and chart put into the project, also those
+      // that name none of its cases (the live check before the trial, point 4).
+      var saved = items.concat(charts);
+      var addSaved = h("a", { class: "pv-ws-btn", href: addFrom("item"), text: "Add from Your Shelf" });
+      if (!saved.length) {
+        add(collect.grid, emptyPanel("Monitor Items and Charts", "Add a Monitor item or a chart from your shelf, and it shows here.", [addSaved,
+          h("a", { class: "pv-ws-go", href: PAGES.shelf + "?kind=item&project=" + encodeURIComponent(p.id), text: "Open on Your Shelf" })]));
+      } else {
+        var savedPanel = panel("Monitor Items and Charts", String(saved.length));
+        saved.slice(0, 6).forEach(function (t) {
+          var name = cut(t.title || t.ref, 110);
+          var where = t.kind === "chart" ? "Chart" : String(t.extra || "").split(" · ")[0] || "Monitor item";
+          add(savedPanel.body, h("div", { class: "pv-ws-prow" },
+            h("span", { class: "pv-ws-prow-l" }, mark(t.kind), t.url ? h("a", { href: t.url, text: name }) : h("span", { text: name })),
+            h("span", { class: "pv-ws-small pv-ws-prow-l", text: where })));
+        });
+        if (saved.length > 6) add(savedPanel.body, h("p", { class: "pv-ws-small", text: "and " + (saved.length - 6) + " more" }));
+        add(savedPanel.foot, addSaved, h("a", { class: "pv-ws-go",
+          href: PAGES.shelf + "?kind=" + (items.length || !charts.length ? "item" : "chart") + "&project=" + encodeURIComponent(p.id),
+          text: "Open on Your Shelf" }));
+        add(collect.grid, savedPanel.el);
+      }
+
+      // Think: Notes
+      var allNotes = h("a", { class: "pv-ws-go", href: PAGES.notes + "?project=" + encodeURIComponent(p.id), text: "All Notes in This Project" });
+      if (!notes.length) {
+        add(think.grid, emptyPanel("Notes", "Your notes on what is in this project show here.", allNotes));
+      } else {
+        var notePanel = panel("Notes", String(notes.length));
+        notes.slice(0, 5).forEach(function (t) {
+          add(notePanel.body, h("div", { class: "pv-ws-prow" },
+            h("span", { class: "pv-ws-small pv-ws-prow-l" }, mark(t.kind), "On " + cut(t.title || t.ref, 70)),
+            h("span", { class: "pv-ws-prow-note", text: cut(t.note, 120) })));
+        });
+        add(notePanel.foot, allNotes);
+        add(think.grid, notePanel.el);
+      }
+
+      // Think: Notebook
+      var newPage = h("a", { class: "pv-ws-btn", href: PAGES.notebook + "?project=" + encodeURIComponent(p.id) + "&new=1", text: "New Page" });
+      if (!pages.length) {
+        add(think.grid, emptyPanel("Notebook", "Pages of your Notebook can go in this project.", newPage));
+      } else {
+        var pagePanel = panel("Notebook", plural(pages.length, "page", "pages"));
+        pages.slice(0, 5).forEach(function (pg) {
+          add(pagePanel.body, h("div", { class: "pv-ws-prow" },
+            h("span", { class: "pv-ws-prow-top" },
+              h("a", { href: PAGES.notebook + "?page=" + encodeURIComponent(pg.id), text: pg.title || "Untitled" }),
+              h("span", { class: "pv-ws-small", text: when(pg.updated_at) }))));
+        });
+        add(pagePanel.foot, newPage);
+        add(think.grid, pagePanel.el);
+      }
+
+      // Think: the tools, from inside the project (batch 4, Part B). The
+      // Chronology Maker opens on this project's own cases.
       if (window.PVTools) {
         var toolPanel = panel("Tools", String(1 + window.PVTools.count));
         add(toolPanel.body,
           h("p", { class: "pv-ws-small", text: "Every tool of the Tools tab also opens from here, on this project." }),
           window.PVTools.fromProject(p.id),
           h("p", { class: "pv-ws-tool-row" },
-            h("button", { class: "pv-lib-link", type: "button", onclick: function (e) { annotated(e.currentTarget, p.id); } }, "Annotated Bibliography")));
-        add(grid, toolPanel.el);
+            h("button", { class: "pv-ws-btn", type: "button", onclick: function (e) { annotated(e.currentTarget, p.id); } }, "Annotated Bibliography")));
+        add(think.grid, toolPanel.el);
       }
 
-      // Every Monitor item and chart put into the project, also those that
-      // name none of its cases (the live check before the trial, point 4).
-      var saved = items.concat(charts);
-      var savedPanel = panel("Monitor Items and Charts", String(saved.length));
-      if (!saved.length) {
-        add(savedPanel.body, h("p", { class: "pv-ws-small", text: "Add a Monitor item or a chart from your shelf, and it shows here." }));
-      }
-      saved.slice(0, 6).forEach(function (t) {
-        var name = cut(t.title || t.ref, 110);
-        var where = t.kind === "chart" ? "Chart" : String(t.extra || "").split(" \u00b7 ")[0] || "Monitor item";
-        add(savedPanel.body, h("div", { class: "pv-ws-prow" },
-          h("span", { class: "pv-ws-prow-l" }, mark(t.kind), t.url ? h("a", { href: t.url, text: name }) : h("span", { text: name })),
-          h("span", { class: "pv-ws-small pv-ws-prow-l", text: where })));
-      });
-      if (saved.length > 6) add(savedPanel.body, h("p", { class: "pv-ws-small", text: "and " + (saved.length - 6) + " more" }));
-      add(savedPanel.foot, h("a", { class: "pv-lib-link",
-        href: PAGES.shelf + "?kind=" + (items.length || !charts.length ? "item" : "chart") + "&project=" + encodeURIComponent(p.id),
-        text: "Open on Your Shelf" }));
-      add(grid, savedPanel.el);
-
-      // Notes
-      var notePanel = panel("Notes", String(notes.length));
-      if (!notes.length) add(notePanel.body, h("p", { class: "pv-ws-small", text: "Your notes on what is in this project show here." }));
-      notes.slice(0, 5).forEach(function (t) {
-        add(notePanel.body, h("div", { class: "pv-ws-prow" },
-          h("span", { class: "pv-ws-small pv-ws-prow-l" }, mark(t.kind), "On " + cut(t.title || t.ref, 70)),
-          h("span", { class: "pv-ws-prow-note", text: cut(t.note, 120) })));
-      });
-      add(notePanel.foot, h("a", { class: "pv-lib-link", href: PAGES.notes + "?project=" + encodeURIComponent(p.id), text: "All Notes in This Project" }));
-      add(grid, notePanel.el);
-
-      // Notebook
-      var pagePanel = panel("Notebook", plural((d.pages || []).length, "page", "pages"));
-      if (!(d.pages || []).length) add(pagePanel.body, h("p", { class: "pv-ws-small", text: "Pages of your Notebook can go in this project." }));
-      (d.pages || []).slice(0, 5).forEach(function (pg) {
-        add(pagePanel.body, h("div", { class: "pv-ws-prow" },
-          h("span", { class: "pv-ws-prow-top" },
-            h("a", { href: PAGES.notebook + "?page=" + encodeURIComponent(pg.id), text: pg.title || "Untitled" }),
-            h("span", { class: "pv-ws-small", text: when(pg.updated_at) }))));
-      });
-      add(pagePanel.foot, h("a", { class: "pv-lib-link", href: PAGES.notebook + "?project=" + encodeURIComponent(p.id) + "&new=1", text: "New Page" }));
-      add(grid, pagePanel.el);
-
-      // Draft
+      // Write: the one draft
       var draftPanel = panel("Draft", d.draft ? "Edited " + when(d.draft.updated_at) : "");
       if (d.draft) {
         add(draftPanel.body,
           h("p", { class: "pv-ws-prow-t", text: d.draft.title || "Untitled" }),
           h("p", { class: "pv-ws-small", text: plural(d.draft.words, "word", "words") }));
-        add(draftPanel.foot, h("a", { class: "pv-button", href: PAGES.write + "?draft=" + encodeURIComponent(d.draft.id), text: "Open in Write" }));
+        add(draftPanel.foot, h("a", { class: "pv-ws-btn is-main", href: PAGES.write + "?draft=" + encodeURIComponent(d.draft.id), text: "Open in Write" }));
+        add(writing.grid, draftPanel.el);
       } else {
-        add(draftPanel.body, h("p", { class: "pv-ws-small", text: "One project holds one draft." }));
-        add(draftPanel.foot, h("a", { class: "pv-button", href: PAGES.write + "?project=" + encodeURIComponent(p.id), text: "Start the Draft" }));
+        add(writing.grid, emptyPanel("Draft", "One project holds one draft.",
+          h("a", { class: "pv-ws-btn is-main", href: PAGES.write + "?project=" + encodeURIComponent(p.id), text: "Start the Draft" })));
       }
-      add(grid, draftPanel.el);
 
       add(body, h("p", { class: "pv-ws-project-foot" },
         h("em", { class: "pv-ws-small", text: "Everything in it stays in your Workspace." }),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function (e) { askDelete(e.currentTarget); } }, "Delete this project")));
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function (e) { askDelete(e.currentTarget); } }, "Delete This Project")));
+    }
+
+    // One step of a project: its number, its name, its counts, and the
+    // panels under it. The colour is that of the room the step leans on.
+    function step(n, name, room, counts) {
+      var id = "ws-step-" + n;
+      var grid = h("div", { class: "pv-ws-step-panels" });
+      var el = h("section", { class: "pv-ws-step is-" + room, "aria-labelledby": id },
+        h("div", { class: "pv-ws-step-h" },
+          h("span", { class: "pv-ws-step-n", "aria-hidden": "true", text: String(n) }),
+          h("h3", { id: id, class: "pv-ws-step-t" }, h("span", { class: "visually-hidden", text: "Step " + n + ". " }), name),
+          h("span", { class: "pv-ws-step-c", text: counts.filter(Boolean).join(" · ") })),
+        grid);
+      return { el: el, grid: grid };
     }
 
     function question(p) {
       var line = h("p", { class: "pv-ws-q", text: p.question || "No question yet." });
       var box = h("div", { class: "pv-ws-qbox" },
         h("p", { class: "pv-ws-label-s", text: "Question" }), line,
-        h("button", { class: "pv-lib-link", type: "button", onclick: edit }, "Edit"));
+        h("button", { class: "pv-ws-btn", type: "button", onclick: edit }, "Edit"));
       return box;
 
       function edit() {
@@ -1430,14 +1490,14 @@
         add(box, h("p", { class: "pv-ws-label-s", text: "Title" }), title,
           h("p", { class: "pv-ws-label-s", text: "Question" }), words, colour.el, err,
           h("p", { class: "pv-ws-notebox-row" },
-            h("button", { class: "pv-button", type: "button", onclick: function () {
+            h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function () {
               api("/api/projects/" + encodeURIComponent(p.id), { method: "PATCH", body: { title: title.value, question: words.value, colour: colour.value() } })
                 .then(function (r) {
                   if (!r.ok) { err.textContent = r.data.error || "That could not be saved."; return; }
                   location.reload();
                 });
             } }, "Save"),
-            h("button", { class: "pv-lib-link", type: "button", onclick: function () { location.reload(); } }, "Cancel")));
+            h("button", { class: "pv-ws-btn", type: "button", onclick: function () { location.reload(); } }, "Cancel")));
       }
     }
 
@@ -1445,10 +1505,10 @@
       var row = button.parentNode;
       var ask = h("span", { class: "pv-ws-ask" },
         h("span", { text: "Delete this project? Its works, notes, pages and draft stay in your Workspace." }),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () {
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
           api("/api/projects/" + encodeURIComponent(id), { method: "DELETE" }).then(function () { location.href = PAGES.projects; });
-        } }, "Yes, delete"),
-        h("button", { class: "pv-lib-link", type: "button", onclick: function () { row.replaceChild(button, ask); } }, "Keep it"));
+        } }, "Yes, Delete"),
+        h("button", { class: "pv-ws-btn", type: "button", onclick: function () { row.replaceChild(button, ask); } }, "Keep It"));
       row.replaceChild(ask, button);
     }
   }
@@ -1457,9 +1517,18 @@
     var body = h("div", { class: "pv-ws-pbody" });
     var foot = h("p", { class: "pv-ws-pfoot" });
     var el = h("section", { class: "pv-ws-panel", "aria-label": name },
-      h("div", { class: "pv-ws-phead" }, h("h3", { text: name }), right ? h("span", { text: right }) : null),
+      h("div", { class: "pv-ws-phead" }, h("h4", { text: name }), right ? h("span", { text: right }) : null),
       body, foot);
     return { el: el, body: body, foot: foot };
+  }
+
+  // A panel with nothing in it yet: its name, one line and its button, on
+  // one line (the easy Workspace round, Part F).
+  function emptyPanel(name, line, action) {
+    return h("section", { class: "pv-ws-panel is-empty", "aria-label": name },
+      h("h4", { class: "pv-ws-pempty-t", text: name }),
+      h("p", { class: "pv-ws-pempty-w", text: line }),
+      h("p", { class: "pv-ws-pempty-b" }, action));
   }
 
   function readingBar(bars) {
@@ -1503,11 +1572,11 @@
     var once = {};
     rows.forEach(function (r) { r.items.forEach(function (it) { once[it.folder + ":" + it.n] = true; }); });
     var count = Object.keys(once).length;
-    var p = panel("Events", plural(count, "Monitor item", "Monitor items"));
     if (!count) {
-      add(p.body, h("p", { class: "pv-ws-small", text: cases.length ? "The Monitor holds no item on these cases yet." : "Add a case, and its Monitor items fill in here." }));
-      return p;
+      return { el: emptyPanel("Events", cases.length ? "The Monitor holds no item on these cases yet." : "Add a case, and its Monitor items fill in here.",
+        h("a", { class: "pv-ws-go", href: BASE + "../data/events.html", text: "See the Items" })) };
     }
+    var p = panel("Events", plural(count, "Monitor item", "Monitor items"));
     var span = Math.max(1, new Date(to) - new Date(from));
     var grid = h("div", { class: "pv-ws-dots", role: "img",
       "aria-label": "Monitor items of the cases over time; the ones you saved are filled" });
@@ -1533,29 +1602,39 @@
       h("p", { class: "pv-ws-small pv-ws-dots-key" },
         h("span", null, h("span", { class: "pv-ws-key is-mine", "aria-hidden": "true" }), "Saved by you"),
         h("span", null, h("span", { class: "pv-ws-key", "aria-hidden": "true" }), "In the Monitor")));
-    add(p.foot, h("a", { class: "pv-lib-link", href: BASE + "../data/events.html", text: "See the Items" }));
+    add(p.foot, h("a", { class: "pv-ws-go", href: BASE + "../data/events.html", text: "See the Items" }));
     return p;
   }
 
   // ------------------------------------------------------------------- Tools
 
+  // The Annotated Bibliography, as a card of the Tools tab (the easy
+  // Workspace round, Part G). It makes its Word file from the shelf or from
+  // one project, on a page of its own, as every tool opens from its card.
+  var BIBLIOGRAPHY = { id: "bibliography", name: "Annotated Bibliography", icon: "bibliography", group: "literature",
+    line: "Your works as a Word file, each with its reference and your note under it." };
+
   function tools(me) {
     var body = h("div", { class: "pv-ws-tools" });
     show(head(me, "tools"), body);
+    add(body,
+      window.PVTools ? window.PVTools.board([], [BIBLIOGRAPHY]) : null,
+      h("p", { class: "pv-ws-small pv-ws-tools-foot", text: "More tools will come here. Each one also opens from inside a project." }));
+  }
+
+  function bibliographyTool(me) {
+    var body = h("div", { class: "pv-ws-tool-page" });
+    show(head(me, "tools", { title: "Annotated Bibliography", icon: "bibliography",
+      line: "Your works as a Word file, each with the reference the Library holds and your own note under it." }),
+      h("p", { class: "pv-ws-small pv-ws-noprint" }, h("a", { href: PAGES.tools }, "Back to the tools")),
+      body);
     api("/api/projects").then(function (r) {
       var list = (r.data && r.data.projects) || [];
-      var more = window.PVTools ? window.PVTools.board(list) : [];
-      var n = 1 + more.length;
-      add(body,
-        h("p", { class: "pv-ws-count-line", text: n === 1 ? "One tool so far." : plural(n, "tool", "tools") + " so far." }),
-        h("div", { class: "pv-ws-tool" },
-          h("h3", { class: "pv-ws-tool-h", text: "Annotated Bibliography" }),
-          h("p", { text: "Your works as a Word file, each with the reference the Library holds and your own note under it." }),
-          h("p", { class: "pv-ws-tool-row" },
-            h("button", { class: "pv-lib-link", type: "button", onclick: function (e) { annotated(e.currentTarget, null); } }, "From Your Shelf"),
-            list.length ? projectButton(list) : null)),
-        more,
-        h("p", { class: "pv-ws-small pv-ws-tools-foot", text: "More tools will come here. Each one also opens from inside a project." }));
+      add(body, h("div", { class: "pv-ws-tool" },
+        h("p", { text: "Make it from every work on your shelf, or from the works of one project." }),
+        h("p", { class: "pv-ws-tool-row" },
+          h("button", { class: "pv-ws-btn is-main", type: "button", onclick: function (e) { annotated(e.currentTarget, null); } }, "From Your Shelf"),
+          list.length ? projectButton(list) : null)));
     });
 
     // Picking a project makes its file at once. One quiet line beside the
@@ -1592,6 +1671,7 @@
     if (view === "tools") {
       // A tool names itself in the address, and carries its whole view there,
       // so that a link opens exactly what was seen (batch 4, Part B).
+      if (params.get("tool") === BIBLIOGRAPHY.id) return bibliographyTool(me);
       if (window.PVTools && window.PVTools.openFromAddress(me)) return;
       return tools(me);
     }

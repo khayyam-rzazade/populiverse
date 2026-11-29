@@ -32,7 +32,13 @@ image-alt: "PopuliVerse: The Universe of Populism"
 # film still matched the screens. Pictures 2 and 3, the picture of What Is New
 # and the film were taken again on 17 November 2026, after the tidy-up (Home
 # first, Notes on the shelf, "More" on a row, a colour for each kind); 1, 4, 5,
-# the tools, the email and the film's still had not changed.
+# the tools, the email and the film's still had not changed. On 29 November
+# 2026, after the easy Workspace round (buttons, a colour for each room, the
+# tabs with their drawings, Home with its four cards, a project in three steps,
+# the tools as cards), every picture of the Workspace and the film with its
+# still were taken again, in the same way; picture 1, the Library's own page,
+# had not changed. Picture 3 was taken once more the same day, after the filled
+# panels of a project were set side by side.
 resources:
   - guide/
 ---
@@ -97,28 +103,28 @@ The Workspace is your own place on Populi*Verse*.
   </li>
   <li>
     <figure>
-      <img src="guide/step-2-note.webp" width="1686" height="928" loading="lazy" decoding="async"
-           alt="A saved work on the shelf of the Workspace with its note box open. A note about the AfD and defence votes is typed in the box, with a Save Note button under it.">
+      <img src="guide/step-2-note.webp" width="1671" height="894" loading="lazy" decoding="async"
+           alt="A saved work on the shelf of the Workspace with its note box open. A note about the AfD and its votes on missions abroad is typed in the box, with a Save Note button under it.">
       <figcaption>Add a note to it.</figcaption>
     </figure>
   </li>
   <li>
     <figure>
-      <img src="guide/step-3-project.webp" width="1800" height="2310" loading="lazy" decoding="async"
-           alt="A project in the Workspace, under the board of the six tools. It is called Populism and Defence Policy, and its panels hold the question, three works under Literature, the four tools, three things under Monitor Items and Charts, and one note.">
+      <img src="guide/step-3-project.webp" width="1800" height="2831" loading="lazy" decoding="async"
+           alt="A project in the Workspace, under the six tabs. It is called Populism and Defence Policy. Its question stands on top, then its three steps. Collect holds three works under Literature and three things under Monitor Items and Charts, Think holds one note and the four tools, and Write holds the button that starts the draft.">
       <figcaption>Put it in a project.</figcaption>
     </figure>
   </li>
   <li>
     <figure>
-      <img src="guide/step-4-write.webp" width="1800" height="1308" loading="lazy" decoding="async"
-           alt="A draft in Write. Three sentences carry two citations that the draft made itself, and under them stands Figure 1, a chart of the Monitor items from abroad, with its source line.">
+      <img src="guide/step-4-write.webp" width="1584" height="1824" loading="lazy" decoding="async"
+           alt="A draft in Write. Four sentences carry two citations that the draft made itself, and under them stands Figure 1, a chart of the Monitor items from abroad, with its source line.">
       <figcaption>Write a draft, cite with @, insert a chart.</figcaption>
     </figure>
   </li>
   <li>
     <figure>
-      <img src="guide/step-5-export.webp" width="1608" height="252" loading="lazy" decoding="async"
+      <img src="guide/step-5-export.webp" width="1584" height="228" loading="lazy" decoding="async"
            alt="The top of a draft in Write, showing the project it sits in, the word Saved, the Export to Word button, and the title of the draft.">
       <figcaption>Export to Word.</figcaption>
     </figure>
@@ -132,21 +138,21 @@ The Workspace is your own place on Populi*Verse*.
 <ul class="pv-guide-steps pv-guide-also" role="list">
   <li>
     <figure>
-      <img src="guide/also-new.webp" width="1200" height="641" loading="lazy" decoding="async"
-           alt="Home, the first page of the Workspace. On the left, Continue, with the draft and the project last changed. On the right, What Is New: four items of PopuliVerse Monitor 2026/2 on Recep Tayyip Erdoğan and on Italy, each with its number and date.">
+      <img src="guide/also-new.webp" width="1800" height="980" loading="lazy" decoding="async"
+           alt="Home, the first page of the Workspace, lower down. On the left, Continue, with the draft and the project last changed. On the right, What Is New, with four items of PopuliVerse Monitor 2026/2 on Recep Tayyip Erdoğan and on Italy, each with its number and date.">
       <figcaption>Save an actor or a country, and see what is new on it.</figcaption>
     </figure>
   </li>
   <li>
     <figure>
-      <img src="guide/also-tools.webp" width="1200" height="926" loading="lazy" decoding="async"
-           alt="The Tools tab of the Workspace with four tools, Annotated Bibliography, Case Selection, Chronology Maker and Case File, each with one line on what it does.">
+      <img src="guide/also-tools.webp" width="1800" height="1465" loading="lazy" decoding="async"
+           alt="The Tools tab of the Workspace with its four tools as cards in two groups. Annotated Bibliography stands under Work with Your Literature, and Case Selection, Chronology Maker and Case File under Choose and Follow Your Cases, each with one line on what it does and an Open button.">
       <figcaption>Choose cases, build a chronology or make a case file with the tools.</figcaption>
     </figure>
   </li>
   <li>
     <figure>
-      <img src="guide/also-email.webp" width="1200" height="200" loading="lazy" decoding="async"
+      <img src="guide/also-email.webp" width="1592" height="316" loading="lazy" decoding="async"
            alt="The Email of What Is New on the account page, with its box ticked.">
       <figcaption>Get an email when a new Monitor issue has something on what you follow.</figcaption>
     </figure>
