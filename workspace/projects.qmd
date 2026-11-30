@@ -13,6 +13,7 @@ resources:
   - workspace.js
   - write.js
   - tools.js
+  - screen.js
 ---
 
 ```{=html}
@@ -25,4 +26,5 @@ resources:
 <script src="workspace.js" defer></script>
 <script src="write.js" defer></script>
 <script src="tools.js" defer></script>
+<script src="screen.js" defer></script>
 ```

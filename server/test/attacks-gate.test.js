@@ -4,7 +4,8 @@ import { env } from "cloudflare:test";
 import { makeWorld, Browser, setOpen, SITE } from "./helpers.js";
 import { ROUTES } from "../src/routes.js";
 
-const sample = (path) => path.replace(":id", "00000000-0000-0000-0000-000000000000");
+// Every part of an address a route names (":id", and from batch 6 ":key").
+const sample = (path) => path.replace(/:[a-z]+/g, "00000000-0000-0000-0000-000000000000");
 
 describe("Attacks that try to skip the sign-in", () => {
   beforeEach(() => setOpen(true));

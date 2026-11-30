@@ -124,5 +124,30 @@ export const LIMITS = {
   charsPerFeedback: 2000,
   // Cloudflare's database takes a LIKE pattern of at most 50 bytes, so what a
   // reader searches for is cut to fit before it becomes one.
-  bytesPerPattern: 46
+  bytesPerPattern: 46,
+  // Screen, the Review Flow Figure and the Research Log (batch 6, Parts B to
+  // E). One screening for each project. A guest's limit is there so that a
+  // script cannot fill the database (section 17, item 37).
+  worksPerScreening: 5000,
+  worksPerScreeningGuest: 200,
+  charsPerWorkLine: 300,
+  charsPerCriteria: 4000,
+  reasonsPerScreening: 20,
+  charsPerReason: 120,
+  charsPerLogNote: 4000,
+  // Notes and new versions of the criteria and the reasons, which a reader
+  // writes; the entries the server writes itself are never refused.
+  logEntriesByReader: 1000,
+  searchesPerScreening: 100,
+  charsPerViewAddress: 2000,
+  charsPerSearchWords: 300,
+  charsPerFilters: 2000,
+  inviteDays: 14
+};
+
+// The verdicts of each round of a screening, in the order the page and the
+// agreement table show them (batch 6, Part B).
+export const SCREEN_ROUNDS = {
+  ta: ["include", "maybe", "exclude"],
+  ft: ["include", "exclude", "notfound"]
 };

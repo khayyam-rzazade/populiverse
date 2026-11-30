@@ -16,6 +16,7 @@ import { rorSearch } from "./outside.js";
 import { feedback, deskFeedback } from "./feedback.js";
 import { home } from "./home.js";
 import { digest } from "./digest.js";
+import { screen } from "./screen.js";
 
 export const ROUTES = [
   { method: "GET", path: "/api/status", access: "public", handler: status },
@@ -86,6 +87,29 @@ export const ROUTES = [
   { method: "GET", path: "/api/feedback", access: "member", handler: feedback.get },
   { method: "POST", path: "/api/feedback", access: "member", handler: feedback.answer },
   { method: "POST", path: "/api/feedback/later", access: "member", handler: feedback.later },
+
+  // Screen, the Review Flow Figure and the Research Log (batch 6, Parts B to
+  // D). Each route checks that the reader is the screening's owner, or, where
+  // it says so, its second screener (screen.js). A guest can screen alone.
+  { method: "GET", path: "/api/screens", access: "member", handler: screen.list },
+  { method: "POST", path: "/api/screens", access: "member", handler: screen.create },
+  { method: "GET", path: "/api/screens/:id", access: "member", handler: screen.get },
+  { method: "PATCH", path: "/api/screens/:id", access: "member", handler: screen.update },
+  { method: "DELETE", path: "/api/screens/:id", access: "member", handler: screen.remove },
+  { method: "POST", path: "/api/screens/:id/works", access: "member", handler: screen.addWorks },
+  { method: "POST", path: "/api/screens/:id/decide", access: "member", handler: screen.decide },
+  { method: "GET", path: "/api/screens/:id/log", access: "member", handler: screen.log },
+  { method: "POST", path: "/api/screens/:id/notes", access: "member", handler: screen.note },
+
+  // Two-person screening (batch 6, Part E): only finished accounts, never a
+  // guest, invite, join, leave, remove and settle.
+  { method: "POST", path: "/api/screens/:id/invite", access: "account", handler: screen.invite },
+  { method: "DELETE", path: "/api/screens/:id/invite", access: "account", handler: screen.withdrawInvite },
+  { method: "POST", path: "/api/screens/:id/leave", access: "account", handler: screen.leave },
+  { method: "DELETE", path: "/api/screens/:id/second", access: "account", handler: screen.removeSecond },
+  { method: "POST", path: "/api/screens/:id/settle", access: "account", handler: screen.settle },
+  { method: "GET", path: "/api/join/:key", access: "account", handler: screen.joinPreview },
+  { method: "POST", path: "/api/join/:key", access: "account", handler: screen.join },
 
   { method: "GET", path: "/api/desk/summary", access: "editor", handler: desk.summary },
   { method: "GET", path: "/api/desk/feedback", access: "editor", handler: async ({ env }) => json(await deskFeedback(env)) },

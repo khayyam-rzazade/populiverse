@@ -196,6 +196,20 @@
 
   var params = new URLSearchParams(location.search);
 
+  // An invitation to screen with someone (batch 6, Part E) is a link to the
+  // Tools page. A person who opens it signed out signs in or signs up first;
+  // this browser keeps the link for that moment only, and the first page
+  // after it is the invitation again, not Home.
+  var JOIN_MARK = "pv-workspace-join";
+  if (VIEW === "tools" && /^[A-Za-z0-9_-]{43}$/.test(params.get("join") || "")) {
+    try { window.sessionStorage.setItem(JOIN_MARK, params.get("join")); } catch (e) { /* the link still works when opened again */ }
+  }
+  function homeOr(home) {
+    var key = null;
+    try { key = window.sessionStorage.getItem(JOIN_MARK); } catch (e) { key = null; }
+    return key && /^[A-Za-z0-9_-]{43}$/.test(key) ? PAGES.tools + "?tool=screen&join=" + encodeURIComponent(key) : home;
+  }
+
   reachable().then(function (status) {
     if (!status) return VIEW === "home" ? preview() : previewOther();
     // The library answers "no session" without an error; only then ask for more.
@@ -345,7 +359,7 @@
       btn.disabled = true;
       api("/api/auth/sign-in/email-otp", { method: "POST", body: { email: email, otp: code } }).then(function (r) {
         btn.disabled = false;
-        if (r.ok) { location.href = PAGES.home; return; }
+        if (r.ok) { location.href = homeOr(PAGES.home); return; }
         if (r.status === 429) err.textContent = tooMany(r, "Too many sign-ins were tried from your network in the last few minutes. Please wait a few minutes and try again.");
         else err.textContent = "That code did not work. It may be wrong, used or older than 10 minutes. Try again, or ask for a new one.";
         input.select();
@@ -599,14 +613,14 @@
         h("section", { class: "pv-ws-narrow" },
           h("h2", { class: "pv-ws-h", text: "Add Your Surname" }),
           h("p", null, "We now keep your first name and surname apart. Please check them, and you are in."),
-          detailsForm(me, { nameOnly: true, button: "Save", done: function () { location.href = PAGES.home; } }),
+          detailsForm(me, { nameOnly: true, button: "Save", done: function () { location.href = homeOr(PAGES.home); } }),
           h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-ws-btn is-s", type: "button", onclick: signOut }, "Sign Out"))));
     }
     show(
       h("section", { class: "pv-ws-narrow" },
         h("h2", { class: "pv-ws-h", text: "Finish Your Account" }),
         h("p", null, "Signed in as ", h("strong", { text: me.email }), ". A few things, and you are in."),
-        detailsForm(me, { newsletter: true, button: "Finish", done: function () { location.href = PAGES.home + "?welcome=1"; } }),
+        detailsForm(me, { newsletter: true, button: "Finish", done: function () { location.href = homeOr(PAGES.home + "?welcome=1"); } }),
         h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-ws-btn is-s", type: "button", onclick: signOut }, "Sign Out"))));
   }
 
@@ -618,7 +632,7 @@
       h("section", { class: "pv-ws-narrow" },
         h("h2", { class: "pv-ws-h", text: "A Few More Answers" }),
         h("p", null, "The form has grown a little since you signed up. Please answer these, and you are back in."),
-        detailsForm(me, { answersOnly: true, button: "Save", done: function () { location.href = PAGES.home; } }),
+        detailsForm(me, { answersOnly: true, button: "Save", done: function () { location.href = homeOr(PAGES.home); } }),
         h("p", { class: "pv-ws-small" }, "Not you? ", h("button", { class: "pv-ws-btn is-s", type: "button", onclick: signOut }, "Sign Out"))));
   }
 
@@ -667,7 +681,13 @@
     cases: [["path", "M4 5h16l-6.2 7.2v5.8l-3.6 2v-7.8z"]],
     chronology: [["path", "M3.5 12h17"], ["circle", { cx: 7, cy: 12, r: 1.8 }], ["circle", { cx: 13, cy: 12, r: 1.8 }],
       ["circle", { cx: 18, cy: 12, r: 1.8 }], ["path", "M7 6.5v3M13 14.5v3M18 6.5v3"]],
-    casefile: [["path", "M3.5 6.5h6l2 2.5h9v11h-17z"], ["path", "M8 13.5h8M8 16.5h5"]]
+    casefile: [["path", "M3.5 6.5h6l2 2.5h9v11h-17z"], ["path", "M8 13.5h8M8 16.5h5"]],
+    // the tools of batch 6: a fork that sorts, three boxes in a flow, a log
+    screen: [["path", "M12 3.5v6"], ["path", "M12 9.5l-6.5 5.5M12 9.5l6.5 5.5"], ["circle", { cx: 5.5, cy: 17.5, r: 2.5 }],
+      ["path", "M16 15.5l2.5 2.5 3-3.5"]],
+    flow: [["rect", { x: 6.5, y: 2.5, width: 11, height: 4.5 }], ["rect", { x: 6.5, y: 10, width: 11, height: 4.5 }],
+      ["rect", { x: 6.5, y: 17.5, width: 11, height: 4 }], ["path", "M12 7v3M12 14.5v3"]],
+    log: [["path", "M5.5 3.5h13v17h-13z"], ["path", "M8.5 8h7M8.5 11.5h7M8.5 15h4.5"], ["path", "M3.5 6.5h2M3.5 12h2M3.5 17.5h2"]]
   };
   function icon(name, cls) {
     var ns = "http://www.w3.org/2000/svg";
@@ -2755,7 +2775,7 @@
     api: api, h: h, add: add, clear: clear, show: show, message: message, debounce: debounce,
     countryName: countryName, DATE_LONG: DATE_LONG, head: head, when: when, plural: plural, cut: cut,
     site: site, frame: frame, KINDS: KINDS, crossLinks: crossLinks, params: params,
-    PAGES: PAGES, BASE: BASE, projects: projects, copyText: copyText, mark: mark, emptyState: emptyState,
+    PAGES: PAGES, BASE: BASE, projects: projects, copyText: copyText, mark: mark, emptyState: emptyState, JOIN_MARK: JOIN_MARK,
     projectMark: projectMark, PROJECT_COLOURS: PROJECT_COLOURS, icon: icon
   };
 })();

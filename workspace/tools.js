@@ -48,7 +48,8 @@
     }
     dataJob = Promise.all([load("who-counts.json"), load("in-power.json"), load("monitor.json")])
       .then(function (r) {
-        var d = { who: r[0], power: r[1], mon: r[2], byData: {}, actorBy: {}, itemsOf: {} };
+        var d = { who: r[0], power: r[1], mon: r[2], byData: {}, actorBy: {}, itemsOf: {}, whoBy: {} };
+        (d.who.rows || []).forEach(function (w) { d.whoBy[w.id] = w; });
         (d.mon.actors || []).forEach(function (a) {
           d.actorBy[a.id] = a;
           if (a.data) d.byData[a.data] = a;
@@ -137,6 +138,150 @@
       if (v && (!Array.isArray(v) || v.length)) out.push(DATASETS[k]);
     });
     return out;
+  }
+
+  // ---- the verdicts within a period (batch 6, Part A)
+  //
+  // For parties and leaders the period means the years in which a dataset
+  // says populist (the editor's word of 17 November: "Populist in those
+  // years"). Each dataset is read in its own years, as Who Counts as
+  // Populist? shows them: The PopuList in the years it gives a party as
+  // populist or borderline (1900 and 2100, its words for "always", read as
+  // 1989 and 2026), the Global Party Survey in 2019, the year it asked, and
+  // the Global Populism Database in the years of each term, populist from an
+  // average of 0.5. Only a row's own verdicts count, as on that page: a party's
+  // own (The PopuList, the survey), a leader's own (the speeches). V-Party
+  // gives a score and no verdict, so it marks the years a dataset speaks for
+  // and is never read as a verdict.
+  //
+  // Whether the datasets agree is read year by year, exactly as Who Counts as
+  // Populist? reads it (scripts/make_data.py, verdicts): a term counts for the
+  // years it held on 1 July, The PopuList for each year from 1989 to 2026,
+  // the survey for 2019. Only the years inside the period are compared. Over
+  // the whole range the tool offers, every row gives the very verdict and the
+  // very mark of that page.
+
+  function julyYears(start, end) {
+    var out = [];
+    if (!start || !end) return out;
+    for (var y = Number(start.slice(0, 4)); y <= Number(end.slice(0, 4)); y++) {
+      var day = y + "-07-01";
+      if (start <= day && day <= end) out.push(y);
+    }
+    return out;
+  }
+  function julyTermYears(t, gpdEnd) {
+    if (t[3]) return julyYears(t[3], t[4] || gpdEnd);
+    var out = [];
+    if (t[1] && t[2]) for (var y = t[1]; y <= t[2]; y++) out.push(y);
+    return out;
+  }
+  // The PopuList's own yes (1) or no (0) for one year, or null outside its years.
+  function popuYear(entries, y) {
+    if (y < POPULIST_FROM || y > POPULIST_TO) return null;
+    var yes = 0;
+    (entries || []).forEach(function (e) {
+      var p = e.sets && e.sets.p;
+      if (p && p.y && p.y[0] <= y && y <= p.y[1]) yes = 1;
+    });
+    return yes;
+  }
+  function byYearOf(d, r) {
+    var by = {};
+    function put(src, y, v) {
+      if (v === null || v === undefined) return;
+      (by[y] = by[y] || {})[src] = v;
+    }
+    function partyPart(p, years) {
+      if (!p) return;
+      if (p.pl) years.forEach(function (y) { put("pl", y, popuYear(p.pl, y)); });
+      if (p.gs && years.indexOf(SURVEY_YEAR) >= 0) put("gs", SURVEY_YEAR, p.gs.t >= 3 ? 1 : 0);
+    }
+    var gpdEnd = d.who.gpd_end;
+    if (r.k === "party") {
+      var all = [];
+      for (var y = POPULIST_FROM; y <= POPULIST_TO; y++) all.push(y);
+      if (all.indexOf(SURVEY_YEAR) < 0) all.push(SURVEY_YEAR);
+      partyPart(r, all);
+      (r.leaders || []).forEach(function (lid) {
+        var l = d.whoBy[lid];
+        (l && l.gd || []).forEach(function (t) {
+          if (t[9] !== r.id || t[6] === null || t[6] === undefined) return;
+          julyTermYears(t, gpdEnd).forEach(function (y) { put("gd", y, t[6] >= 1 ? 1 : 0); });
+        });
+      });
+    } else {
+      (r.gd || []).forEach(function (t) {
+        if (t[6] === null || t[6] === undefined) return;
+        var ys = julyTermYears(t, gpdEnd);
+        ys.forEach(function (y) { put("gd", y, t[6] >= 1 ? 1 : 0); });
+        partyPart(t[9] ? d.whoBy[t[9]] : null, ys);
+      });
+    }
+    return by;
+  }
+
+  // A period in words: "2003", or "1990 to 2010".
+  function periodWords(from, to) { return String(from) === String(to) ? String(from) : from + " to " + to; }
+  // "in 2003", or "in at least one year of 1990 to 2010", and the like.
+  function inYears(from, to, any) {
+    return String(from) === String(to) ? "in " + from : "in " + (any || "at least one year") + " of " + from + " to " + to;
+  }
+
+  // Years as a list of runs: [2001, 2002, 2005] -> "2001 to 2002, 2005".
+  function runsOf(ys) {
+    var parts = [], a = null, b = null;
+    ys.slice().sort(function (x, y) { return x - y; }).forEach(function (y) {
+      if (a === null) { a = b = y; return; }
+      if (y === b + 1) { b = y; return; }
+      parts.push(a === b ? String(a) : a + " to " + b);
+      a = b = y;
+    });
+    if (a !== null) parts.push(a === b ? String(a) : a + " to " + b);
+    return parts.join(", ");
+  }
+
+  // One row read within the years from-to: whether a dataset says populist in
+  // at least one of them, which datasets say so and in which of their years,
+  // and whether the datasets agree in the years they share.
+  function inPeriod(d, r, from, to) {
+    var says = [];
+    if (r.k === "party") {
+      (r.pl || []).forEach(function (e) {
+        var p = e.sets && e.sets.p;
+        if (!p || !p.y) return;
+        var a = Math.max(p.y[0], POPULIST_FROM), b = Math.min(p.y[1], POPULIST_TO);
+        if (a > b || b < from || a > to) return;
+        var words = (p.bl ? "populist or borderline " : "populist ") + (a === b ? a : a + " to " + b);
+        says.push("The PopuList, " + words);
+      });
+      if (r.gs && r.gs.t >= 3 && from <= SURVEY_YEAR && SURVEY_YEAR <= to) {
+        says.push("Global Party Survey, populist in " + SURVEY_YEAR);
+      }
+    } else {
+      (r.gd || []).forEach(function (t) {
+        if (t[6] === null || t[6] === undefined || t[6] < 1) return;
+        if (t[2] < from || t[1] > to) return;
+        says.push("Global Populism Database, the term " + (t[1] === t[2] ? t[1] : t[1] + " to " + t[2]) + ", an average of " + Number(t[5]).toFixed(2));
+      });
+    }
+    var by = byYearOf(d, r);
+    var shared = 0, differ = [];
+    Object.keys(by).forEach(function (k) {
+      var y = Number(k);
+      if (y < from || y > to) return;
+      var v = by[k], keys = Object.keys(v);
+      if (keys.length < 2) return;
+      shared++;
+      var first = v[keys[0]];
+      if (keys.some(function (s) { return v[s] !== first; })) differ.push(y);
+    });
+    return {
+      pop: says.length > 0,
+      says: says,
+      mark: !shared ? "one" : differ.length ? "differ" : "agree",
+      differ: differ
+    };
   }
 
   // ------------------------------------------------------------ small things
@@ -522,27 +667,40 @@
       var region = d.who.regions[r.c] || "";
       if (S.region && region !== S.region) return;
       if (S.kind && r.k !== S.kind) return;
-      if (S.verdict === "pop" && !r.pop) return;
-      if (S.verdict === "not" && r.pop) return;
-      if (S.agree && r.m !== S.agree) return;
       var mon = d.byData[r.id] || null;
       if (S.monitor === "yes" && !mon) return;
       if (S.monitor === "no" && mon) return;
       if (S.power === "yes" && !(mon && mon.power)) return;
       if (S.power === "no" && mon && mon.power) return;
 
+      // A case no dataset speaks for in the period stays apart as not covered,
+      // whatever was asked of the verdicts, and is never counted as none.
       var span = yearsOf(r);
       var covered = span.from !== null;
-      if (!covered) notCovered++;
-      else if (span.to < from || span.from > to) return;
+      if (covered && (span.to < from || span.from > to)) covered = false;
+      // The verdict and the mark, read within the period (batch 6, Part A).
+      var here = covered ? inPeriod(d, r, from, to) : null;
+      if (covered) {
+        if (S.verdict === "pop" && !here.pop) return;
+        if (S.verdict === "not" && here.pop) return;
+        if (S.agree && here.mark !== S.agree) return;
+      } else {
+        // Today's rule, kept: a case no dataset holds at all stays in the
+        // list as not judged; a case the datasets hold only for other years
+        // is outside the period and is not listed.
+        if (span.from !== null) return;
+        notCovered++;
+      }
 
       var sets = datasetsOf(r);
       var why = [];
       if (S.region) why.push(REGIONS[S.region]);
       if (S.kind) why.push(r.k === "leader" ? "A leader" : "A party");
-      if (S.verdict === "pop") why.push("At least one dataset says populist");
-      if (S.verdict === "not") why.push("No dataset says populist");
-      if (S.agree) why.push(MARKS[S.agree]);
+      if (covered && S.verdict === "pop") why.push("Populist " + inYears(from, to) + ": " + here.says.join("; "));
+      if (covered && S.verdict === "not") why.push("No dataset says populist " + inYears(from, to, "any year"));
+      if (covered && S.agree === "differ") why.push("The datasets differ in " + runsOf(here.differ));
+      if (covered && S.agree === "agree") why.push("The datasets agree " + inYears(from, to, "every year") + " for which two of them give a verdict");
+      if (covered && S.agree === "one") why.push("No two datasets give a verdict " + (from === to ? "for " + from : "for the same year of " + from + " to " + to));
       why.push(covered ? "The datasets speak for " + span.from + " to " + span.to
         : "No dataset gives years for this case");
       if (S.monitor === "yes") why.push("On the Monitor's list");
@@ -559,9 +717,10 @@
         what: r.k === "leader" ? "Leader" : "Party",
         covered: covered,
         span: covered ? span.from + " to " + span.to : "Not covered",
-        verdict: r.pop ? "At least one dataset says populist" : "No dataset says populist",
+        verdict: !covered ? "Not covered" : here.pop ? "At least one dataset says populist" : "No dataset says populist",
+        says: covered ? here.says.join("; ") : "",
         datasets: sets.length ? sets.join("; ") : "None",
-        agree: MARKS[r.m] || r.m,
+        agree: !covered ? "Not covered" : MARKS[here.mark] + (here.mark === "differ" ? " in " + runsOf(here.differ) : ""),
         monitor: mon ? "Yes" : "No",
         now: mon && mon.power ? POWER_NOW[mon.power] : "",
         page: mon ? SITE + "actors/" + mon.id + ".html" : SITE + "data/who-counts.html#" + encodeURIComponent(r.id),
@@ -594,7 +753,7 @@
     var mark = function (r) { return r.judged ? "" : " is-unjudged"; };
     var headRow = S.cases === "countries"
       ? ["Country", "Region", "The place in that period", "On the Monitor's list", "In power today", "Why it matched"]
-      : ["Name", "Country", "Party or leader", "The datasets", "Verdict", "They", "Years covered", "On the Monitor's list", "In power today", "Why it matched"];
+      : ["Name", "Country", "Party or leader", "The datasets", "Verdict in that period", "They, in that period", "Years covered", "On the Monitor's list", "In power today", "Why it matched"];
     var tbody = h("tbody");
     var table = h("table", { class: "pv-ws-table pv-ws-cases" },
       h("thead", null, h("tr", null, headRow.map(function (c) { return h("th", { text: c }); }))), tbody);
@@ -636,18 +795,20 @@
     var crit = [];
     crit.push(S.cases === "countries" ? "countries" : "parties and leaders");
     crit.push(S.region ? "in " + REGIONS[S.region] : "in every region");
-    crit.push("for the years " + S.from + " to " + S.to);
+    crit.push(S.from === S.to ? "for the year " + S.from : "for the years " + S.from + " to " + S.to);
     if (S.cases === "countries") {
       if (S.place === "any") crit.push("where a populist held a place in government at some time in those years");
       else if (S.place === "0") crit.push("where no populist held a place in government in any of those years");
       else if (/^[123]$/.test(S.place)) crit.push("where, at the strongest, " + PLACES[S.place].toLowerCase());
     } else {
+      var one = S.from === S.to;
+      var years = periodWords(S.from, S.to);
       if (S.kind) crit.push(S.kind === "leader" ? "leaders only" : "parties only");
-      if (S.verdict === "pop") crit.push("where at least one dataset gives the verdict populist");
-      if (S.verdict === "not") crit.push("where no dataset gives the verdict populist");
-      if (S.agree === "agree") crit.push("where every dataset that speaks for the same years gives the same verdict");
-      if (S.agree === "differ") crit.push("where the datasets differ");
-      if (S.agree === "one") crit.push("where one dataset only speaks for the case");
+      if (S.verdict === "pop") crit.push("populist " + inYears(S.from, S.to) + ", by at least one dataset");
+      if (S.verdict === "not") crit.push("where no dataset gives the verdict populist " + (one ? "for " + years : "for any year of " + years));
+      if (S.agree === "agree") crit.push("where every two datasets that give a verdict " + (one ? "for " : "for the same year of ") + years + " give the same verdict");
+      if (S.agree === "differ") crit.push("where two datasets give different verdicts " + (one ? "for " + years : "for at least one year of " + years));
+      if (S.agree === "one") crit.push("where no two datasets give a verdict " + (one ? "for " : "for the same year of ") + years);
     }
     if (S.monitor === "yes") crit.push("on the watchlist of the PopuliVerse Monitor");
     if (S.monitor === "no") crit.push("not on the watchlist of the PopuliVerse Monitor");
@@ -656,8 +817,18 @@
     bits.push("The criteria were " + crit.join(", ") + ".");
     // PPEG gives governments and no verdict, so it is named for the places in
     // government only (Fable's check of batch 4, point 15).
-    bits.push("The verdicts are those of " + stamp(d).slice(0, 4).join(", ") + ", each dataset's own, and the places in government are those of Populists in Power, which takes the governments from "
-      + d.power.sources.pp.name + ", as built on " + dayWords(d.power.built) + ".");
+    if (S.cases === "countries") {
+      bits.push("The verdicts are those of " + stamp(d).slice(0, 4).join(", ") + ", each dataset's own, and the places in government are those of Populists in Power, which takes the governments from "
+        + d.power.sources.pp.name + ", as built on " + dayWords(d.power.built) + ".");
+    } else {
+      // Batch 6, Part A: each dataset is read in its own years, and V-Party,
+      // which gives a score and no verdict, is named for the years only.
+      var src = d.who.sources;
+      bits.push("The verdicts are those of " + src.pl.name + ", " + src.gd.name + " and " + src.gs.name
+        + ", each in its own years: The PopuList in the years it calls a party populist or borderline, the survey in 2019, and the database in the years of each term, populist from an average of 0.5. "
+        + src.vp.name.replace(/, version (\S+)$/, " (version $1)") + " gives scores and no verdict, so it counts only for the years covered. "
+        + "Agreement is read year by year, as on Who Counts as Populist?, with a term counted for the years it held on 1 July.");
+    }
     bits.push((found.matched ? plural(found.matched, "case matched", "cases matched") : "No case matched") + " the criteria"
       + (found.notCovered
         ? ", and " + found.notCovered + (found.notCovered === 1 ? " further case" : " further cases")
@@ -691,8 +862,11 @@
           found.rows.map(function (r) { return [r.name, r.ref, r.region, r.place, r.monitor, r.now || "No", r.why, r.page, today()]; }),
           fileName("case-selection-countries", ".csv"));
       } else {
-        csvFile(["name", "country", "party_or_leader", "datasets", "verdict", "the_datasets", "years_covered", "on_the_monitors_list", "in_power_today", "why_it_matched", "page", "selected_on"],
-          found.rows.map(function (r) { return [r.name, r.country, r.what, r.datasets, r.verdict, r.agree, r.span, r.monitor, r.now || "No", r.why, r.page, today()]; }),
+        csvFile(["name", "country", "party_or_leader", "datasets", "period", "verdict_in_that_period", "populist_in_that_period_by",
+          "agree_or_differ_in_that_period", "years_covered", "on_the_monitors_list", "in_power_today", "why_it_matched", "page", "selected_on"],
+          found.rows.map(function (r) {
+            return [r.name, r.country, r.what, r.datasets, S.from + " to " + S.to, r.verdict, r.says, r.agree, r.span, r.monitor, r.now || "No", r.why, r.page, today()];
+          }),
           fileName("case-selection-actors", ".csv"));
       }
       saying(said, "Downloaded");
@@ -1301,6 +1475,7 @@
   // The groups of the Tools tab, by what the reader wants to do.
   var GROUPS = [
     ["literature", "Work with Your Literature", "Turn the works you saved into files you can use"],
+    ["review", "Screen Your Literature", "Screen works by your own criteria, alone or with a second screener, and report it"],
     ["cases", "Choose and Follow Your Cases", "Pick cases by clear criteria, and see what happened to them"]
   ];
 
@@ -1334,6 +1509,8 @@
   // finds can be added to this project.
   function fromProject(projectId) {
     return h("p", { class: "pv-ws-tool-row" },
+      TOOLS.some(function (t) { return t.id === "screen"; })
+        ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=screen&p=" + encodeURIComponent(projectId), text: "Screen" }) : null,
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=chronology&p=" + encodeURIComponent(projectId), text: "Chronology Maker" }),
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=casefile", text: "Case File" }),
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=cases", text: "Case Selection" }));
@@ -1351,5 +1528,20 @@
     return true;
   }
 
-  window.PVTools = { board: board, fromProject: fromProject, openFromAddress: openFromAddress, count: TOOLS.length };
+  // Tools that live in a file of their own join the list here (batch 6:
+  // Screen, the Review Flow Figure and the Research Log, in screen.js), so
+  // that they stand on the Tools tab and open from an address like the rest.
+  function register(list) {
+    (list || []).forEach(function (t) { if (!TOOLS.some(function (x) { return x.id === t.id; })) TOOLS.push(t); });
+    window.PVTools.count = TOOLS.length;
+  }
+
+  window.PVTools = {
+    board: board, fromProject: fromProject, openFromAddress: openFromAddress, count: TOOLS.length, register: register,
+    // The pieces the other tools share with these (batch 6).
+    kit: {
+      toolPage: toolPage, waiting: waiting, failed: failed, says: says, saying: saying, csvFile: csvFile, saveBlob: saveBlob,
+      fileName: fileName, makeWord: makeWord, today: today, longDay: longDay, dayWords: dayWords, picker: picker
+    }
+  };
 })();

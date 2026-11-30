@@ -8241,3 +8241,514 @@ body.pv-ws .pv-ws-kind.pv-ws-kind-notes {
     display: none !important;
   }
 }
+
+// ===========================================================================
+// Screen, the Review Flow Figure and the Research Log (master plan, section
+// 18, stage 2, batch 6). In the Tools room's indigo, with one colour for each
+// verdict, taken from the Workspace's own rooms so that no new hue comes in:
+// Include in moss, Maybe in umber, Exclude in plum, Not Found in grey.
+// ===========================================================================
+
+$pv-scr-include:  #56694C;
+$pv-scr-maybe:    #765A33;
+$pv-scr-exclude:  #76465F;
+$pv-scr-notfound: #4A4A4A;
+$pv-scr-warn:     #8A3B12;
+
+.pv-ws-scr-title {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.pv-ws-scr-two {
+  max-width: 46rem;
+  margin: 0 0 1rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--ws-room-tint);
+  border-left: 3px solid var(--ws-room);
+}
+
+// The two rounds, as two large tabs
+.pv-ws-scr-rounds {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 46rem;
+  margin: 0 0 0.75rem;
+}
+
+body.pv-ws .pv-ws-scr-round {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  padding: 0.625rem 0.875rem;
+  background: #fff;
+  border: 1px solid #878785;
+  color: $pv-ink;
+  text-align: left;
+  cursor: pointer;
+}
+
+body.pv-ws .pv-ws-scr-round.is-on {
+  background: var(--ws-room);
+  border-color: var(--ws-room);
+  color: #fff;
+}
+
+body.pv-ws .pv-ws-scr-round:focus-visible {
+  outline: 3px solid var(--ws-room);
+  outline-offset: 2px;
+}
+
+.pv-ws-scr-round-t {
+  font-weight: 700;
+}
+
+.pv-ws-scr-round-n {
+  font-size: 0.8125rem;
+}
+
+.pv-ws-scr-said {
+  max-width: 46rem;
+  min-height: 1.5rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  color: $pv-muted;
+}
+
+// The card: one work at a time
+.pv-ws-scr-cardbox {
+  max-width: 46rem;
+}
+
+.pv-ws-scr-card {
+  position: relative;
+  padding: 1.125rem 1.25rem 1rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  border-top: 4px solid var(--ws-room);
+  transition: transform 0.15s ease;
+  touch-action: pan-y;
+}
+
+.pv-ws-scr-card.is-include { border-top-color: $pv-scr-include; }
+.pv-ws-scr-card.is-maybe { border-top-color: $pv-scr-maybe; }
+.pv-ws-scr-card.is-exclude { border-top-color: $pv-scr-exclude; }
+.pv-ws-scr-card.is-notfound { border-top-color: $pv-scr-notfound; }
+.pv-ws-scr-card.is-going-in { box-shadow: -6px 0 0 $pv-scr-include inset; }
+.pv-ws-scr-card.is-going-out { box-shadow: 6px 0 0 $pv-scr-exclude inset; }
+
+.pv-ws-scr-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  color: $pv-muted;
+}
+
+.pv-ws-scr-mine {
+  font-weight: 700;
+}
+
+.pv-ws-scr-mine.is-include { color: $pv-scr-include; }
+.pv-ws-scr-mine.is-maybe { color: $pv-scr-maybe; }
+.pv-ws-scr-mine.is-exclude { color: $pv-scr-exclude; }
+.pv-ws-scr-mine.is-notfound { color: $pv-scr-notfound; }
+
+.pv-ws-scr-ref {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  // A long address in a reference breaks rather than widening the page.
+  overflow-wrap: anywhere;
+}
+
+.pv-ws-scr-abs {
+  margin: 0 0 0.75rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  line-height: 1.6;
+}
+
+// The verdicts: large, each in its colour, the chosen one filled
+.pv-ws-scr-decide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.5rem;
+}
+
+body.pv-ws .pv-ws-scr-v {
+  flex: 1 1 8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 2px solid currentColor;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.pv-ws .pv-ws-scr-v.is-include { color: $pv-scr-include; }
+body.pv-ws .pv-ws-scr-v.is-maybe { color: $pv-scr-maybe; }
+body.pv-ws .pv-ws-scr-v.is-exclude { color: $pv-scr-exclude; }
+body.pv-ws .pv-ws-scr-v.is-notfound { color: $pv-scr-notfound; }
+
+body.pv-ws .pv-ws-scr-v.is-on,
+body.pv-ws .pv-ws-scr-v:hover:not(:disabled) {
+  background: currentColor;
+}
+
+body.pv-ws .pv-ws-scr-v.is-on span,
+body.pv-ws .pv-ws-scr-v:hover:not(:disabled) span {
+  color: #fff;
+}
+
+body.pv-ws .pv-ws-scr-v.is-on kbd,
+body.pv-ws .pv-ws-scr-v:hover:not(:disabled) kbd {
+  color: #fff;
+  border-color: #fff;
+}
+
+body.pv-ws .pv-ws-scr-v:focus-visible {
+  outline: 3px solid $pv-ink;
+  outline-offset: 2px;
+}
+
+body.pv-ws .pv-ws-scr-v:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+body.pv-ws .pv-ws-scr-decide kbd,
+body.pv-ws .pv-ws-scr-nav kbd {
+  padding: 0 0.3rem;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.pv-ws-scr-reason {
+  margin: 0 0 0.5rem;
+}
+
+.pv-ws-scr-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.pv-ws-scr-keys {
+  margin-top: 0.25rem;
+}
+
+.pv-ws-scr-empty {
+  padding: 1.25rem;
+  background: var(--ws-room-tint);
+  border: 1px dashed var(--ws-room);
+}
+
+.pv-ws-scr-empty-t {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+
+.pv-ws-scr-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  max-width: 46rem;
+  margin: 1.25rem 0 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid $pv-hairline;
+  font-size: 0.875rem;
+}
+
+.pv-ws-scr-notfinal {
+  color: $pv-scr-warn;
+  font-weight: 700;
+}
+
+.pv-ws-scr-links .pv-ws-btn {
+  gap: 0.5rem;
+}
+
+// The parts under the card fold away, each with its title
+.pv-ws-scr-sec {
+  max-width: 46rem;
+  margin: 0 0 0.5rem;
+  border: 1px solid $pv-hairline;
+  background: #fff;
+}
+
+.pv-ws-scr-sec > summary {
+  padding: 0.625rem 0.875rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.pv-ws-scr-sec > summary:focus-visible {
+  outline: 3px solid var(--ws-room);
+  outline-offset: 2px;
+}
+
+.pv-ws-scr-sec[open] > summary {
+  border-bottom: 1px solid $pv-hairline;
+}
+
+.pv-ws-scr-sec > :not(summary) {
+  margin-left: 0.875rem;
+  margin-right: 0.875rem;
+}
+
+.pv-ws-scr-sec > :last-child {
+  margin-bottom: 0.875rem;
+}
+
+.pv-ws-scr-sec > summary + * {
+  margin-top: 0.75rem;
+}
+
+.pv-ws-scr-ta {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 1.75rem);
+  min-height: 6rem;
+  font-family: inherit;
+}
+
+.pv-ws-section .pv-ws-scr-ta {
+  width: 100%;
+  max-width: 46rem;
+}
+
+.pv-ws-scr-abs,
+.pv-ws-scr-diff-ref,
+.pv-ws-scr-item-t {
+  overflow-wrap: anywhere;
+}
+
+.pv-ws-scr-criteria {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pv-ws-scr-searches li,
+.pv-ws-scr-log li {
+  overflow-wrap: anywhere;
+}
+
+.pv-ws-scr-diffs {
+  padding-left: 0;
+  list-style: none;
+}
+
+.pv-ws-scr-diff {
+  padding: 0.625rem 0;
+  border-bottom: 1px solid $pv-hairline;
+}
+
+.pv-ws-scr-diff.is-settled {
+  opacity: 0.8;
+}
+
+.pv-ws-scr-diff-ref {
+  margin: 0 0 0.25rem;
+}
+
+.pv-ws-scr-settle {
+  margin: 0.25rem 0 0;
+}
+
+.pv-ws-scr-agree th,
+.pv-ws-scr-agree td {
+  text-align: right;
+}
+
+.pv-ws-scr-agree th:first-child {
+  text-align: left;
+}
+
+.pv-ws-scr-invite {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pv-ws-scr-invite .pv-ws-in {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+
+body.pv-ws .pv-ws-linkish {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: $pv-ink;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pv-ws-scr-list {
+  padding-left: 0;
+  list-style: none;
+  max-width: 46rem;
+}
+
+.pv-ws-scr-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid $pv-hairline;
+}
+
+.pv-ws-scr-item-t {
+  font-weight: 700;
+}
+
+.pv-ws-scr-join {
+  max-width: 40rem;
+  padding: 1.25rem;
+  background: var(--ws-room-tint);
+  border-left: 4px solid var(--ws-room);
+}
+
+.pv-ws-scr-figure {
+  max-width: 1120px;
+  margin: 0.5rem 0 1rem;
+  overflow-x: auto;
+}
+
+.pv-ws-scr-figure svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.pv-ws-scr-log {
+  max-width: 46rem;
+  padding-left: 1.25rem;
+}
+
+.pv-ws-scr-log li {
+  margin-bottom: 0.5rem;
+}
+
+.pv-ws-scr-log-d {
+  display: block;
+  font-size: 0.8125rem;
+  color: $pv-muted;
+}
+
+// The Library's "Screen These Works": one quiet row under the count.
+.pv-lib-screen {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid #D9D9D6;
+  border-left: 3px solid #55507E;
+}
+
+.pv-lib-screen-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+}
+
+.pv-lib-screen-pick {
+  max-width: 100%;
+}
+
+.pv-lib-screen-said {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.pv-lib-screen-said:empty {
+  display: none;
+}
+
+// On a phone: the rounds stack, the tables become cards.
+@include media-breakpoint-down(md) {
+  .pv-ws-scr-rounds {
+    flex-direction: column;
+  }
+
+  .pv-ws-scr-card {
+    padding: 0.875rem 0.875rem 0.75rem;
+  }
+
+  .pv-ws-scr-abs {
+    max-height: none;
+  }
+
+  .pv-ws-scr-table thead,
+  .pv-ws-scr-days thead {
+    display: none;
+  }
+
+  .pv-ws-scr-table,
+  .pv-ws-scr-table tbody,
+  .pv-ws-scr-table tr,
+  .pv-ws-scr-table td,
+  .pv-ws-scr-days,
+  .pv-ws-scr-days tbody,
+  .pv-ws-scr-days tr,
+  .pv-ws-scr-days td {
+    display: block;
+    width: 100%;
+  }
+
+  .pv-ws-scr-table tbody tr,
+  .pv-ws-scr-days tbody tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid $pv-hairline;
+  }
+
+  .pv-ws-scr-table td,
+  .pv-ws-scr-days td {
+    border: 0;
+    padding: 0.15rem 0 0.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .pv-ws-scr-table td::before,
+  .pv-ws-scr-days td::before {
+    content: attr(data-label);
+    display: block;
+    @include pv-label;
+    font-size: 0.625rem;
+    color: $pv-muted;
+  }
+
+  .pv-ws-scr-invite {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .pv-ws-scr-decide,
+  .pv-ws-scr-nav,
+  .pv-ws-scr-keys,
+  .pv-ws-scr-sec {
+    display: none !important;
+  }
+}

@@ -58,6 +58,7 @@
     ["added",  "Recently added"]
   ];
 
+  var meta = {};                    // the Library's own count and date of its last update
   var taxonomy = {};                // from library.json
   var label = {};                   // tag -> name shown
   var works = [];                   // the works, prepared for searching
@@ -118,6 +119,7 @@
   // ---------------------------------------------------------------- the data
 
   function prepare(data) {
+    meta = data.meta || {};
     taxonomy = data.taxonomy || {};
     Object.keys(taxonomy).forEach(function (k) {
       (taxonomy[k].tags || []).forEach(function (t) { label[t.tag] = t.label; });
@@ -883,6 +885,7 @@
       copy(window.location.href, ev.currentTarget, "Copy Link to This View", "Link copied");
     } });
     ui.tools = el("div", { class: "pv-lib-tools" }, [ui.bib, ui.csv, ui.share]);
+    screenButton();
     ui.status = el("span", { class: "pv-lib-offscreen", role: "status", "aria-live": "polite" });
     ui.list = el("ol", { class: "pv-lib-list" });
     ui.more = el("button", { type: "button", class: "pv-lib-more", onclick: function () { shown += PAGE_SIZE; refresh(false); } });
@@ -893,6 +896,7 @@
 
     var results = el("section", { class: "pv-lib-results", "aria-label": "Works in the Library" }, [
       el("div", { class: "pv-lib-head" }, [el("div", { class: "pv-lib-headleft" }, [ui.count, ui.clear]), ui.tools]),
+      ui.screenBox || null,
       ui.pending,
       ui.status, ui.list, ui.empty, ui.more
     ]);
@@ -900,6 +904,135 @@
     root.textContent = "";
     root.appendChild(bar);
     root.appendChild(el("div", { class: "pv-lib-body" }, [ui.filters, results]));
+  }
+
+  // ---------------------------------------------------------------- Screen These Works
+
+  // "Screen These Works" (master plan, section 18, stage 2, batch 6, B1): for a
+  // reader the Workspace already marks, and for nobody else, the works this
+  // view shows go, in this order, to the screening of a project the reader
+  // picks, with the view's own address, the words searched, the filters in
+  // words, the day, and the Library's own count and date. The list is sent
+  // only once the abstracts are here, since a search looks inside them, so
+  // the count sent is the count the reader sees.
+  var WS_MARK = "pv-workspace";
+  var WS_API = location.hostname === "populiverse.com" ? "https://api.populiverse.com"
+    : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : null;
+  function marked() {
+    try { return window.localStorage.getItem(WS_MARK) === "in"; } catch (err) { return false; }
+  }
+  function ask(path, opts) {
+    opts = opts || {};
+    var init = { method: opts.method || "GET", credentials: "include", headers: {} };
+    if (opts.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
+    return fetch(WS_API + path, init).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (err) { d = null; }
+        return { ok: r.ok, status: r.status, data: d || {} };
+      });
+    }, function () { return { ok: false, status: 0, data: { error: "The Workspace could not be reached. Please try again." } }; });
+  }
+  function thousands(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  // The filters of this view in words, as a methods section would give them.
+  function filtersInWords() {
+    var out = [];
+    TAG_KEYS.forEach(function (k) {
+      if (!state.sel[k].size) return;
+      var title = (taxonomy[k] && taxonomy[k].label) || k;
+      out.push(title + ": " + Array.from(state.sel[k]).map(nameOf).join(", "));
+    });
+    if (state.sel.journal.size) out.push("Journal: " + Array.from(state.sel.journal).join(", "));
+    if (state.from || state.to) out.push("Year: " + (state.from && state.to ? state.from + " to " + state.to : state.from ? "from " + state.from : "to " + state.to));
+    if (state.oa) out.push("Open Access: free to read only");
+    if (state.nameTerm) out.push("Name: " + state.name);
+    if (state.surnameTerm) out.push("Surname: " + state.surname);
+    return out.join("; ");
+  }
+
+  function screenButton() {
+    if (!WS_API || !marked()) return;
+    ui.screen = el("button", { type: "button", class: "pv-lib-link", text: "Screen These Works", onclick: openScreenBox });
+    ui.tools.appendChild(ui.screen);
+    ui.screenBox = el("div", { class: "pv-lib-screen", hidden: true, role: "region", "aria-label": "Screen these works" });
+  }
+
+  function openScreenBox() {
+    var box = ui.screenBox;
+    if (!box.hidden) { box.hidden = true; return; }
+    box.hidden = false;
+    box.textContent = "";
+    var said = el("p", { class: "pv-lib-screen-said", role: "status", "aria-live": "polite", text: "Loading your projects\u2026" });
+    box.appendChild(said);
+    Promise.all([ask("/api/projects"), ask("/api/screens")]).then(function (r) {
+      if (r[0].status === 401 || r[0].status === 403) { said.textContent = "Please sign in to the Workspace first."; return; }
+      if (!r[0].ok) { said.textContent = r[0].data.error || "Your projects could not be loaded."; return; }
+      var list = r[0].data.projects || [];
+      var limit = r[1].data.worksLimit || 5000;
+      var guest = !!r[1].data.guest;
+      if (!list.length) {
+        said.textContent = "";
+        box.appendChild(el("p", null, ["A screening belongs to a project. ",
+          el("a", { href: "../workspace/projects.html?new=1", text: "Make a project first" }), "."]));
+        return;
+      }
+      said.textContent = "";
+      var pick = el("select", { id: "pv-lib-screen-p", class: "pv-lib-screen-pick" },
+        [el("option", { value: "", text: "Pick a project" })].concat(list.map(function (p) { return el("option", { value: p.id, text: p.title }); })));
+      var send = el("button", { type: "button", class: "pv-lib-link", text: "Send to Screen" });
+      var cancel = el("button", { type: "button", class: "pv-lib-link", text: "Cancel", onclick: function () { box.hidden = true; } });
+      box.insertBefore(el("p", { class: "pv-lib-screen-row" }, [
+        el("label", { for: "pv-lib-screen-p", text: "Send the works of this view to the screening of" }), pick, send, cancel]), said);
+      send.addEventListener("click", function () {
+        if (!pick.value) { said.textContent = "Please pick a project."; pick.focus(); return; }
+        send.disabled = true;
+        said.textContent = "Loading the abstracts first, so that the count is the one you see\u2026";
+        var go = function () { sendView(pick.value, limit, guest, said, function () { send.disabled = false; }); };
+        if (textState === "idle" || textState === "loading") { whenText(go); needText(); } else go();
+      });
+    });
+  }
+
+  function sendView(projectId, limit, guest, said, done) {
+    var list = current();
+    if (!list.length) { said.textContent = "This view holds no work."; done(); return; }
+    if (list.length > limit) {
+      said.textContent = "This view holds " + thousands(list.length) + " works. A screening holds " + thousands(limit) + ". Narrow the view first."
+        + (guest ? " As a guest you screen " + thousands(limit) + " works at most. Sign up to screen up to 5,000." : "");
+      done();
+      return;
+    }
+    said.textContent = "Sending " + plural(list.length, "work", "works") + "\u2026";
+    var now = new Date();
+    var day = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+    ask("/api/screens", { method: "POST", body: { project: projectId } }).then(function (made) {
+      if (!made.ok) { said.textContent = made.data.error || "The screening could not be made."; done(); return; }
+      var id = made.data.id;
+      return ask("/api/screens/" + encodeURIComponent(id) + "/works", { method: "POST", body: {
+        source: {
+          kind: "library",
+          address: window.location.href.split("#")[0],
+          words: state.q,
+          filters: filtersInWords(),
+          libCount: typeof meta.count === "number" ? meta.count : null,
+          libUpdated: meta.updated || null,
+          day: day
+        },
+        works: list.map(function (w) {
+          return { id: String(w.e.id), title: plainWords(w.e.citation || w.e.title || "").slice(0, 300), year: w.year || "" };
+        })
+      } }).then(function (r) {
+        done();
+        if (!r.ok) { said.textContent = r.data.error || "The works could not be sent."; return; }
+        said.textContent = "";
+        said.appendChild(document.createTextNode(r.data.added
+          ? plural(r.data.added, "work", "works") + " added to the screening"
+            + (r.data.duplicates ? ", " + r.data.duplicates + (r.data.duplicates === 1 ? " was" : " were") + " already in it" : "") + ". "
+          : "Nothing new: every work of this view is in the screening already. "));
+        said.appendChild(el("a", { href: "../workspace/tools.html?tool=screen&s=" + encodeURIComponent(id), text: "Open Screen" }));
+      });
+    });
   }
 
   // ---------------------------------------------------------------- drawing what changes

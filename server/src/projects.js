@@ -220,6 +220,8 @@ export const projects = {
     await env.DB.batch([
       env.DB.prepare("UPDATE notebook_page SET project_id = NULL WHERE user_id = ? AND project_id = ?").bind(who.userId, p.id),
       env.DB.prepare("UPDATE draft SET project_id = NULL WHERE user_id = ? AND project_id = ?").bind(who.userId, p.id),
+      // Its screening stays too, loose, with its log (batch 6, Part B).
+      env.DB.prepare("UPDATE screening SET project_id = NULL WHERE user_id = ? AND project_id = ?").bind(who.userId, p.id),
       env.DB.prepare("DELETE FROM project_thing WHERE user_id = ? AND project_id = ?").bind(who.userId, p.id),
       env.DB.prepare("DELETE FROM project WHERE id = ? AND user_id = ?").bind(p.id, who.userId)
     ]);

@@ -12,6 +12,7 @@ import { allDrafts, allFigures, draftWords } from "./write.js";
 import { allEvents } from "./events.js";
 import { countDay, cardState, ownAnswer } from "./feedback.js";
 import { digestLive } from "./digest.js";
+import { allScreenings } from "./screen.js";
 
 const FRESH_MINUTES = 15;
 
@@ -360,6 +361,7 @@ export const account = {
     const ownEvents = await allEvents(env, who);
     const card = await cardState(env, who.userId);
     const answer = await ownAnswer(env, who.userId);
+    const screenings = await allScreenings(env, who);
     // Home's day of the last visit and the email of what is new (batch 5,
     // Parts B and D): what the Workspace keeps on them, without the key of
     // the link that stops the email.
@@ -390,8 +392,12 @@ export const account = {
           `events.json    the events you added yourself to a chronology, each with\n` +
           `               its source and the actor or country it is on\n` +
           `feedback.json  your answer to the feedback card, if you gave one, and the\n` +
-          `               number of days you opened the Workspace\n`
+          `               number of days you opened the Workspace\n` +
+          `screenings.json your screenings, each with its searches, its works, your\n` +
+          `               decisions and its Research Log, and on a screening you\n` +
+          `               screen as the second screener, your own decisions\n`
       ),
+      "screenings.json": strToU8(JSON.stringify({ yours: screenings.own, as_second_screener: screenings.second }, null, 2)),
       "account.json": strToU8(JSON.stringify(accountData, null, 2)),
       "notebook.json": strToU8(JSON.stringify(pages, null, 2)),
       "shelf.json": strToU8(JSON.stringify(kept, null, 2)),

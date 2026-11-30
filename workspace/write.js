@@ -1349,6 +1349,10 @@
         add(collect.grid, litPanel.el);
       }
 
+      // Collect: the screening of the project, with its counts and its three
+      // tools (batch 6, B5), drawn by screen.js.
+      if (window.PVScreen) add(collect.grid, window.PVScreen.projectPanel(p, panel, emptyPanel));
+
       // Collect: Cases. The whole shelf, on its actors, ready to add to this
       // project (Fable's check of batches 2 and 3, point 10).
       var addCase = h("a", { class: "pv-ws-btn", href: addFrom("actor"), text: "Add a Case from Your Shelf" });
