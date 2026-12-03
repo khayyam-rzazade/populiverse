@@ -1,0 +1,35 @@
+item,title,type,date,date_end,countries,actors
+1,Russia: Putin meets US envoys Witkoff and Kushner at the Kremlin,Diplomacy,2026-11-12,,russia,vladimir-putin
+2,"Czech Republic: hundreds of thousands rally in Prague against the government's public-media bill, and Babiš says he will press on",Protest,2026-11-15,,czech-republic,ano
+3,"Türkiye: prosecutors raid Sözcü TV, detain executives, and a trustee takes over",Police and Prosecutors,2026-11-17,,turkey,recep-tayyip-erdogan
+4,"Czech Republic, Slovakia and Hungary: the three stand apart from the €45 billion Ukraine loan, and the EU budget summit ends without a deal",Diplomacy,2026-11-26,2026-11-27,czech-republic; slovakia; hungary,ano; smer
+5,"Spain: the People's Party wins the general election, and Vox wins 52 seats",Election,2026-11-29,,spain,vox
+6,Bulgaria,Election,2026-11-01,,bulgaria,progressive-bulgaria
+7,Türkiye,Agreement,2026-11-13,,turkey; qatar,recep-tayyip-erdogan
+8,France,Campaign,2026-11-17,,france,national-rally
+9,Italy,Law,2026-11-17,,italy,brothers-of-italy
+10,Slovakia,Law,2026-11-24,,slovakia,smer
+11,Germany,Party,2026-11-26,,germany,afd
+12,United States: US forces strike Iranian targets in the Strait of Hormuz,Armed Forces,2026-11-02,,united-states; iran,donald-trump
+13,United States: the Democrats win the Senate and the House in the midterm elections,Election,2026-11-03,,united-states,donald-trump
+14,"United States: Trump, Xi Jinping and Putin hold their first three-way meeting in Shenzhen",Diplomacy,2026-11-19,,united-states; china; russia,donald-trump; vladimir-putin
+15,United States: the administration proposes new tariffs on 14 trading partners,Sanctions and Trade,2026-11-25,,united-states,donald-trump
+16,United States,Measure,2026-11-03,,united-states; israel,donald-trump
+17,United States,Diplomacy,2026-11-29,,united-states; israel; iran,donald-trump
+18,United States,Diplomacy,2026-11-30,,united-states; palestine,donald-trump
+19,United States,Armed Forces,2026-11-30,,united-states,donald-trump
+20,El Salvador: Bukele's troops destroy the home of a Haitian gang leader,Armed Forces,2026-11-18,,el-salvador; haiti,nayib-bukele
+21,El Salvador: Bukele registers to run for a third term,Campaign,2026-11-19,,el-salvador,nayib-bukele
+22,"Costa Rica: the government denies entry to the UN rapporteur Albanese, and Chaves attacks the court that let her stay",Measure,2026-11-26,2026-11-27,costa-rica,rodrigo-chaves
+23,Argentina: an international tribunal rejects Argentina's bid to halt oil work off the Falkland Islands,Court,2026-11-28,,argentina; united-kingdom,javier-milei
+24,Argentina,Law,2026-11-26,,argentina,javier-milei
+25,"Indonesia: Vice President Gibran resigns over his diploma, and Prabowo accepts",Office,2026-11-12,,indonesia,prabowo-subianto
+26,"India: Modi joins Trump, Takaichi and Albanese at the Quad leaders' meeting in Manila",Diplomacy,2026-11-17,,india; united-states; japan; australia,narendra-modi; donald-trump
+27,"Australia: the Liberal–National coalition wins the Victorian election, and the reports differ on One Nation",Election,2026-11-28,,australia,one-nation
+28,Indonesia,Agreement,2026-11-21,,indonesia,prabowo-subianto
+29,Tajikistan,Agreement,2026-11-23,,tajikistan,emomali-rahmon
+30,Israel: Netanyahu offers to share power with Eisenkot in a unity government,Office,2026-11-28,,israel,benjamin-netanyahu
+31,"Israel: the cabinet approves an ""initial pilot"" of the International Stabilisation Force in Gaza",Measure,2026-11-29,,israel; palestine,benjamin-netanyahu
+32,Israel,Armed Forces,2026-11-18,2026-11-19,israel; palestine,benjamin-netanyahu
+33,Israel,Office,2026-11-29,,israel,benjamin-netanyahu
+34,"South Africa: the electoral commission declares the local election results, and the EFF is fourth",Election,2026-11-04,2026-11-08,south-africa,economic-freedom-fighters

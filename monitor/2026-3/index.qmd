@@ -1,0 +1,256 @@
+---
+# ============================================================================
+# PopuliVerse Monitor: one issue.
+#
+# This first part, between the two lines of dashes, is the HEADER: the facts
+# about the issue. The TEXT of the issue starts below it.
+#
+# - Edit the text as you like. Keep the three lines under an item as they are
+#   built: each starts with *Actor:* (or *Actors:*), *Sources:* or
+#   *Research on this:*.
+# - In the header, change only what stands to the right of a colon.
+# - After any change, run scripts/make_issue.R (open it in RStudio and click
+#   "Source"). It makes the PDF again and brings the page numbers up to date.
+# - This issue has no "New research" part.
+# - While this folder's name ends in "-draft", GitHub cannot see it.
+# ============================================================================
+
+title: "PopuliVerse Monitor 2026/3"
+subtitle: "November 2026"
+description: "What populist actors did around the world from 1 to 30 November 2026."
+
+issue: "2026/3"                      # the number of the issue
+period: "1 to 30 November 2026"      # the period covered
+rules-version: "1.5"                 # the version of the rules this issue follows
+author: "Khayyam Rzazade"            # the editor
+
+# ---- ON PUBLICATION DAY: fill in these two lines, between the quotation marks.
+date: "2026-12-03"        # the day of publication, as year-month-day
+doi: "10.5281/zenodo.24786464"  # the DOI reserved at Zenodo
+
+# ---- Leave these lines as they are.
+body-classes: pv-issue
+editor-label: "Editor"
+---
+
+## The month in brief
+
+In the United States the Democrats won both chambers of Congress in the midterm elections of 3 November. Donald Trump said he would probably get along with them, and that he has the veto. The day before the election US forces struck Iranian targets in the Strait of Hormuz. On election day Trump said the United States would stop $4 billion in annual aid to Israel. On 19 November he met Xi Jinping and Vladimir Putin in Shenzhen, the first meeting of the three. On 25 November his administration proposed new tariffs on 14 trading partners. On 29 November he told Axios that Israel should not strike Iran before it has a new government, and the next day he met Board of Peace officials on Gaza. The same day a US strike on an alleged drug boat in the Caribbean killed six.
+
+In Europe Iliana Iotova, backed by Progressive Bulgaria, won Bulgaria's presidential runoff. Putin received US envoys at the Kremlin. Recep Tayyip Erdoğan signed a mutual defence agreement with Qatar, and Turkish prosecutors put Sözcü TV under trustees. Marine Le Pen presented the National Rally's pension plan. Italy's parliament passed a law against antisemitism. Slovakia's parliament ended postal voting from abroad. In Prague hundreds of thousands rallied against the Babiš government's plan for public media, and Andrej Babiš said he would press on. At the EU summit of 26 November the Czech Republic, Slovakia and Hungary stood apart from a €45 billion loan to Ukraine, and the summit ended without a deal. Alice Weidel kept out of an AfD lawmaker's planned talks with a Kremlin envoy. In Spain the People's Party won the election of 29 November, and Vox won 52 seats.
+
+In Latin America Nayib Bukele's troops destroyed the home of a Haitian gang leader, and Bukele registered to run for a third term. Argentina's Congress banned the central bank from printing money for the government, and an international tribunal rejected Argentina's bid to halt oil work off the Falkland Islands. Costa Rica denied entry to the UN rapporteur Francesca Albanese, and Rodrigo Chaves attacked the court that let her stay. In Asia-Pacific Indonesia's vice president resigned and Prabowo Subianto accepted, and the EU and Indonesia signed a trade agreement. Narendra Modi joined the Quad leaders in Manila. Tajikistan began to leave the International Criminal Court. In Australia's Victoria the Liberal–National coalition won the state election, and the reports differ on how One Nation did. In Israel tanks crossed the Yellow Line in central Gaza, Benjamin Netanyahu offered to share power with Gadi Eisenkot, the two met without agreement, and the cabinet approved a first pilot of the international force for Gaza. In South Africa the Economic Freedom Fighters came fourth in the local elections.
+
+## Around the world
+
+### Europe
+
+#### Russia: Putin meets US envoys Witkoff and Kushner at the Kremlin
+
+On 12 November President Vladimir Putin received the US envoys Steve Witkoff and Jared Kushner in the Kremlin for about two hours. They then flew to Dublin and met Ukraine's president, Volodymyr Zelenskyy. The meeting came after two days of US-brokered talks in Abu Dhabi, the first direct talks between Russia and Ukraine in nine months. Those talks brought no breakthrough, but both sides agreed a large prisoner exchange. The reports differ on the European role. Reuters reports that Witkoff said Putin agreed to let European representatives join the next round of talks, and that the Kremlin aide Yuri Ushakov did not confirm it. AP reports that Witkoff said "the Europeans will join at the next meeting", and that the Kremlin spokesman Dmitry Peskov said Europe must first name a representative. Both reports say Putin warned that European troops sent to Ukraine after a ceasefire would be seen as a security threat and that the war would resume. Reuters adds that Putin proposed a joint Russian-Ukrainian humanitarian mission to Kostiantynivka, and that Ushakov said the US envoys welcomed it.
+
+*Actor:* Vladimir Putin, president, and United Russia (Global Populism Database 2.1).
+*Sources:* AP, 12 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/68381-us-envoys-in-moscow-for-meeting-with-putin-following-talks-in-abu-dhabi/)). Reuters, 13 November 2026 ([read in the copy of bdnews24](https://bdnews24.com/world/europe/v5qqvq7r5w)).
+*Research on this:* [Library: foreign policy; defence and security; Russia](https://populiverse.com/library/?topic=foreign-policy,defence-security&country=russia)
+
+#### Czech Republic: hundreds of thousands rally in Prague against the government's public-media bill, and Babiš says he will press on
+
+On 15 November hundreds of thousands of people rallied in Letná Park in Prague against the government's plan to change how public broadcasters are funded. The organisers, led by Mikuláš Minář of Million Moments for Democracy, put the crowd at 350,000. Under the plan Czech public radio and television would be paid from the state budget instead of fees paid by households, individuals and businesses. AP says they would get about 15 per cent less money, which could mean layoffs and cancelled programmes. Critics say the change would let the ruling coalition control the media, as governments in Slovakia and Hungary did. The bill passed its first reading in the lower house on 24 October, after the coalition limited the opposition's speaking time. Public media staff went on strike on 3 November. Prime Minister Andrej Babiš said he would press ahead and denied that the plan affects media freedom. Protesters also demanded the resignation of Tomio Okamura, the leader of the Freedom party, and of Defence Minister Jaromír Zůna over defence policy.
+
+*Actor:* Andrej Babiš, prime minister, and ANO (The PopuList 4.0).
+*Sources:* AP, 15 November 2026 ([read in the copy of WFTV](https://www.wftv.com/news/world/czechs-gather-big/2XQBB2AELI5CHAVRHJE5RCYFIM/)).
+*Research on this:* [Library: media and communication; democracy and institutions; Czech Republic](https://populiverse.com/library/?topic=media-communication,democracy-institutions&country=czech-republic)
+
+#### Türkiye: prosecutors raid Sözcü TV, detain executives, and a trustee takes over
+
+On 17 November the authorities raided the Istanbul headquarters of Sözcü TV, one of Türkiye's last major opposition-aligned television stations. Several executives were detained, and trustees were appointed to run the station. AP gives no number of detainees. The Istanbul Chief Public Prosecutor's office said the action is part of an investigation into alleged violations of laws against the financing of terrorism, citing suspected links to a network led by the late cleric Fethullah Gülen. Prosecutors also suspect that Sözcü TV and other outlets linked to its owner, Burak Akbay, were financed through overseas accounts. The government denies any involvement in legal actions against the opposition and says the courts are independent. AP says some critics linked the trusteeship to Sözcü's coverage of a scandal over an investment fund. The raid follows the appointment of trustees at Halk TV weeks earlier.
+
+*Actor:* Recep Tayyip Erdoğan, president, and the Justice and Development Party (Global Populism Database 2.1).
+*Sources:* AP, 17 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/8f690-turkish-authorities-raid-another-opposition-television-station-and-appoint-trustees/)).
+*Research on this:* [Library: media and communication; democracy and institutions; Turkey](https://populiverse.com/library/?topic=media-communication,democracy-institutions&country=turkey)
+
+#### Czech Republic, Slovakia and Hungary: the three stand apart from the €45 billion Ukraine loan, and the EU budget summit ends without a deal
+
+On 26 November EU leaders met in Brussels on the budget for 2028 to 2034 and on a new loan of €45 billion to cover Ukraine's needs in 2027. After more than 12 hours of talks, the president of the European Council, António Costa, said early on 27 November that no agreement had been reached. AFP says the Czech Republic, Hungary and Slovakia want to opt out of the loan, as they did for a similar loan last year, and that the three are usually net recipients of EU funds. AP says Costa said 24 of the 27 member states back the loan and that he must bring the three on board by next month. The German chancellor, Friedrich Merz, linked any budget deal to agreement by all 27 on the funding of Ukraine and said aid for Ukraine "must be borne by the entire European Union", AFP reports. AP quotes Hungary's prime minister, Péter Magyar, as seeing "zero results". The leaders meet again on 17 December, AFP says. AP says 17 and 18 December. Neither report names Fico or Babiš or says what either did.
+
+*Actors:* Andrej Babiš, prime minister of the Czech Republic, and ANO; Robert Fico, prime minister of Slovakia, and Smer (both The PopuList 4.0). Hungary's government is headed by Péter Magyar, so Fidesz is not followed.
+*Sources:* AFP, 27 November 2026 ([read in the copy of Kuwait Times](https://kuwaittimes.com/article/54476/world/le-pen-macron-clash-over-eu-budget-as-summit-fails-to-reach-deal/)). AP, 27 November 2026 ([read in the copy of La Nación](https://www.lanacion.com.ar/usa/a-ukraine-loan-is-in-limbo-after-eu-budget-talks-stall-leaders-will-try-again-in-3-weeks-nid27112026/)).
+*Research on this:* [Library: foreign policy; economy and welfare; the international sphere; Czech Republic](https://populiverse.com/library/?topic=foreign-policy,economy-welfare,international&country=czech-republic)
+
+#### Spain: the People's Party wins the general election, and Vox wins 52 seats
+
+On 29 November the People's Party (PP) of Alberto Núñez Feijóo won Spain's general election, and the Socialists of Prime Minister Pedro Sánchez lost. Vox won 52 of the 350 seats, 19 more than in 2023 (Reuters, AFP), which AFP says equals its best result. The reports differ on the other figures. AP and AFP give the PP 132 seats; Reuters gives 134, from an interior ministry projection with 99.7 per cent counted. Reuters and AFP give the Socialists 116. A majority is 176. AFP says the PP and Vox together have 184. Turnout was 79.5 per cent, the highest since 1982, Reuters says. Feijóo did not say whether he will seek an alliance with Vox. Vox's leader, Santiago Abascal, said "mission accomplished". Reuters expects a PP–Vox coalition, the first far-right presence in central government since Franco. AP says analysts expect Vox to ask for ministries such as defence, justice or the interior, and that parliament votes on a new government in late December.
+
+*Actor:* Vox (The PopuList 4.0).
+*Sources:* Reuters, 30 November 2026 ([read in the copy of Internazionale](https://www.internazionale.it/ultime-notizie-reuters/2026/11/30/spain-heads-to-polls-with-far-right-in-sight-of-power)). AP, 30 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/f05f8-hard-bargaining-lies-ahead-for-spains-conservatives-and-far-right-after-they-toppled-s-nchez/)). AFP, 30 November 2026 ([read in the copy of Gulf News](https://gulfnews.com/world/europe/spain-election-sanchez-concedes-defeat-as-right-wing-bloc-secures-majority-1.500765569)).
+*Research on this:* [Library: parties, leaders and movements; voters and attitudes; Spain](https://populiverse.com/library/?topic=parties,voters&country=spain)
+
+**Also this month**
+
+- **Bulgaria.** On 1 November acting President Iliana Iotova won the presidential runoff with 57.6 per cent against 39.5 per cent for Andrey Gyurov, the liberal pro-Western candidate, who conceded. Progressive Bulgaria, the party of Prime Minister Rumen Radev, had endorsed her. She is the first woman elected head of state of Bulgaria. AP says she opposes further military aid to Ukraine. (AP, 2 November, [copy of WRAL](https://www.wral.com/news/ap/4399c-iliana-yotova-wins-runoff-to-become-bulgaria-s-first-elected-female-president/))
+
+- **Türkiye.** On 13 November Türkiye and Qatar signed a mutual defence agreement in Istanbul, during a meeting of President Recep Tayyip Erdoğan and the emir, Sheikh Tamim bin Hamad al-Thani. In a joint statement both pledged a unified stance against any external armed attack on either country, and more joint exercises and cooperation in the defence industry. (Reuters, 13 November, [copy of Devdiscourse](https://www.devdiscourse.com/article/international/4006813-turkey-qatar-sign-mutual-defence-agreement-pledge-unified-stance-against-attack))
+
+- **France.** On 17 November Marine Le Pen, the frontrunner in the polls for next spring's presidential election, said she would scrap the pension reform of 2023, which raised the retirement age from 62 to 64. People who started work young could retire at 60. She also announced a retirement fund of €900 billion, built over a generation. The party's budget spokesperson put the gross cost at €18.6 billion by 2032. (Reuters, 17 November, [copy of BusinessDay](https://www.businessday.co.za/world/europe/2026-11-17-frances-le-pen-dangles-carrot-of-earlier-retirement-if-she-wins-poll/))
+
+- **Italy.** On 17 November the lower house gave final approval, by 147 votes to 93, to a law against antisemitism that refers to the working definition of the International Holocaust Remembrance Alliance. AP says it creates no new crimes. Giorgia Meloni's ruling bloc says the law is needed against violence and discrimination and rejects claims that it limits debate on Israel. The left largely voted against. (AP, 17 November, [copy of WFTV](https://www.wftv.com/news/world/italy-approves/AX7VTVR5GQYPRJA5V4IL7DZ6KM/); Reuters, 18 November, [copy of Devdiscourse](https://www.devdiscourse.com/article/international/4008868-italy-approves-antisemitism-law-amid-leftist-opposition-protests))
+
+- **Slovakia.** On 24 November the National Council passed, by 79 votes to 71, a bill that ends postal voting for Slovaks abroad, who could vote only at embassies. Prime Minister Robert Fico said it is to "prevent fraud and manipulations". AP says he gave no evidence. In 2023 nearly 59,000 Slovaks abroad voted by post. The bill needs the president's signature. (AP, 24 November, [copy of WRAL](https://www.wral.com/news/ap/becd0-slovak-lawmakers-approve-ficos-controversial-plan-to-scrap-postal-voting-from-abroad/))
+
+- **Germany.** On 26 November Reuters reported that Alice Weidel, co-leader of Alternative for Germany, will not join talks that the AfD lawmaker Markus Frohnmaier plans with Kirill Dmitriev, Putin's business envoy, in Abu Dhabi in February or March. Her spokesperson said the party does not carry out "shadow diplomacy". Frohnmaier said he still plans to meet Dmitriev. (Reuters, 26 November, [copy of Internazionale](https://www.internazionale.it/ultime-notizie-reuters/2026/11/26/co-leader-of-germany-s-afd-criticises-planned-talks-with-russian-envoy))
+
+### North America
+
+#### United States: US forces strike Iranian targets in the Strait of Hormuz
+
+On 2 November a US official, speaking anonymously, said the United States had carried out limited defensive strikes on some Iranian targets in the Strait of Hormuz. The official said the targets were Iranians using surface-to-air missiles against US assets. Iranian state television reported explosions on Qeshm Island. The Wall Street Journal first reported the strikes. AP says they appeared limited and not a return to full hostilities. President Donald Trump had said earlier that the United States would not launch new strikes before the midterm elections the next day. In a speech the same day he said "we haven't been doing any fighting for months". Qatari mediators had held two rounds of talks with Iranian officials the week before and planned more that week.
+
+*Actor:* Donald Trump, president, and his administration (Global Populism Database 2.1).
+*Sources:* AP, 2 November 2026 ([read in the copy of CP24](https://www.cp24.com/news/world/2026/11/03/us-has-conducted-defensive-strikes-on-iranian-targets-in-the-strait-of-hormuz-us-official-says/)).
+*Research on this:* [Library: defence and security; foreign policy; United States](https://populiverse.com/library/?topic=defence-security,foreign-policy&country=united-states)
+
+#### United States: the Democrats win the Senate and the House in the midterm elections
+
+In the midterm elections of 3 November the Democrats took control of both chambers of Congress. Reuters reported on 4 November that they held the Senate with at least 54 of the 100 seats and had gained at least 30 seats in the House, with the Senate races in Alaska and Mississippi still uncalled. A later AP report puts the Democrats at 258 of the 435 seats in the House, with four races outstanding, and at 56 of the 100 seats in the Senate. Control changes hands on 3 January 2027. The morning after the election Trump said he would probably get along with the Democrats unless they became destructive, and that he has the veto. Reuters says he acknowledged that the war with Iran played a role in the losses. The Speaker of the House, Mike Johnson, said he will not continue to lead his caucus next year. AP says the White House warned the Democrats that their planned investigations could amount to "blatant criminality".
+
+*Actor:* Donald Trump, president, and the Republican Party (Global Populism Database 2.1).
+*Sources:* Reuters, 4 November 2026 ([read in the copy of The Star](https://www.thestar.com.my/news/world/2026/11/04/democrats-seize-congress-in-sweeping-midterm-repudiation-of-trump)). AP, November 2026, the page shows no date ([read in the copy of WABE](https://www.wabe.org/democrats-clinch-largest-house-majority-since-1992/)).
+*Research on this:* [Library: parties, leaders and movements; voters and attitudes; populists in government; United States](https://populiverse.com/library/?topic=parties,voters,government&country=united-states)
+
+#### United States: Trump, Xi Jinping and Putin hold their first three-way meeting in Shenzhen
+
+On 19 November the leaders of the United States, China and Russia met at Kylin Villa in Shenzhen, on the sidelines of the APEC summit. AFP says Trump had earlier met Putin, for the first time since August 2025, and Xi, for the third time this year. Reuters reports that, according to China and Russia, the three agreed a declaration that they call a peace declaration. It says nuclear war should never be fought. It pledges to advance reforms of the United Nations, to increase supplies of refined petroleum products for all countries and to uphold the immunity of state officials in international courts. At the start Trump said "we are really making history". Putin spoke of shared interests in settling regional conflicts, including Ukraine. Xi did not mention Ukraine directly. None of the three made a public statement at once afterwards, and Trump flew back to the United States.
+
+*Actors:* Donald Trump, president of the United States; Vladimir Putin, president of Russia (both Global Populism Database 2.1). The meeting is filed once, here.
+*Sources:* Reuters, 19 November 2026 ([read in the copy of BusinessDay](https://www.businessday.co.za/world/americas/2026-11-19-xi-trump-and-putin-pledge-nuclear-restraint-and-un-reform/)). AFP, 19 November 2026 ([read in the copy of The Star](https://www.thestar.com.my/aseanplus/aseanplus-news/2026/11/19/trump-says-summit-with-xi-putin-039making-history039)).
+*Research on this:* [Library: foreign policy; defence and security; the international sphere; United States](https://populiverse.com/library/?topic=foreign-policy,defence-security,international&country=united-states)
+
+#### United States: the administration proposes new tariffs on 14 trading partners
+
+On 25 November the administration proposed new tariffs on 14 trading partners that it says overproduce factory goods. Reuters lists them: China, Japan, the European Union, Vietnam, Cambodia, Indonesia, Malaysia, Thailand, Bangladesh, South Korea, Taiwan, Switzerland, India and Singapore. The reports differ on the figures. AP says the proposed duties range from 15 to 35 per cent. Reuters says the maximum rates are 20 to 40 per cent, to be capped at the lower levels agreed in trade deals: 20 per cent for China, and 15 per cent for the EU, Japan, South Korea, Taiwan and Switzerland. Mexico and Norway were left out because investigations continue. The US Trade Representative, Jamieson Greer, said about $30 billion of Chinese imports being considered for tariff cuts would be exempt. A public hearing is set for 25 January, and AP says the duties would probably take effect in February or March. AP says Brazil's government called the separate US proposals on its sugar and aircraft unacceptable. China's embassy rejected the allegations and did not threaten retaliation, Reuters says. Senator Ron Wyden vowed to use every tool to end the tariffs.
+
+*Actor:* Donald Trump, president, and his administration (Global Populism Database 2.1).
+*Sources:* AP, 25 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/36708-us-plans-to-hike-tariffs-on-china-eu-brazil-and-others-over-subsidized-production/)). Reuters, 25 November 2026 ([read in the copy of Internazionale](https://www.internazionale.it/ultime-notizie-reuters/2026/11/25/trump-announces-new-tariffs-undeterred-by-midterms-defeat)).
+*Research on this:* [Library: economy and welfare; foreign policy; United States](https://populiverse.com/library/?topic=economy-welfare,foreign-policy&country=united-states)
+
+**Also this month**
+
+- **United States.** On 3 November, election day, Trump said in an interview with Fox News that he and Benjamin Netanyahu had agreed that Washington would stop $4 billion in funding to Israel after the end of this year, while still selling it weapons. Reuters says he gave no details. A memorandum of understanding of $3.8 billion a year in military aid runs until September 2028. (Reuters, 3 November, [copy of the Honolulu Star-Advertiser](https://www.staradvertiser.com/2026/11/03/breaking-news/trump-says-u-s-will-stop-4-billion-in-annual-aid-to-israel/))
+
+- **United States.** On 29 November Trump told Axios that Israel should not launch new strikes on Iran until it has a government with a clear mandate, and that he had given Netanyahu no green light. Reuters quotes him: Israel should "find out who the government is" first. AP, on 1 December, gives the same remark and the date. (Reuters, 30 November, [copy of Devdiscourse](https://www.devdiscourse.com/article/international/4013971-trump-says-israel-should-not-attack-iran-before-new-government-forms-axios-reports); AP, 1 December, [copy of CP24](https://www.cp24.com/news/world/2026/12/01/netanyahu-backed-off-from-striking-iran-this-week-after-failing-to-get-us-support-officials-say/))
+
+- **United States.** On 30 November Trump met officials of the Board of Peace on the Gaza plan. Reuters, citing a White House official, names Jared Kushner, Steve Witkoff, Tony Blair and Nickolay Mladenov, and says the official called Trump committed to the "full realisation of the agenda". AP says the White House confirmed the meeting without details. Earlier that day Mladenov told the UN Security Council that Hamas and Israel both delay the plan. (Reuters, 30 November, [copy of BusinessDay](https://www.businessday.co.za/world/2026-12-01-trump-board-of-peace-officials-meet-on-gaza-plan-says-source/); AP, 30 November, [copy of WRAL](https://www.wral.com/news/ap/ad677-board-of-peace-officials-to-brief-trump-and-un-on-gaza-developments/))
+
+- **United States.** On 30 November the US military said it had blown up a boat accused of smuggling drugs in the Caribbean Sea, killing six people. Southern Command gave no evidence that the boat carried drugs. AP counts at least 246 people killed in such strikes since September 2025. Trump calls the campaign an armed conflict with cartels. Two lawsuits by survivors and families are pending. (AP, 30 November, [copy of WRAL](https://www.wral.com/news/ap/5cf92-us-military-kills-6-in-strike-on-alleged-drug-boat-in-caribbean-sea/))
+
+### Latin America
+
+#### El Salvador: Bukele's troops destroy the home of a Haitian gang leader
+
+On 18 November President Nayib Bukele said his troops had destroyed the home of Jeff Larose, a Haitian gang leader known as Jeff, in Canaan, north of Port-au-Prince. He posted a video on X that shows Salvadoran helicopters firing at the house. He called the attack his gift to the Haitian people on the anniversary of the Battle of Vertières. AP says it was not clear whether Jeff was killed, or whether the Haitian police or army took part. The UN-backed force against the gangs said it was not involved. Thousands of people marched in Port-au-Prince for a second day to praise Bukele. Bukele sent about 2,500 troops to Haiti in October, after four Salvadorans went missing in an attack on 18 October. On 8 November his troops attacked the home of another gang leader, Wilson Joseph, who was not killed.
+
+*Actor:* Nayib Bukele, president, and Nuevas Ideas (Global Populism Database 2.1).
+*Sources:* AP, 18 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/4397a-el-salvadors-president-confirms-and-celebrates-attack-on-home-of-key-haitian-gang-leader/)).
+*Research on this:* [Library: defence and security; foreign policy; El Salvador](https://populiverse.com/library/?topic=defence-security,foreign-policy&country=el-salvador)
+
+#### El Salvador: Bukele registers to run for a third term
+
+On 19 November Bukele registered his candidacy for a third consecutive term at the Supreme Electoral Tribunal, together with Vice President Félix Ulloa, before that day's deadline. The election is in February 2027. His party, Nuevas Ideas, nominated him in July. A constitutional amendment of 2025 removed term limits. It allows unlimited re-election, sets six-year terms, drops the runoff and moves the election to February 2027. The opposition and rights groups say this lets him consolidate power. The government rejects that. Four opposition candidates are running. Reuters names Maytee Iraheta of ARENA and Rafael Aguirre of the FMLN. The reports differ on his support. Reuters says polls show 55 to 70 per cent support for Bukele. AP gives an approval rating of around 90 per cent. Nuevas Ideas holds 54 of 60 seats. Both reports say the registration was on a Thursday and give no date; 19 November is the Thursday before they were published.
+
+*Actor:* Nayib Bukele, president, and Nuevas Ideas (Global Populism Database 2.1).
+*Sources:* AP, 20 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/fbbf0-el-salvador-president-nayib-bukele-seeks-third-term-while-attacking-gangs-at-home-and-in-haiti/)). Reuters, 20 November 2026 ([read in the copy of Devdiscourse](https://www.devdiscourse.com/article/international/4009828-el-salvadors-bukele-seeks-unprecedented-third-term-as-leader)).
+*Research on this:* [Library: parties, leaders and movements; democracy and institutions; El Salvador](https://populiverse.com/library/?topic=parties,democracy-institutions&country=el-salvador)
+
+#### Costa Rica: the government denies entry to the UN rapporteur Albanese, and Chaves attacks the court that let her stay
+
+On 26 November Costa Rica's immigration authority denied entry to Francesca Albanese, the UN special rapporteur on the occupied Palestinian territory, at Juan Santamaría airport near San José. She had come to receive an honorary doctorate from the University of Costa Rica. The authority cited an international alert linking her to terrorism, AP says. The UN human rights office said the denial was on "claimed national security grounds", Reuters reports. Albanese rejected any link to terrorism and tied the denial to the US sanctions on her of July 2025. On 27 November the Supreme Court, on a habeas corpus petition, issued an interim order that let her stay while the case is pending, and gave the immigration authority 24 hours to explain, AP says. She joined the university's ceremony by video call, and an assistant accepted the degree for her. The UN human rights chief, Volker Türk, said he was deeply concerned and urged Costa Rica to reconsider. Israel's ambassador to the UN praised the decision, Reuters says. AP says President Laura Fernández did not comment. Her minister of the presidency, the former president Rodrigo Chaves, wrote on social media of "yet another usurpation by an increasingly arbitrary judiciary". Reuters says Costa Rica under Fernández has moved closer to Israel and deepened security cooperation with the United States.
+
+*Actor:* Rodrigo Chaves, minister of the presidency, and Progreso Social Democrático (Global Populism Database 2.1). He is not the head of the government.
+*Sources:* Reuters, 27 November 2026 ([read in the copy of Cyprus Mail](https://cyprus-mail.com/2026/11/27/costa-rica-bars-un-rapporteur-on-palestinian-territory-drawing-concern-from-rights-chief)). AP, 27 November 2026 ([read in the copy of La Nación](https://www.lanacion.com.ar/usa/un-rapporteur-albanese-in-limbo-at-airport-after-being-denied-entry-to-costa-rica-nid27112026/)).
+*Research on this:* [Library: foreign policy; democracy and institutions; the international sphere; Costa Rica](https://populiverse.com/library/?topic=foreign-policy,democracy-institutions,international&country=costa-rica)
+
+#### Argentina: an international tribunal rejects Argentina's bid to halt oil work off the Falkland Islands
+
+On 28 November the International Tribunal for the Law of the Sea in Hamburg voted 18 to 3 to reject Argentina's request to suspend, for now, the Sea Lion oil project north of the Falkland Islands. Argentina had asked on 13 October, Reuters says. It had also asked the tribunal to bar new authorisations by the United Kingdom. The judges said the case could not be decided without settling the dispute over sovereignty, which lies outside the UN Convention on the Law of the Sea. The tribunal's president, Maurice Kamga, said the order does not prejudge the tribunal's jurisdiction on the merits. Milei said the ruling is not the final word. Foreign Minister Quirno called the case a historic step. Five more sanction cases against fund managers that hold shares in Navitas were announced. Reuters counts 65 sanctioned in total. AP says more than 60. The British ministers Ed Miliband and Ellie Reeves welcomed the ruling. Drilling is set for March 2027. The Peronist bloc called Argentina's strategy a failure.
+
+*Actor:* Javier Milei, president, and his government (Sendra and Marcos-Marne 2024).
+*Sources:* AP, 28 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/0ebac-argentina-loses-bid-to-halt-oil-drilling-at-nearby-uk-held-falkland-islands/)). Reuters, 28 November 2026 ([read in the copy of Devdiscourse](https://www.devdiscourse.com/article/international/4013520-argentinas-bid-to-stop-uk-oil-activity-near-falklands-rejected-by-international-court)).
+*Research on this:* [Library: foreign policy; the international sphere; Argentina](https://populiverse.com/library/?topic=foreign-policy,international&country=argentina)
+
+**Also this month**
+
+- **Argentina.** On 26 November Congress approved a law that bars the central bank from printing money to pay the government's bills and from lending to any level of government. The Chamber of Deputies voted 141 for and none against, with 99 abstentions. President Javier Milei's office said the law ends "91 years of plunder, expropriation, impunity and institutional decay". The Senate also approved his bill to suspend the party primaries, which goes to the lower house. (AP, 26 November, [copy of WSOC-TV](https://www.wsoctv.com/news/business/argentina-bans-its/BHIUVIWJSA3M7IHLIY5NK26NYY/))
+
+### Asia-Pacific
+
+#### Indonesia: Vice President Gibran resigns over his diploma, and Prabowo accepts
+
+On 12 November Vice President Gibran Rakabuming Raka, 39, the son of the former president Jokowi, handed his resignation to the People's Consultative Assembly. President Prabowo Subianto said he accepted it with a heavy heart. Reuters says a ruling of the Supreme Court last month annulled Gibran's overseas high-school qualification, and that the Constitutional Court and the Supreme Court ruled that it fell short. The reports give no dates for the rulings. Jokowi said he backs Prabowo's administration. The reports differ on the next steps. AFP says Prabowo has 14 days to send two names and that parliament has two months to choose. Reuters cites Law Minister Yusril and says an election in the upper house follows within 60 days. AFP also reports weeks of street protests and the arrest of a former police chief and three officials over phone tapping. Reuters reports the rupiah at a record low of 18,255 to the US dollar.
+
+*Actor:* Prabowo Subianto, president (Aspinall 2015).
+*Sources:* Reuters, 12 November 2026 ([read in the copy of The Star](https://www.thestar.com.my/news/world/2026/11/12/indonesia-vp-gibran-hands-in-his-resignation-to-upper-house)). AFP, 12 November 2026 ([read in the copy of Kuwait Times](https://kuwaittimes.com/article/53510/world/indonesian-vice-president-resigns-over-high-school-diploma-scandal/)).
+*Research on this:* [Library: populists in government; democracy and institutions; Indonesia](https://populiverse.com/library/?topic=government,democracy-institutions&country=indonesia)
+
+#### India: Modi joins Trump, Takaichi and Albanese at the Quad leaders' meeting in Manila
+
+On 17 November Prime Minister Narendra Modi met President Donald Trump, Japan's prime minister, Sanae Takaichi, and Australia's prime minister, Anthony Albanese, in Manila for a meeting of the Quad leaders, on the sidelines of the ASEAN summit. Reuters calls it the first Quad meeting in two years and Trump's first. AFP says it was the first since January 2025. The leaders issued a joint press release. AP says it calls the Quad a force for good and a partnership of action, and lists cooperation on artificial intelligence, cybersecurity and maritime surveillance. Reuters says the statement voices grave concern about economic coercion, including arbitrary export restrictions, without naming a country. It also announces joint exercises next year with maritime patrol aircraft and renews a commitment to a scheme to coordinate and fund the development of artificial intelligence. Reuters says Modi wrote on X that the meeting gave fresh momentum to the shared vision of a free, open, peaceful and prosperous Indo-Pacific. AP says Trump called the leaders friends and said Modi is "a very tough man".
+
+*Actor:* Narendra Modi, prime minister, and the Bharatiya Janata Party (Global Populism Database 2.1).
+*Sources:* Reuters, 17 November 2026 ([read in the copy of Devdiscourse](https://www.devdiscourse.com/article/international/4008419-trump-meets-key-us-regional-allies-in-manila-ahead-of-china-visit)). AFP, 17 November 2026 ([read in the copy of Kuwait Times](https://kuwaittimes.com/article/53856/world/in-manila-for-summit-trump-eyes-putin-kim-meetings/)). AP, 19 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/c679c-everyone-is-a-friend-trumps-meetings-in-asia-show-his-varied-approaches-to-shifting-world-order/)).
+*Research on this:* [Library: foreign policy; defence and security; the international sphere; India](https://populiverse.com/library/?topic=foreign-policy,defence-security,international&country=india)
+
+#### Australia: the Liberal–National coalition wins the Victorian election, and the reports differ on One Nation
+
+Victoria held its state election on 28 November. Reuters says the Liberal–National coalition won, ending 12 years of Labor government, and that the ABC called the result about an hour and a half after the polls closed. AFP says that with over half the votes counted the coalition had won a majority of the seats in the lower house. Premier Ben Carroll conceded and, AFP says, lost his seat. Reuters says Labor was projected to win far fewer than 45 seats, down from 54. AFP says Labor could become the third-largest party in the lower house, behind the Greens. Jess Wilson, 36, will become premier. AFP says she is the first Liberal woman to hold the post. On One Nation the reports differ. Reuters says the ABC projected that it would win as few as no seats in the lower house, and says this denies the party a breakthrough. AFP says the result is a breakthrough for One Nation, which looks poised to win seats in the state for the first time, and that it could play a kingmaker role in the upper house. AFP also says the party's leader, Pauline Hanson, took credit for Labor's defeat at a rally on the night of the election. Neither report gives a vote share for One Nation.
+
+*Actor:* Pauline Hanson's One Nation (Moffitt and Sengul 2023).
+*Sources:* Reuters, 28 November 2026 ([read in the copy of Devdiscourse](https://www.devdiscourse.com/article/international/4013426-conservatives-set-to-win-government-in-australias-second-most-populous-state)). AFP, 29 November 2026 ([read in the copy of The Manila Times](https://www.manilatimes.net/2026/11/29/world/americas-emea/australias-ruling-labor-suffers-crushing-defeat-in-key-state/2479514)).
+*Research on this:* [Library: parties, leaders and movements; voters and attitudes; Australia](https://populiverse.com/library/?topic=parties,voters&country=australia)
+
+**Also this month**
+
+- **Indonesia.** On 21 November the European Union and Indonesia signed a trade agreement and an investment protection agreement in Brussels. Tariffs are removed on more than 98 per cent of EU exports, and about 90 per cent of Indonesian exports will be free of tariffs. The agreement is expected to enter into force in early 2027. Prabowo Subianto will visit Brussels on 11 December. (AFP, 21 November, [copy of The Star](https://www.thestar.com.my/aseanplus/aseanplus-news/2026/11/21/eu-and-indonesia-officially-sign-039ambitious039-trade-deal))
+
+- **Tajikistan.** On 23 November the presidency of the International Criminal Court's governing body said that Tajikistan has begun the one-year process of leaving the court, the fourth state to do so since the push by the United States in July, after Chad, Venezuela and Naoero. Seven states are now withdrawing. The report has no statement from President Emomali Rahmon. (Reuters, 23 November, [copy of BusinessDay](https://www.businessday.co.za/world/2026-11-23-tajikistan-becomes-latest-country-to-exit-from-international-criminal-court/))
+
+### Middle East and North Africa
+
+#### Israel: Netanyahu offers to share power with Eisenkot in a unity government
+
+On 28 November the caretaker prime minister, Benjamin Netanyahu, said he would be willing to give up power for a time in a unity government led first by Gadi Eisenkot, with Netanyahu second in a rotation. Reuters says his written statement gave "the magnitude of the existential threat" as the reason. AFP says the offer was a post on social media late that night. The election of 27 October was inconclusive. President Herzog asked Eisenkot to form a government. The deadline is 6 December, with a possible extension of 14 days. Eisenkot's party, Yashar, has signed agreements with The Democrats and Yisrael Beiteinu, which together hold 36 of the 120 seats, AFP says. Eisenkot said he was prepared to see over the next 24 hours how serious the offer is. AFP says the two men were to meet the next morning at a hotel in Herzliya. Lapid called the offer a "transparent con". The Joint List is expected to back Eisenkot from outside the government.
+
+*Actor:* Benjamin Netanyahu, caretaker prime minister (Global Populism Database 2.1).
+*Sources:* Reuters, 28 November 2026 ([read in the copy of Internazionale](https://www.internazionale.it/ultime-notizie-reuters/2026/11/28/at-risk-of-losing-power-netanyahu-makes-long-shot-unity-appeal-to-rival-eisenkot)). AFP, 29 November 2026 ([read in the copy of Gulf News](https://gulfnews.com/world/mena/israel-coalition-talks-netanyahu-proposes-power-sharing-deal-with-eisenkot-1.500764661)).
+*Research on this:* [Library: populists in government; parties, leaders and movements; Israel](https://populiverse.com/library/?topic=government,parties&country=israel)
+
+#### Israel: the cabinet approves an "initial pilot" of the International Stabilisation Force in Gaza
+
+On 29 November Israel's foreign ministry said the cabinet had approved an "initial pilot" of the International Stabilisation Force to enter Gaza. One Reuters report says Netanyahu and a group of his ministers approved it and that his office gave no details. The ministry said the pilot has one defined mission, disarming Hamas, and that no reconstruction will begin before that. Reuters says this is narrower than the UN Security Council resolution of November 2025, which also covers border areas, the protection of civilians and aid, and the training of Palestinian police. No report gives a start date or troop numbers. Reuters' sources say the force may enter as soon as January, and a Board of Peace official says a temporary base would be built in Rafah. The reports differ on who will send troops. One Reuters report lists Morocco, Kosovo, Albania, Kazakhstan and Uganda. A second names Morocco, Uganda, Burundi, Kosovo and Albania. AP says Foreign Minister Gideon Saar named Morocco and Uganda. Reuters says the Hamas spokesperson Hazem Qassem reaffirmed the ceasefire. AP has no statement from Hamas.
+
+*Actor:* Benjamin Netanyahu, caretaker prime minister, and his cabinet (Global Populism Database 2.1).
+*Sources:* Reuters, 30 November 2026 ([read in the copy of bdnews24](https://bdnews24.com/world/middle-east/yft6zeza0d)). Reuters, 30 November 2026 ([read in the copy of BusinessDay](https://www.businessday.co.za/world/middle-east/2026-11-30-foreign-peacekeepers-expected-to-enter-gaza-as-soon-as-january-sources-say/)). AP, 30 November 2026 ([read in the copy of WRAL](https://www.wral.com/news/ap/ad677-board-of-peace-officials-to-brief-trump-and-un-on-gaza-developments/)).
+*Research on this:* [Library: defence and security; the international sphere; Israel](https://populiverse.com/library/?topic=defence-security,international&country=israel)
+
+**Also this month**
+
+- **Israel.** On 18 November Israeli tanks moved west of the Yellow Line in central Gaza, near Nuseirat and Bureij, in what residents called the first ground raid since the ceasefire of October 2025. The military said it targeted a Hamas tunnel. Hamas called it a flagrant violation of the ceasefire. On 19 November the military said it had ended the operation. Neither report names Netanyahu. (Reuters, 18 November, [copy of Devdiscourse](https://www.devdiscourse.com/article/international/4009163-israeli-military-begins-a-new-thrust-in-gaza-witnesses-say); Reuters, 19 November, [copy of Devdiscourse](https://www.devdiscourse.com/article/international/4009609-gazans-return-to-battered-camp-after-israel-says-it-concluded-tank-raid))
+
+- **Israel.** On 29 November Netanyahu and Gadi Eisenkot met for two hours in Tel Aviv and reached no agreement on a unity government. A joint statement spoke of "profound differences", AFP says. Reuters says Eisenkot told Netanyahu he is committed to his partners and that Netanyahu can join after the government is formed. Eisenkot's deadline is 6 December. Reuters counts 48 seats for Eisenkot and his partners and 53 for Likud and its allies, of 120. (AFP, 29 November, [copy of Gulf News](https://gulfnews.com/world/mena/israel-leadership-rivals-find-no-agreement-at-coalition-talks-1.500764840); Reuters, 29 November, [copy of BusinessDay](https://www.businessday.co.za/world/middle-east/2026-11-29-israels-eisenkot-plays-down-prospects-of-unity-government-with-netanyahu/))
+
+### Sub-Saharan Africa
+
+#### South Africa: the electoral commission declares the local election results, and the EFF is fourth
+
+On 8 November the Independent Electoral Commission declared the results of the local government elections held on 4 November. Its chairperson, Mosotho Moepya, gave the figures. Turnout was 52 per cent, up 6.1 points from 45.9 per cent in 2021. The ANC won 30.89 per cent of the vote and 3,164 council seats. The DA won 24.60 per cent and 1,527 seats. The MK Party won 9.61 per cent and 701 seats. The Economic Freedom Fighters (EFF) won 6.25 per cent and 505 seats, which puts the party fourth. ActionSA won 5.68 per cent and 219 seats. Of the 213 councils, 72 have a party with an outright majority and 127 are hung. The declaration names the outright winners as the ANC in 51 councils, the DA in 12, the IFP in 5 and the MK Party in 3. The EFF is not named as winning any council outright.
+
+*Actor:* Economic Freedom Fighters (Mbete 2015; Braun 2024).
+*Sources:* Independent Electoral Commission, official declaration of the results of the 2026 local government elections, address by Chairperson Mosotho Moepya, 8 November 2026 ([read on gov.za](https://www.gov.za/news/speeches/chairperson-mosotho-moepya-official-declaration-2026-local-government-elections)).
+*Research on this:* [Library: parties, leaders and movements; voters and attitudes; South Africa](https://populiverse.com/library/?topic=parties,voters&country=south-africa)
+
+## References for actors that are in no dataset
+
+- Aspinall, Edward. 2015. "Oligarchic Populism: Prabowo Subianto's Challenge to Indonesian Democracy." *Indonesia* 99: 1–28. [https://doi.org/10.5728/indonesia.99.0001](https://doi.org/10.5728/indonesia.99.0001)
+- Braun, Michael J. 2024. "Political Party Building in a Populist Style: Evidence from South Africa's Economic Freedom Fighters, 2014–2019." *Journal of African Elections* 23 (1): 49–73. [https://doi.org/10.20940/JAE/2024/v23i1a4](https://doi.org/10.20940/JAE/2024/v23i1a4)
+- Mbete, Sithembile. 2015. "The Economic Freedom Fighters: South Africa's Turn towards Populism?" *Journal of African Elections* 14 (1): 35–59. [http://hdl.handle.net/2263/51821](http://hdl.handle.net/2263/51821)
+- Moffitt, Benjamin, and Kurt Sengul. 2023. "The Populist Radical Right in Australia: Pauline Hanson's One Nation." *Journal of Language and Politics* 22 (3): 306–23. [https://doi.org/10.1075/jlp.22132.mof](https://doi.org/10.1075/jlp.22132.mof)
+- Sendra, Mariana, and Hugo Marcos-Marne. 2024. "Is Milei a Populist? People and Market in the New Radical Right in Argentina." *Contemporary Politics*. [https://doi.org/10.1080/13569775.2024.2311982](https://doi.org/10.1080/13569775.2024.2311982)
