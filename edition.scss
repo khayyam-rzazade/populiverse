@@ -9,8 +9,25 @@ $pv-paper:      #FCFCFB;  // page background: near-white, not cream
 $pv-ink:        #111111;  // text and the strong rules
 $pv-muted:      #4A4A4A;  // secondary text
 $pv-hairline:   #D9D9D6;  // thin dividing lines
-$pv-monitor:    #4A5F66;  // Monitor cover: slate
-$pv-commentary: #6B5060;  // Commentary cover: plum-grey
+$pv-monitor:    #FFFFFF;  // Monitor cover: white, with a thin black frame
+$pv-commentary: #FFFFFF;  // Commentary cover: white too
+
+// The six regions of the Monitor, each with its colour (the same as in
+// _templates/issue.typ): on the cover and at the heading of the region's section
+$pv-europe:        #27485A;
+$pv-north-america: #8A5A2B;
+$pv-latin-america: #B4584E;
+$pv-asia-pacific:  #5F7A4E;
+$pv-mena:          #A38E5F;
+$pv-ssa:           #9C4E6E;
+$pv-regions: (
+  "europe": $pv-europe,
+  "north-america": $pv-north-america,
+  "latin-america": $pv-latin-america,
+  "asia-pacific": $pv-asia-pacific,
+  "middle-east-and-north-africa": $pv-mena,
+  "sub-saharan-africa": $pv-ssa,
+);
 $pv-workspace:  #5A6B50;  // Workspace board: moss. Bronze #6B5F4A is the warm one
 $pv-ws-tint:    #F1F3EE;  // the board the six tools sit on
 
@@ -927,14 +944,16 @@ footer.footer .nav-footer::before {
   }
 }
 
-// The cover: one muted colour with a thin frame set in from the edge
+// The cover: white, with a thin black frame set in from the edge, as on the
+// first page of the PDF (from issue 2026/3)
 .pv-cover {
   width: 16.5rem;
   max-width: 100%;
   height: 22.5rem;
   padding: 0.625rem;
   display: flex;
-  color: #FFFFFF;
+  color: $pv-ink;
+  border: 1px solid $pv-hairline;
 }
 
 // On Home the Monitor's cover is drawn by the site from the newest issue.
@@ -958,7 +977,25 @@ footer.footer .nav-footer::before {
   padding: 1.5rem 1.375rem;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid $pv-ink;
+}
+
+// The band of the six regions at the foot of the Monitor's cover
+.pv-cover-band {
+  display: flex;
+  height: 2.25rem;
+  margin-top: 0.875rem;
+  border: 1px solid $pv-ink;
+}
+
+.pv-cover-band > span {
+  flex: 1 1 0;
+}
+
+@each $name, $colour in $pv-regions {
+  .pv-region-#{$name} {
+    background: $colour;
+  }
 }
 
 .pv-cover-series {
@@ -1871,11 +1908,24 @@ main.content .pv-issue-facts dd {
   border-top: 3px double $pv-ink;
 }
 
-// A region
+// A region: its name on a bar in its colour
 .pv-issue main.content h3 {
   margin-top: 2.5rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid $pv-hairline;
+}
+
+@each $name, $colour in $pv-regions {
+  .pv-issue main.content h3##{$name} {
+    padding: 0.35rem 0.6rem;
+    border-bottom: 0;
+    background: $colour;
+    color: #FFFFFF;
+  }
+
+  .pv-issue main.content h3##{$name} a {
+    color: #FFFFFF;
+  }
 }
 
 // An item
@@ -2125,7 +2175,12 @@ main.content a.pv-issue-card {
   display: flex;
   flex-direction: column;
   padding: 0.75rem 0.6875rem;
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid $pv-ink;
+}
+
+.pv-cover-icon .pv-cover-band {
+  height: 1.125rem;
+  margin-top: 0.5rem;
 }
 
 .pv-cover-icon .pv-cover-series {

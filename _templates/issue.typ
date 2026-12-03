@@ -12,7 +12,23 @@
 #let ink = rgb("#111111")       // text and the strong rules
 #let muted = rgb("#4A4A4A")     // secondary text
 #let hairline = rgb("#D9D9D6")  // thin dividing lines
-#let cover = rgb("#4A5F66")     // the Monitor's cover colour: slate
+// ---- the six regions, each with its colour (the same as in edition.scss).
+// The colour appears on the cover and at the heading of the region's section.
+#let regions = (
+  ("Europe", rgb("#27485A")),
+  ("North America", rgb("#8A5A2B")),
+  ("Latin America", rgb("#B4584E")),
+  ("Asia-Pacific", rgb("#5F7A4E")),
+  ("Middle East and North Africa", rgb("#A38E5F")),
+  ("Sub-Saharan Africa", rgb("#9C4E6E")),
+)
+// the colour of the region the text is in, for the numbers of its items
+#let region-state = state("pv-region", muted)
+#let region-colour(name) = {
+  let c = hairline
+  for (n, col) in regions { if n == name { c = col } }
+  c
+}
 
 // ---- the facts of this issue
 #let issue = (
@@ -33,6 +49,17 @@
 #let published = issue.doi != "" and issue.date-long != ""
 #let wordmark = [Populi#emph[Verse]]
 #let site = "https://populiverse.com"
+
+// the words of a piece of content, without marks
+#let plain-text(c) = {
+  if type(c) == str { c }
+  else if c.has("text") { c.text }
+  else if c.has("children") { c.children.map(plain-text).join() }
+  else if c.has("body") { plain-text(c.body) }
+  else if c.has("child") { plain-text(c.child) }
+  else if c == [ ] { " " }
+  else { "" }
+}
 
 #set document(
   title: "PopuliVerse Monitor " + issue.number + ": " + issue.month,
@@ -113,7 +140,7 @@ $endif$
 
 // the number of an item, in front of its title or entry, so that a reference
 // to "item 3" can be found in the PDF (from issue 2026/3)
-#let pvno(n) = box(text(size: 7.3pt, weight: "regular", style: "normal", fill: muted, tracking: 0.04em, n)) + h(0.6em)
+#let pvno(n) = [#metadata(n)<pvitem>] + context { box(text(size: 7.3pt, weight: "regular", style: "normal", fill: region-state.get(), tracking: 0.04em, n)) } + h(0.6em)
 
 // the small print under an item: actor, sources, research
 #let pvmeta(body) = block(above: 0.95em, below: 0pt, width: 100%)[
@@ -172,13 +199,16 @@ $endif$
   #text(size: 16pt, weight: "regular", hyphenate: false, it.body)
 ]
 
-// a region: "Europe", "North America" and so on
-#show heading.where(level: 2): it => block(above: 2.3em, below: 0.2em, sticky: true, breakable: false, width: 100%)[
-  #set par(justify: false)
-  #text(size: 12.5pt, style: "italic", weight: "regular", hyphenate: false, it.body)
-  #v(-0.35em)
-  #line(length: 100%, stroke: 0.5pt + hairline)
-]
+// a region: "Europe", "North America" and so on, on a bar in its colour
+#show heading.where(level: 2): it => {
+  let col = region-colour(plain-text(it.body))
+  region-state.update(col)
+  block(above: 2.3em, below: 0.6em, sticky: true, breakable: false, width: 100%,
+    fill: col, inset: (x: 0.6em, y: 0.45em))[
+    #set par(justify: false)
+    #text(size: 12.5pt, style: "italic", weight: "regular", fill: white, hyphenate: false, it.body)
+  ]
+}
 
 // an item
 #show heading.where(level: 3): it => block(above: 1.9em, below: 0.8em, sticky: true, breakable: false, width: 100%)[
@@ -201,27 +231,68 @@ $header-includes$
 
 $endfor$
 // ===========================================================================
-// Page 1: the cover. One muted colour with a thin frame set in from the
-// edge, as on the Home page of the site.
+// Page 1: the cover. White, with a thin frame set in from the edge, the
+// name of the periodical as the main text, and the six regions in their
+// colours, each with the number of its items (from issue 2026/3).
 // ===========================================================================
-#page(margin: 0pt, fill: cover, header: none, footer: none)[
-  #set text(fill: white)
+#page(margin: 0pt, fill: white, header: none, footer: none)[
   #set par(justify: false, leading: 0.5em)
   #place(top + left, dx: 9mm, dy: 9mm,
-    rect(width: 100% - 18mm, height: 100% - 18mm, stroke: 0.6pt + white.transparentize(25%)))
+    rect(width: 100% - 18mm, height: 100% - 18mm, stroke: 0.6pt + ink))
   #place(top + left, dx: 25mm, dy: 27mm)[
-    #text(size: 11pt, tracking: 0.14em, upper(wordmark))
-    #v(2mm)
-    #text(size: 58pt, style: "italic")[Monitor]
+    #text(size: 46pt)[#wordmark \ #emph[Monitor]]
+    #v(6mm)
+    #text(size: 22pt)[#issue.number]
+    #v(-1mm)
+    #text(size: 12.5pt)[#issue.month]
+    #v(5mm)
+    #block(width: 120mm, text(size: 10pt, fill: muted)[What populist actors did around the world \ #issue.period])
   ]
   #place(bottom + left, dx: 25mm, dy: -27mm)[
-    #text(size: 42pt)[#issue.number]
-    #v(-1mm)
-    #text(size: 14pt)[#issue.month]
+    #context {
+      // the items of each region: every item carries a mark <pvitem>
+      let heads = query(heading.where(level: 2))
+      let counts = ()
+      for h in heads {
+        let name = plain-text(h.body)
+        let after = query(selector(<pvitem>).after(h.location())).len()
+        counts.push((name: name, after: after))
+      }
+      let rows = ()
+      for (i, c) in counts.enumerate() {
+        let next = if i + 1 < counts.len() { counts.at(i + 1).after } else { 0 }
+        rows.push((name: c.name, n: c.after - next, col: region-colour(c.name)))
+      }
+      let total = rows.map(r => r.n).sum(default: 0)
+      block(width: 160mm)[
+        #text(size: 8pt, tracking: 0.14em, upper[In this issue · #total items · #rows.len() regions])
+        #v(3mm)
+        // the band: each region as wide as its share of the items
+        #let shown = rows.filter(r => r.n > 0)
+        #if shown.len() > 0 {
+          block(width: 100%, height: 22mm, stroke: 0.6pt + ink, inset: 0pt,
+            grid(columns: shown.map(r => r.n * 1fr), rows: 100%,
+              ..shown.map(r => rect(width: 100%, height: 100%, fill: r.col, stroke: none))))
+        }
+        #v(3.5mm)
+        #set text(size: 9.2pt)
+        #grid(columns: (1fr, 1fr), column-gutter: 8mm, row-gutter: 0pt,
+          ..rows.map(r => block(width: 100%, inset: (y: 1.6mm), stroke: (top: 0.5pt + hairline),
+            grid(columns: (auto, 1fr, auto), column-gutter: 2.5mm, align: horizon,
+              rect(width: 7pt, height: 7pt, fill: r.col, stroke: 0.5pt + hairline),
+              r.name, text(fill: muted, str(r.n))))))
+        #v(8mm)
+        #line(length: 100%, stroke: 0.6pt + ink)
+        #v(1mm)
+        #grid(columns: (1fr, auto),
+          [#issue.editor-label: #issue.editor],
+          text(fill: muted, "populiverse.com"))
+      ]
+    }
   ]
   #if not published {
-    place(bottom + right, dx: -25mm, dy: -27mm,
-      text(size: 9pt, tracking: 0.12em, upper[Draft, not published]))
+    place(top + right, dx: -25mm, dy: 27mm,
+      text(size: 8pt, fill: muted, tracking: 0.12em, upper[Draft, not published]))
   }
 ]
 

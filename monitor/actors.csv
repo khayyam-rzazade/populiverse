@@ -14,6 +14,10 @@ ano,ANO,party,czech-republic,The PopuList 4.0,no,,,pf2141,leads,"Prime Minister 
 latvia-first,Latvia First,party,latvia,The PopuList 4.0,no,,,pf9078,,"Not in the government of Andris Kulbergs (May 2026). 2026/2, entry Latvia"
 progressive-bulgaria,Progressive Bulgaria,party,bulgaria,The PopuList 4.0,no,,,pl-bulgaria-pb,leads,"Prime Minister Rumen Radev, since May 2026. 2026/2, entry Bulgaria"
 aur,Alliance for the Union of Romanians,party,romania,The PopuList 4.0,no,,,pf8983,,"Did not support the government of Luca Niculescu. 2026/2, entry Romania"
+vox,Vox,party,spain,The PopuList 4.0,no,,Vox,pf3218,,"Not in government. Won 52 seats in the election of 29 November 2026; coalition talks with the People's Party followed. 2026/3, item 5"
+smer,Smer,party,slovakia,The PopuList 4.0,no,,Smer,pf311,leads,"Prime Minister Robert Fico, since October 2023. 2026/3, entry Slovakia"
+one-nation,Pauline Hanson's One Nation,party,australia,Moffitt and Sengul 2023,,https://doi.org/10.1075/jlp.22132.mof,One Nation,pf1162,,"In opposition. 2026/3, item 27"
+economic-freedom-fighters,Economic Freedom Fighters,party,south-africa,Mbete 2015; Braun 2024,,https://doi.org/10.20940/JAE/2024/v23i1a4,Economic Freedom Fighters,pf4548,,"In opposition. 2026/3, item 34"
 vladimir-putin,"Vladimir Putin, with United Russia",leader,russia,Global Populism Database 2.1,,,Putin,gpd-russia-vladimir-putin,leads,President
 donald-trump,Donald Trump,leader,united-states,Global Populism Database 2.1,,,Trump,gpd-united-states-donald-trump,leads,"President, since January 2025"
 recep-tayyip-erdogan,"Recep Tayyip Erdoğan, with the Justice and Development Party",leader,turkey,Global Populism Database 2.1,,,Erdoğan,gpd-turkey-recep-t-erdogan,leads,President
@@ -24,6 +28,8 @@ nayib-bukele,"Nayib Bukele, with Nuevas Ideas",leader,el-salvador,Global Populis
 benjamin-netanyahu,Benjamin Netanyahu,leader,israel,Global Populism Database 2.1,,,Netanyahu,gpd-israel-benjamin-netanyahu,leads,"Caretaker prime minister after the election of 27 October. 2026/2, item 31"
 rodrigo-duterte,Rodrigo Duterte,leader,philippines,Global Populism Database 2.1,,,Duterte,gpd-philippines-rodrigo-duterte,,Out of office since June 2022
 narendra-modi,"Narendra Modi, with the Bharatiya Janata Party",leader,india,Global Populism Database 2.1,,,Narendra Modi,gpd-india-narendra-modi,leads,Prime Minister
+rodrigo-chaves,"Rodrigo Chaves, with Progreso Social Democrático",leader,costa-rica,Global Populism Database 2.1,,,Chaves,gpd-costa-rica-rodrigo-chaves,partner,"Minister of the presidency in the government of Laura Fernández, since May 2026. He is not the head of the government. 2026/3, item 22"
+emomali-rahmon,"Emomali Rahmon, with the People's Democratic Party of Tajikistan",leader,tajikistan,Global Populism Database 2.1,,,Rahmon,gpd-tajikistan-emomali-rahmon,leads,"President. 2026/3, entry Tajikistan"
 jose-antonio-kast,José Antonio Kast,leader,chile,"Díaz, Rovira Kaltwasser and Zanotti 2023",,https://doi.org/10.1075/jlp.22131.dia,Kast,,leads,"President, since March 2026"
 javier-milei,Javier Milei,leader,argentina,Sendra and Marcos-Marne 2024 (partially populist),,https://doi.org/10.1080/13569775.2024.2311982,Milei,,leads,"President, since December 2023"
 prabowo-subianto,Prabowo Subianto,leader,indonesia,Aspinall 2015,,https://doi.org/10.5728/indonesia.99.0001,Prabowo,pf4495,leads,"President, since October 2024. His party, Gerindra, in the data"
