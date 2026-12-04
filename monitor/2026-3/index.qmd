@@ -32,9 +32,9 @@ doi: "10.5281/zenodo.24786464"  # the DOI reserved at Zenodo
 #      long each one is, and where each part begins in the full one
 #      (minutes:seconds, then the name of the part). Leave these lines out and
 #      the page has no "Listen" box. The PDF never shows them.
-audio-overview: "https://audio.populiverse.com/populiverse-monitor-2026-3-overview.mp3.mp3"
+audio-overview: "https://audio.populiverse.com/populiverse-monitor-2026-3-overview.mp3"
 audio-overview-length: "3 min"
-audio-full: "https://audio.populiverse.com/populiverse-monitor-2026-3-full.mp3.mp3"
+audio-full: "https://audio.populiverse.com/populiverse-monitor-2026-3-full.mp3"
 audio-full-length: "35 min"
 audio-parts:
   - "0:06 The Month in Brief"
