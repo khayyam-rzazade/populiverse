@@ -31,6 +31,13 @@
 --      Next to "Cite This Item" stands "Report an Error" (2026-11-12).
 --   8. The sources of the issue: the facts at the top of the web page say
 --      which sources the items cite, and in how many items (2026-11-12).
+--   9. The issue read aloud (2026-12-04): when the header has the "audio-"
+--      lines, the web page gets a "Listen" box under the facts, with two
+--      players (the month in brief, the full issue), the parts of the full
+--      issue to jump to, and a note that an AI voice reads it. The box has
+--      its own address (#listen). The PDF has nothing of it.
+--  10. Long links (2026-12-04): on the web page a link that is too long for
+--      its line may break, so the page is never wider than a phone's screen.
 --
 -- It only acts on a page whose header has the line "issue:". Every other
 -- page of the site passes through untouched.
@@ -508,6 +515,47 @@ local function issue_info(meta)
   -- the family name first, as reference lists print it: "Rzazade, Khayyam"
   local first, last = info.editor:match("^(.-)%s+(%S+)$")
   if first then info.editor_inverted = last .. ", " .. first else info.editor_inverted = info.editor end
+
+  -- the issue read aloud (9): the two files, their lengths, and where each
+  -- part begins in the full file ("3:16 Europe")
+  local function audio_address(key)
+    local a = meta_text(meta, key)
+    if a:match("^https://[%w%.%-]+/%S+$") then return a end
+    if a ~= "" then
+      io.stderr:write("\n[PopuliVerse] " .. info.title .. ': the line "' .. key
+        .. '" is not a web address that starts with https://. It is left out.\n\n')
+    end
+    return ""
+  end
+  info.audio_overview = audio_address("audio-overview")
+  info.audio_overview_length = meta_text(meta, "audio-overview-length")
+  info.audio_full = audio_address("audio-full")
+  info.audio_full_length = meta_text(meta, "audio-full-length")
+  info.audio_parts = {}
+  local parts = meta["audio-parts"]
+  if type(parts) == "table" then
+    for _, p in ipairs(parts) do
+      local s = stringify(p)
+      local t, name = s:match("^%s*([%d:]+)%s+(.-)%s*$")
+      local secs = nil
+      if t then
+        local h, mi, se = t:match("^(%d+):(%d%d):(%d%d)$")
+        if h then
+          secs = tonumber(h) * 3600 + tonumber(mi) * 60 + tonumber(se)
+        else
+          mi, se = t:match("^(%d+):(%d%d)$")
+          if mi then secs = tonumber(mi) * 60 + tonumber(se) end
+        end
+      end
+      if secs and name ~= "" then
+        info.audio_parts[#info.audio_parts + 1] = { time = t, seconds = secs, name = name }
+      else
+        io.stderr:write("\n[PopuliVerse] " .. info.title .. ': a line of "audio-parts" does not read as '
+          .. '"minutes:seconds Name" ("' .. s .. '"). It is left out.\n\n')
+      end
+    end
+  end
+  info.audio = (info.audio_overview ~= "" or info.audio_full ~= "")
   return info
 end
 
@@ -1105,6 +1153,12 @@ local function search_tags(info)
   return table.concat(t, "\n")
 end
 
+-- A link that is too long for its line (a DOI in a list of references) may
+-- break, so that the page of an issue is never wider than a phone's screen
+-- (10). Written here, like the look of the "Listen" box, so that it travels
+-- with this file alone; it can move into edition.scss later.
+local LONG_LINKS = "<style>main.content a { overflow-wrap: anywhere; }</style>"
+
 local function facts_block(info, has_pdf, state)
   local rows = {}
   local function row(term, value) rows[#rows + 1] = "<div><dt>" .. term .. "</dt><dd>" .. value .. "</dd></div>" end
@@ -1122,7 +1176,7 @@ local function facts_block(info, has_pdf, state)
   end
   row("Licence", '<a href="../../legal/licence.html">CC BY 4.0</a>')
 
-  local h = { '<div class="pv-issue-facts">' }
+  local h = { LONG_LINKS, '<div class="pv-issue-facts">' }
   if not info.published then
     h[#h + 1] = '<div class="pv-pending"><p>Draft. This issue is not published yet: '
       .. 'it has no publication date or no DOI.</p></div>'
@@ -1131,6 +1185,9 @@ local function facts_block(info, has_pdf, state)
   local actions = {}
   if has_pdf then
     actions[#actions + 1] = '<a class="pv-button" href="' .. info.pdf .. '">Download the PDF</a>'
+  end
+  if info.audio then
+    actions[#actions + 1] = '<a href="#listen">Listen to this issue</a>'
   end
   actions[#actions + 1] = '<a href="#how-to-cite">How to cite this issue</a>'
   h[#h + 1] = '<p class="pv-issue-actions">' .. table.concat(actions, " ") .. "</p>"
@@ -1255,6 +1312,155 @@ local function research_block(info)
   return raw_html_block(table.concat(h, "\n"))
 end
 
+-- ------------------------------------------------- 9: the issue read aloud
+
+-- The note under the two players. Its words are the editor's (2026-12-04).
+local LISTEN_NOTE = "Read by an AI voice from ElevenLabs. It may get a name wrong here and there. "
+  .. "The written issue is the one to cite."
+
+-- The six regions, in the order of the band on the cover. Their colours come
+-- from the classes .pv-region-... in edition.scss.
+local LISTEN_BAND = { "europe", "north-america", "latin-america", "asia-pacific",
+  "middle-east-and-north-africa", "sub-saharan-africa" }
+
+-- The "Listen" box. Its look is written here, next to it, so that it travels
+-- with this file alone; it follows the Edition look (no rounded corners, thin
+-- lines, the band of the six regions as on the cover).
+local function listen_block(info)
+  local h = {}
+  h[#h + 1] = [[<style>
+.pv-listen { margin: 0 0 2.75rem; padding: 0 1.25rem 1.1rem; background: #F3F3F0; border: 1px solid #D9D9D6; }
+.pv-listen-band { display: flex; height: 0.375rem; margin: 0 -1.25rem 1rem; }
+.pv-listen-band > span { flex: 1 1 0; }
+main.content .pv-listen-label { margin: 0 0 0.5rem; font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase; color: #111111; }
+.pv-listen-row { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 0.5rem 1.25rem; align-items: center; padding: 0.8rem 0; border-top: 1px solid #D9D9D6; }
+.pv-listen-what { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.pv-listen-name { font-weight: 700; line-height: 1.35; }
+.pv-listen-len { color: #4A4A4A; font-size: 0.875rem; }
+.pv-listen audio { display: block; width: 100%; height: 2.5rem; }
+.pv-listen-parts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin: 0.15rem 0 0; padding: 0; list-style: none; }
+main.content .pv-listen-parts li { margin: 0; }
+.pv-listen-parts button { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0.2rem 0.7rem; background: #FCFCFB; border: 1px solid #D9D9D6; border-radius: 0; color: #111111; font: inherit; font-size: 0.8125rem; line-height: 1.3; text-align: left; cursor: pointer; }
+.pv-listen-parts button:hover { border-color: #111111; }
+.pv-listen-parts button:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+.pv-listen-parts button[aria-current="true"] { border-color: #111111; box-shadow: inset 0 0 0 1px #111111; font-weight: 700; }
+.pv-listen-sq { flex: none; width: 0.7rem; height: 0.7rem; }
+.pv-listen-sq-plain { background: #111111; }
+.pv-listen-time { color: #4A4A4A; font-weight: 400; font-variant-numeric: tabular-nums; }
+.pv-listen-foot { margin-top: 0.5rem; padding-top: 0.8rem; border-top: 1px solid #D9D9D6; }
+main.content .pv-listen .pv-listen-note { max-width: 42rem; margin: 0; }
+@media (max-width: 575.98px) {
+  .pv-listen { padding: 0 0.9rem 1rem; }
+  .pv-listen-band { margin: 0 -0.9rem 1rem; }
+  .pv-listen-row { grid-template-columns: minmax(0, 1fr); }
+  .pv-listen-parts { grid-column: 1; }
+}
+@media print { .pv-listen { display: none; } }
+</style>]]
+  h[#h + 1] = '<section id="listen" class="pv-listen" aria-labelledby="pv-listen-label">'
+  local band = {}
+  for _, r in ipairs(LISTEN_BAND) do band[#band + 1] = '<span class="pv-region-' .. r .. '"></span>' end
+  h[#h + 1] = '<div class="pv-listen-band" aria-hidden="true">' .. table.concat(band) .. "</div>"
+  h[#h + 1] = '<p class="pv-listen-label" id="pv-listen-label">Listen to This Issue</p>'
+
+  local function row(id, name, length, address, extra)
+    local r = { '<div class="pv-listen-row">' }
+    r[#r + 1] = '<div class="pv-listen-what"><span class="pv-listen-name" id="' .. id .. '-name">' .. name .. "</span>"
+    if length ~= "" then r[#r + 1] = '<span class="pv-listen-len">' .. html_escape(length) .. "</span>" end
+    r[#r + 1] = "</div>"
+    r[#r + 1] = '<audio id="' .. id .. '" controls preload="none" src="' .. html_escape(address) .. '" aria-labelledby="'
+      .. id .. '-name">Your browser cannot play this here. <a href="' .. html_escape(address) .. '">Open the audio file</a>.</audio>'
+    if extra then r[#r + 1] = extra end
+    r[#r + 1] = "</div>"
+    h[#h + 1] = table.concat(r, "\n")
+  end
+
+  if info.audio_overview ~= "" then
+    row("pv-listen-brief", "The Month in Brief", info.audio_overview_length, info.audio_overview, nil)
+  end
+  if info.audio_full ~= "" then
+    local extra = nil
+    if #info.audio_parts > 0 then
+      local li = {}
+      for _, p in ipairs(info.audio_parts) do
+        local slug = p.name:lower():gsub("%s+", "-")
+        local known = false
+        for _, r in ipairs(LISTEN_BAND) do if r == slug then known = true end end
+        local sq = known and ('<span class="pv-listen-sq pv-region-' .. slug .. '" aria-hidden="true"></span>')
+          or '<span class="pv-listen-sq pv-listen-sq-plain" aria-hidden="true"></span>'
+        li[#li + 1] = '<li><button type="button" data-start="' .. string.format("%d", p.seconds)
+          .. '" aria-label="Play the full issue from ' .. html_escape(p.name) .. ", at " .. html_escape(p.time) .. '">'
+          .. sq .. '<span>' .. html_escape(p.name) .. '</span><span class="pv-listen-time">'
+          .. html_escape(p.time) .. "</span></button></li>"
+      end
+      -- shown by the script below; without JavaScript the buttons could do nothing
+      extra = '<ul class="pv-listen-parts" aria-label="Parts of the full issue" hidden>\n'
+        .. table.concat(li, "\n") .. "\n</ul>"
+    end
+    row("pv-listen-full", "The Full Issue", info.audio_full_length, info.audio_full, extra)
+  end
+
+  h[#h + 1] = '<div class="pv-listen-foot"><p class="pv-issue-note pv-listen-note">' .. html_escape(LISTEN_NOTE) .. "</p></div>"
+  h[#h + 1] = "</section>"
+  h[#h + 1] = [[<script>
+// The "Listen" box: one player at a time, and the parts of the full issue.
+(function () {
+  var box = document.getElementById("listen");
+  if (!box) return;
+  var players = box.querySelectorAll("audio");
+  Array.prototype.forEach.call(players, function (a) {
+    a.addEventListener("play", function () {
+      Array.prototype.forEach.call(players, function (o) { if (o !== a) o.pause(); });
+    });
+  });
+  var full = document.getElementById("pv-listen-full");
+  var list = box.querySelector(".pv-listen-parts");
+  if (!full || !list) return;
+  var buttons = list.querySelectorAll("button");
+  var starts = Array.prototype.map.call(buttons, function (b) { return Number(b.getAttribute("data-start")) || 0; });
+  list.hidden = false;
+  // A button starts half a second before the time of its part, inside the
+  // pause before it, so the first word is never cut.
+  var LEAD = 0.5;
+  // Where a button asked the player to go, until the player is there. Some
+  // browsers (Safari on a phone) ignore a jump that is asked for before the
+  // file has begun to load, so the jump is asked for again as the file loads
+  // and plays, six times at most. After that the player is left where it is.
+  var want = null, asks = 0;
+  function mark() {
+    var t = (want === null) ? full.currentTime : want, here = -1;
+    if (want !== null || !full.paused || t > 0) {
+      for (var i = 0; i < starts.length; i++) { if (starts[i] <= t + LEAD + 0.25) here = i; }
+    }
+    Array.prototype.forEach.call(buttons, function (b, i) {
+      if (i === here) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+  }
+  function ask() { asks++; try { full.currentTime = want; } catch (e) {} }
+  function settle() {
+    if (want !== null) {
+      if (Math.abs(full.currentTime - want) < 1 || asks >= 6) want = null; else ask();
+    }
+    mark();
+  }
+  function go(start) {
+    want = Math.max(0, start - LEAD); asks = 0;
+    if (full.readyState >= 1) ask();
+    mark();
+    var p = full.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  Array.prototype.forEach.call(buttons, function (b, i) {
+    b.addEventListener("click", function () { go(starts[i]); });
+  });
+  ["loadedmetadata", "canplay", "playing", "seeked", "timeupdate"].forEach(function (e) {
+    full.addEventListener(e, settle);
+  });
+})();
+</script>]]
+  return raw_html_block(table.concat(h, "\n"))
+end
+
 local function make_html(doc, info)
   local dir = input_dir()
   local has_pdf = file_exists(pandoc.path.join({ dir, info.pdf }))
@@ -1343,6 +1549,9 @@ local function make_html(doc, info)
   doc.blocks:insert(last + 1, cite_block(info, state == "ok" and map.pages or nil))
   if item_script then doc.blocks:insert(last + 2, item_script) end
   doc.blocks:insert(1, facts_block(info, has_pdf, state))
+  -- the issue read aloud, under the facts (9); added after the page numbers
+  -- are placed, so the text of the issue that they are counted on is unchanged
+  if info.audio then doc.blocks:insert(2, listen_block(info)) end
 
   -- what Google Scholar reads; only once the issue is published
   if info.published then

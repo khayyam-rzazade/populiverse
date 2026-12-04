@@ -28,6 +28,23 @@ author: "Khayyam Rzazade"            # the editor
 date: "2026-12-03"        # the day of publication, as year-month-day
 doi: "10.5281/zenodo.24786464"  # the DOI reserved at Zenodo
 
+# ---- THE ISSUE READ ALOUD: the two audio files at audio.populiverse.com, how
+#      long each one is, and where each part begins in the full one
+#      (minutes:seconds, then the name of the part). Leave these lines out and
+#      the page has no "Listen" box. The PDF never shows them.
+audio-overview: "https://audio.populiverse.com/populiverse-monitor-2026-3-overview.mp3.mp3"
+audio-overview-length: "3 min"
+audio-full: "https://audio.populiverse.com/populiverse-monitor-2026-3-full.mp3.mp3"
+audio-full-length: "35 min"
+audio-parts:
+  - "0:06 The Month in Brief"
+  - "3:16 Europe"
+  - "12:31 North America"
+  - "19:03 Latin America"
+  - "24:54 Asia-Pacific"
+  - "29:53 Middle East and North Africa"
+  - "33:39 Sub-Saharan Africa"
+
 # ---- Leave these lines as they are.
 body-classes: pv-issue
 editor-label: "Editor"

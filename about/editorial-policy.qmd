@@ -26,7 +26,7 @@ Commentary authors send a short declaration with their piece. In it they confirm
 
 ## Use of AI
 
-PopuliVerse is made with the help of an AI assistant. The editor reads every word before it is published and answers for it. Commentary authors declare any use of AI in their piece.
+PopuliVerse is made with the help of an AI assistant. The editor reads every word before it is published and answers for it. The audio of the Monitor is read by an AI voice from ElevenLabs. Commentary authors declare any use of AI in their piece.
 
 ## Version of Record
 
