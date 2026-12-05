@@ -1,0 +1,41 @@
+---
+title: "Interviews"
+description: "PopuliVerse Talks, the editor's interviews with scholars of populism, and Field Interviews, where scholars publish the interviews they did for their research."
+google-scholar: false
+citation: false
+toc: false
+---
+
+::: {.pv-iv-banner .pv-iv-banner-both}
+Two places to hear people speak about populism.
+:::
+
+::: {.pv-iv-doors}
+
+::: {.pv-iv-door .pv-iv-talks}
+::: {.pv-iv-door-art}
+![](art-talks.svg){fig-alt="Two speech bubbles"}
+:::
+::: {.pv-iv-door-text}
+## PopuliVerse Talks
+
+The editor talks to scholars of populism about their work, one scholar at a time. Every guest also answers the same three questions, and one more to close.
+
+[Read the Talks](talks/index.qmd){.pv-button}
+:::
+:::
+
+::: {.pv-iv-door .pv-iv-field}
+::: {.pv-iv-door-art}
+![](art-field.svg){fig-alt="A page of an interview with a place marked on it"}
+:::
+::: {.pv-iv-door-text}
+## Field Interviews
+
+Scholars publish the interviews they did for their research. Each one has its own page, a PDF and a DOI, and links to the paper it was done for.
+
+[Open Field Interviews](field/index.qmd){.pv-button}
+:::
+:::
+
+:::

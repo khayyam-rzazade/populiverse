@@ -263,13 +263,29 @@
     return b;
   }
 
-  function itemsCsv(name, items) {
+  function itemRows(items) {
     var rows = [["issue", "item", "date", "type", "family", "heading", "countries", "actors", "link"]];
     items.forEach(function (it) {
       rows.push([it.issue, it.n, it.date, it.type, fam(it.type), heading(it), it.iso.join("; "), it.actors.join("; "), SITE + "monitor/" + it.folder + "/#item-" + it.n]);
     });
-    rows.push([], ["PopuliVerse Monitor, issues to " + M.issue + ". The date is the day of the action that gives the type. Please cite the issue of each item."]);
+    return rows;
+  }
+  function itemsNote() {
+    return "PopuliVerse Monitor, issues to " + M.issue + ". The date is the day of the action that gives the type. Please cite the issue of each item.";
+  }
+
+  function itemsCsv(name, items) {
+    var rows = itemRows(items);
+    rows.push([], [itemsNote()]);
     PV.save.csv(name, rows);
+  }
+
+  // Get This in R, Python or Stata (batch 8b, F1), for a list of the Monitor's
+  // pages: the rows of its CSV, with the lines of its foot as the script's own
+  // words. `rows` holds the head first.
+  function getSpec(what, unit, file, rows, lines, cite) {
+    return { what: what, count: rows.length - 1, unit: unit, file: file, head: rows[0], rows: rows.slice(1),
+      lines: lines.concat(["The view: " + window.location.href.split("#")[0]]), cite: cite };
   }
 
   function sourceLines() {
@@ -414,6 +430,9 @@
       // "Send to Write" is not offered (Fable's re-check, point 3).
       PV.figureMaker(ui.tools, hasPicture ? figure : null);
       ui.tools.appendChild(tool("Copy the link to this view", function (b) { PV.copy(window.location.href, b); }));
+      if (PV.getThis) PV.getThis(ui.tools, function () {
+        return getSpec(TITLE + ", the list as the page shows it.", ["actor", "actors"], "populiverse-actors-in-monitor", listRows(), [periodNote(), listNote()], PV.citation(TITLE, URL));
+      });
       shown = STEP;
       render();
     }
@@ -461,7 +480,7 @@
         el("thead", {}, [el("tr", {}, ["Actor", "On the list by", "Power today", "The datasets", "Items", "Latest item"].map(function (h) { return el("th", { scope: "col", text: h }); }))]), tb])]));
     }
 
-    function listCsv() {
+    function listRows() {
       var rows = [["id", "name", "kind", "country", "country_code", "region", "on_the_list_by", "borderline", "power_today", "power_today_source",
         "popu_list_as_of_2026", "gpd_last_graded_term", "gpd_average", "gpd_in_the_papers_words", "vparty_year", "vparty_score", "items", "first_item", "latest_item", "page"]];
       list.forEach(function (a) {
@@ -470,7 +489,14 @@
           d.gd ? d.gd[0] + "-" + (d.gd[4] ? "current in the file" : d.gd[1]) : "", d.gd ? d.gd[2] : "", d.gd ? PV.verdict.gpd(d.gd[3]).label.toLowerCase() : "",
           d.vp ? d.vp[0] : "", d.vp ? d.vp[1] : "", a.its.length, a.its.length ? a.its[0].date : "", a.its.length ? a.its[a.its.length - 1].date : "", URL + a.id + ".html"]);
       });
-      rows.push([], [periodNote()], ["Power today as of PopuliVerse Monitor " + M.issue + ". Every verdict is the dataset's own; for a leader, The PopuList and V-Party speak of the party. Sources and licences: " + SITE + "data/sources.txt"], [PV.citation(TITLE, URL)]);
+      return rows;
+    }
+    function listNote() {
+      return "Power today as of PopuliVerse Monitor " + M.issue + ". Every verdict is the dataset's own; for a leader, The PopuList and V-Party speak of the party. Sources and licences: " + SITE + "data/sources.txt";
+    }
+    function listCsv() {
+      var rows = listRows();
+      rows.push([], [periodNote()], [listNote()], [PV.citation(TITLE, URL)]);
       PV.save.csv("populiverse-actors-in-monitor.csv", rows);
     }
 
@@ -686,6 +712,10 @@
       ui.tools.appendChild(tool("Download the list (CSV)", listCsv));
       ui.tools.appendChild(tool("Their items (CSV)", function () { itemsCsv("populiverse-monitor-items.csv", ITEMS.filter(function (it) { return list.some(function (c) { return it.iso.indexOf(c.iso) >= 0; }); })); }));
       ui.tools.appendChild(tool("Copy the link to this view", function (b) { PV.copy(window.location.href, b); }));
+      if (PV.getThis) PV.getThis(ui.tools, function () {
+        return getSpec(TITLE + ", the list as the page shows it.", ["country", "countries"], "populiverse-countries-in-monitor", getRows(),
+          [periodNote(), "Power today as of PopuliVerse Monitor " + M.issue + ". " + POWER_NOTE], PV.citation(TITLE, URL));
+      });
       shown = STEP;
       render();
     }
@@ -723,7 +753,7 @@
       ]));
     }
 
-    function listCsv() {
+    function listRows() {
       var rows = [["country", "country_code", "region", "actors_followed", "actors_in_power_today", "items", "first_item", "latest_item", "kinds_of_news", "library_works", "page"]];
       list.forEach(function (c) {
         var k = counts(c.its);
@@ -732,8 +762,20 @@
           c.its.length ? c.its[0].date : "", c.its.length ? c.its[c.its.length - 1].date : "",
           FAMS.filter(function (f) { return k[f]; }).map(function (f) { return f + " " + k[f]; }).join("; "), c.works, URL + c.tag + ".html"]);
       });
-      rows.push([], [periodNote()], ["library_works: the works of the PopuliVerse Library tagged with the country, as of its last update."], ["Power today as of PopuliVerse Monitor " + M.issue + ". A country without an actor in power here is not a country without populists in power: only the actors on the Monitor's list are followed."], [PV.citation(TITLE, URL)]);
+      return rows;
+    }
+    var POWER_NOTE = "A country without an actor in power here is not a country without populists in power: only the actors on the Monitor's list are followed.";
+    function listCsv() {
+      var rows = listRows();
+      rows.push([], [periodNote()], ["library_works: the works of the PopuliVerse Library tagged with the country, as of its last update."], ["Power today as of PopuliVerse Monitor " + M.issue + ". " + POWER_NOTE], [PV.citation(TITLE, URL)]);
       PV.save.csv("populiverse-countries-in-monitor.csv", rows);
+    }
+    // The Library's tags stay out of Get This (batch 8b, F2): the count of the
+    // Library's works tagged with a country is left out of its rows.
+    function getRows() {
+      var rows = listRows();
+      var drop = rows[0].indexOf("library_works");
+      return rows.map(function (r) { return r.filter(function (_, i) { return i !== drop; }); });
     }
 
     function figure() {
@@ -803,12 +845,19 @@
         }))
       ]));
     }
-    kids.push(el("p", { class: "pv-wc-tools" }, [
+    var oneTools = el("p", { class: "pv-wc-tools" }, [
       items.length ? tool("Download the " + plural(items.length, "item", "items") + " (CSV)", function () { itemsCsv("populiverse-monitor-" + (a ? a.id : c.tag) + ".csv", items); }) : null,
       tool("Copy the citation", function (b) { PV.copy(PV.citation(name + " in PopuliVerse Monitor", url), b); }),
       tool("Copy the link", function (b) { PV.copy(url, b); }),
       el("a", { class: "pv-lib-link", href: "index.html", text: a ? "All actors" : "All countries" })
-    ]));
+    ]);
+    kids.push(oneTools);
+    if (items.length && PV.getThis) {
+      PV.getThis(oneTools, function () {
+        return getSpec("The items of PopuliVerse Monitor on " + name + ".", ["item", "items"], "populiverse-monitor-" + (a ? a.id : c.tag),
+          itemRows(items), [itemsNote()], PV.citation(name + " in PopuliVerse Monitor", url));
+      });
+    }
     kids.forEach(function (n) { box.appendChild(n); });
     box.classList.add("is-on");
   }

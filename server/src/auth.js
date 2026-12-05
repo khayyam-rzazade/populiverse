@@ -13,6 +13,7 @@ import { sendCode, sendNotInvited } from "./mail.js";
 import { isOpen, isInvited, isEditorEmail } from "./settings.js";
 import { moveGuestScreenRows } from "./screen.js";
 import { moveGuestBringRows } from "./bring.js";
+import { moveGuestExcerptRows } from "./excerpts.js";
 
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
@@ -255,6 +256,10 @@ export function moveGuest(db, from, to) {
     // A guest's screenings move whole (batch 6, Part B). A guest has no
     // second screener and no invitation.
     ...moveGuestScreenRows(db, from, to),
+    // The codebooks with their codes and passages (batch 8b, Part D), before
+    // the imported library, so that a passage on a work the account already
+    // has can point to the account's own row of it.
+    ...moveGuestExcerptRows(db, from, to),
     // The address of the reader's library and the imported library move too
     // (batch 8, Parts B and C). A guest suggests nothing.
     ...moveGuestBringRows(db, from, to),

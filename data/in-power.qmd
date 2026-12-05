@@ -12,6 +12,7 @@ citation: false
 # Earth through the world-atlas package. D3 and TopoJSON are kept in vendor/.
 resources:
   - pv-data.js
+  - pv-get.js
   - in-power.js
   - in-power.json
   - monitor.json
@@ -43,6 +44,7 @@ Move through the years, or press Play. Click a country, or choose it from the li
 <script src="vendor/d3.min.js" defer></script>
 <script src="vendor/topojson-client.min.js" defer></script>
 <script src="pv-data.js" defer></script>
+<script src="pv-get.js" defer></script>
 <script src="in-power.js" defer></script>
 ```
 

@@ -1,7 +1,9 @@
 /* PopuliVerse: "Who Counts as Populist?"
-   Reads who-counts.json (written by scripts/make_data.py) and monitor.json
-   (written at every build by scripts/make_pages.py). Every verdict shown is
-   the dataset's own; the page adds none. See the notes in make_data.py. */
+   Reads who-counts.json (written by scripts/make_data.py), monitor.json
+   (written at every build by scripts/make_pages.py) and library-links.json
+   (written at every build by scripts/make_links.py: the links into the
+   Library that find no work). Every verdict shown is the dataset's own; the
+   page adds none. See the notes in make_data.py. */
 
 (function () {
   "use strict";
@@ -15,6 +17,7 @@
   var STEP = 60;
 
   var D = null, MON = null, ROWS = [], BY = {}, POPU_COUNTRIES = {}, MON_BY_DATA = {}, COUNTRY = {};
+  var EMPTY = null;                 // the links into the Library that find no work, or null: every link is drawn
   var DEFAULTS = { q: "", show: "pop", region: "", country: "", kind: "", mark: "", ds: "", mon: "", sort: "name", view: "table", group: "pl" };
   var S = Object.assign({}, DEFAULTS);
   var shown = STEP, list = [], wide = [];
@@ -30,8 +33,16 @@
 
   Promise.all([
     PV.load(app.getAttribute("data-source")),
-    PV.load(app.getAttribute("data-monitor")).catch(function () { return null; })
-  ]).then(function (res) { D = res[0]; MON = res[1]; start(); })
+    PV.load(app.getAttribute("data-monitor")).catch(function () { return null; }),
+    PV.load(app.getAttribute("data-links")).catch(function () { return null; })
+  ]).then(function (res) {
+    D = res[0]; MON = res[1];
+    if (res[2] && Array.isArray(res[2].none)) {
+      EMPTY = {};
+      res[2].none.forEach(function (q) { EMPTY[q] = true; });
+    }
+    start();
+  })
     .catch(function () {
       app.innerHTML = "";
       app.appendChild(el("div", { class: "pv-lib-message" }, [el("p", { text: "The data could not be loaded. Please try again later." })]));
@@ -499,6 +510,7 @@
     var b = el("button", { type: "button", class: "pv-lib-link", text: "Download the list (CSV)" });
     b.addEventListener("click", downloadCsv);
     ui.tools.appendChild(b);
+    if (PV.getThis) PV.getThis(ui.tools, getSpec);
     if (picture) {
       var b2 = el("button", { type: "button", class: "pv-lib-link", text: "Picture (PNG)" });
       b2.addEventListener("click", function () { PV.save.picture(b2, picture.name, "png", picture.make); });
@@ -569,9 +581,23 @@
     ];
   }
 
+  function csvList() { return S.view === "compare" ? wide.filter(function (r) { return r.k === "party"; }) : list; }
+
   function downloadCsv() {
-    var rows = S.view === "compare" ? wide.filter(function (r) { return r.k === "party"; }) : list;
-    PV.save.csv("populiverse-who-counts-" + D.built + ".csv", [CSV_HEAD].concat(rows.map(rowCsv)).concat(csvFoot()));
+    PV.save.csv("populiverse-who-counts-" + D.built + ".csv", [CSV_HEAD].concat(csvList().map(rowCsv)).concat(csvFoot()));
+  }
+
+  // Get This in R, Python or Stata (batch 8b, F1): the rows of the CSV above,
+  // with the lines of its foot as the script's own words.
+  function getSpec() {
+    var rows = csvList();
+    var foot = csvFoot();
+    return {
+      what: PAGE_TITLE + ", the list as the page shows it.", count: rows.length, unit: ["party or leader", "parties and leaders"],
+      file: "populiverse-who-counts", head: CSV_HEAD, rows: rows.map(rowCsv),
+      lines: [foot[1][0], foot[2][0], foot[3][0], "The data as built on " + D.built + ". The view: " + window.location.href.split("#")[0]],
+      cite: PV.citation(PAGE_TITLE, PAGE_URL)
+    };
   }
 
   // ============================================================ the timeline
@@ -1074,7 +1100,12 @@
     if (p && p.pf) kids.push(el("p", {}, ["Party Facts ID ", el("a", { href: "https://partyfacts.herokuapp.com/data/partycodes/" + p.pf + "/", text: String(p.pf) }), ", the ID that links the datasets."]));
     if (r.c) kids.push(el("p", {}, [el("a", { href: "in-power.html#" + r.c, text: (r.cl || "The country") + " in Populists in Power" })]));
     var q = r.k === "leader" ? r.n.split(" ").slice(-1)[0] : (r.s && r.s.length > 2 ? r.s : r.n);
-    kids.push(el("p", {}, [el("a", { href: "../library/index.html?search=" + encodeURIComponent(librarySearch(r)), text: "Works in the Library that name " + q })]));
+    // A link is drawn only where it finds works (batch 8b, Part H). Without
+    // the small file of the build, every link is drawn, as before.
+    var search = librarySearch(r);
+    if (!EMPTY || !EMPTY[search]) {
+      kids.push(el("p", {}, [el("a", { href: "../library/index.html?search=" + encodeURIComponent(search), text: "Works in the Library that name " + q })]));
+    }
     var dl = el("button", { type: "button", class: "pv-lib-link", text: "Download this row (CSV)" });
     dl.addEventListener("click", function () {
       PV.save.csv("populiverse-" + r.id + ".csv", [CSV_HEAD, rowCsv(r), [], ["Sources and licences: https://populiverse.com/data/sources.txt. Every verdict is the dataset's own."], [PV.citation(PAGE_TITLE, PAGE_URL)]]);

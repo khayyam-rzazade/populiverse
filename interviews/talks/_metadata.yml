@@ -1,0 +1,16 @@
+# Settings shared by every page in the Talks folder.
+#
+# The filter interview.lua turns a Talk into its web page and its PDF: the line
+# above the title, the facts, the fixed headings and questions, and the "How to
+# cite" box. It only acts on a page whose header has the line "talk:".
+filters:
+  - ../../_templates/interview.lua
+# The filter writes the citation data itself, so Quarto's own are switched off.
+google-scholar: false
+citation: false
+# The filter reads the day of publication in the form year-month-day.
+date-format: iso
+toc: false
+# The page has its own "Download the PDF" button, so Quarto's small list of
+# "other formats" at the side is switched off.
+format-links: false

@@ -1,0 +1,21 @@
+# Settings shared by every page in the Field Interviews folder.
+#
+# The filter interview.lua turns a Field Interview into its web page and its
+# PDF: the line above the title, the facts, the links to the paper and to the
+# Library, and the "How to cite" box. It only acts on a page whose header has
+# the line "field-interview:".
+filters:
+  - ../../_templates/interview.lua
+# The filter writes the citation data itself, so Quarto's own are switched off.
+google-scholar: false
+citation: false
+# The original text of a translated interview is copied to the site next to
+# its page, whatever kind of file it is.
+resources:
+  - "*/original.*"
+# The filter reads the day of publication in the form year-month-day.
+date-format: iso
+toc: false
+# The page has its own "Download the PDF" button, so Quarto's small list of
+# "other formats" at the side is switched off.
+format-links: false

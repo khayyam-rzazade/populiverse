@@ -288,6 +288,7 @@
     if (nWords > 5) return;
     var now = cnt.count(q), chained = {};
     list.forEach(function (t, i) {
+      if (out.length >= MAX_LINES) return;                    // two found: no more is worked out (M35)
       if (t.depth !== 0 || t.k !== "word") return;
       var a = list[i - 1], b = list[i + 1];
       var side = function (x) { return x && (x.k === "word" || x.k === "phrase") && x.depth === 0; };
@@ -551,16 +552,24 @@
     return (memo[key] = n > 0 && k * 2 > n ? n : 0);
   }
 
+  // A short name is read as a name only where three works or more of the
+  // Library write it exactly so, the floor of lines C and E (M32 of the check
+  // of the second mends): Rep, written once for Representative, is no
+  // Republican Party.
+  var SHORT_FLOOR = 3;
+  function shortHeld(cnt, party) { return !!party.short && cnt.library(exactOf(party.short)) >= SHORT_FLOOR; }
+
   function lineG(ctx, q, list, f, cnt, out) {
     if (!f.parties.length) return;
     var a = list[f.from], b = list[f.to];
     var now = cnt.count(q);
     for (var c = 0; c < f.parties.length; c++) {
       var party = f.parties[c].party, isShort = f.parties[c].short;
+      if (isShort && !shortHeld(cnt, party)) continue;
       var typedForm = isShort ? exactOf(party.short) : phrase(f.text);
       if (!belongs(ctx, cnt, typedForm, party.c)) continue;
       var shown = isShort ? party.short : (party.names.filter(function (n) { return plainName(n) === plainName(f.text); })[0] || f.text);
-      var all = (party.short ? [[party.short, exactOf(party.short)]] : []).concat(party.names.map(function (n) { return [n, phrase(n)]; }));
+      var all = (shortHeld(cnt, party) ? [[party.short, exactOf(party.short)]] : []).concat(party.names.map(function (n) { return [n, phrase(n)]; }));
       var others = all.filter(function (x) { return plainName(x[0]) !== plainName(shown) && belongs(ctx, cnt, x[1], party.c); });
       if (!others.length) continue;
       var search = swap(q, a.s, b.e, "(" + [typedForm].concat(others.map(function (x) { return x[1]; })).join(" OR ") + ")");
@@ -697,8 +706,13 @@
     return false;
   }
 
+  // Every dash that search.js levels is a hyphen here too (M33 of the check of
+  // the second mends): right–wing, pasted with an en dash, is right-wing, and
+  // the line names right wing and rightwing, not the word typed.
+  var DASHES = new RegExp(DASH, "g");
+
   function lineE(ctx, q, t, cnt, out) {
-    var v = bare(t.v), w = S.fold(v), hyph, parts;
+    var v = bare(t.v).replace(DASHES, "-"), w = S.fold(v), hyph, parts;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(w)) return;
     if (w.indexOf("-") > 0) hyph = w;
     else {
@@ -754,6 +768,12 @@
       group.sort(function (x, y) { return x.at - y.at; });   // the first words first
       group.forEach(function (l) { if (!enough()) found.push(l); });
     }
+    // The lines stop being worked out once two are found (M35 of the check of
+    // the second mends). Within a step the words are taken in the order they
+    // were typed and each gives one line at most, so the two found first are
+    // the two the reader would see anyway: twelve short words take about as
+    // long as two.
+    function full(g) { return found.length + g.length >= MAX_LINES; }
     var g = [];
     lineH(q, list, cnt, g);
     g.forEach(function (l) { for (var k = l.span[0]; k <= l.span[1]; k++) taken[k] = true; });
@@ -765,27 +785,30 @@
     var either = list.some(function (t) { return t.depth === 0 && t.k === "op" && t.v === "OR"; });
     if (!enough() && !either) {
       g = [];
-      free.forEach(function (t) {
+      free.some(function (t) {
         if (t.k === "word") lineA(ctx, q, t, cnt, g); else lineB(ctx, q, t, cnt, g);
+        return full(g);
       });
       add(g);
     }
     if (!enough()) {
       g = [];
-      namesIn(ctx, list).forEach(function (f) {
-        for (var k = f.from; k <= f.to; k++) if (taken[k]) return;
+      namesIn(ctx, list).some(function (f) {
+        for (var k = f.from; k <= f.to; k++) if (taken[k]) return false;
         var before = g.length;
         lineG(ctx, q, list, f, cnt, g);
         if (g.length === before && !habits) lineF(ctx, q, list, f, cnt, g);
+        return full(g);
       });
       add(g);
     }
     [lineC, lineD, lineE].forEach(function (fn) {
       if (enough()) return;
       g = [];
-      free.forEach(function (t) {
-        if (fn === lineE && t.k !== "word") return;
+      free.some(function (t) {
+        if (fn === lineE && t.k !== "word") return false;
         fn(ctx, q, t, cnt, g);
+        return full(g);
       });
       add(g);
     });

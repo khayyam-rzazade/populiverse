@@ -13,8 +13,9 @@ project:
   # tags. See scripts/make_pages.py.
   pre-render:
     - python3 scripts/make_pages.py
-  # After every render: takes the two newsletter pages out of sitemap.xml and
-  # writes robots.txt with a User-agent line. See scripts/finish_site.py.
+  # After every render: tidies sitemap.xml (the hidden pages out, every front page
+  # under the address the page itself names) and writes robots.txt with a
+  # User-agent line. See scripts/finish_site.py.
   post-render:
     - python3 scripts/finish_site.py
   # The typeface files are copied into the built site as they are.
@@ -37,6 +38,10 @@ project:
     - "data/monitor-pages.js"
     # The script of "Events in Monitor", the Monitor as a dataset.
     - "data/events.js"
+    # The IndexNow key: one small file that shows Bing and other search engines
+    # that this site is ours. It is not a secret. scripts/indexnow.py uses it
+    # after every deploy. The slash at the start means the top folder only.
+    - "/520ea1df10c1011b6eda63b8eb70cf6a.txt"
 
 lang: en-GB
 
@@ -83,6 +88,17 @@ website:
         href: monitor/index.qmd
       - text: "Commentary"
         href: commentary/index.qmd
+      # Interviews: the editor's own Talks with scholars, and Field Interviews,
+      # where scholars publish the interviews they did for their research.
+      # While the section is closed (the line "draft: true" in
+      # interviews/_metadata.yml), the live site leaves this entry out of the
+      # menu: scripts/finish_site.py, point 5. The preview always shows it.
+      - text: "Interviews"
+        menu:
+          - text: "Populi*Verse* Talks"
+            href: interviews/talks/index.qmd
+          - text: "Field Interviews"
+            href: interviews/field/index.qmd
       # The data pages, and the pages of the actors and countries in the
       # Monitor (written at every build; see scripts/make_pages.py)
       - text: "Data"

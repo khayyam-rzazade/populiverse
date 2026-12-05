@@ -1,0 +1,38 @@
+---
+title: "Excerpts"
+description: "How to keep short passages of the works you read, with their page, and code them with codes of your own."
+page-layout: article
+body-classes: pv-data
+google-scholar: false
+citation: false
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
+# One short page for the tool of stage 2, batch 8b, Part D (master plan,
+# section 18). It is open to everyone, like the guide of the Workspace.
+---
+
+::: {.pv-prose}
+Excerpts keeps the passages you quote from the works you read. Each passage has its work, its page and the codes you give it. Your codes belong to one project, so each project keeps its own.
+
+## Keep a Passage
+
+Open **Excerpts** from a project, or from the Tools tab. Find the work by a few words of its author or title. It can be a work of the project, of your shelf or of your imported library. Paste the passage, give the page and tick its codes. A passage holds up to 2,000 characters. Excerpts is for short quotations you are entitled to use. No PDF is ever taken or kept.
+
+## Your Codes
+
+A code has a name, a definition in one line and one of six colours. A project holds up to 100 codes. You can change a code, merge it into another or delete it. Before a code is deleted, the tool says how many passages carry it. Those passages stay, without it.
+
+## Three Views
+
+**By Work** shows each work with its passages. **By Code** shows every passage of a code, with its reference and page. **Count Table** counts the passages of each work that carry each code. In a draft, **Insert an Excerpt** puts a passage in as a quotation with its citation and page.
+
+## Take It With You
+
+**Download for MAXQDA, NVivo or ATLAS.ti** gives a REFI-QDA project (.qdpx). Each work comes with its reference and its abstract, your codes come with their definitions and colours, and your passages come coded with their pages. The codebook and the passages are also there as CSV files.
+
+An account keeps up to 2,000 passages and a guest 100. They are yours alone. They are in Download Everything and go with your account.
+:::
+
+::: {.pv-guide-open}
+[Open the Tool](tools.html?tool=excerpts)
+:::

@@ -689,7 +689,10 @@
       ["rect", { x: 6.5, y: 17.5, width: 11, height: 4 }], ["path", "M12 7v3M12 14.5v3"]],
     log: [["path", "M5.5 3.5h13v17h-13z"], ["path", "M8.5 8h7M8.5 11.5h7M8.5 15h4.5"], ["path", "M3.5 6.5h2M3.5 12h2M3.5 17.5h2"]],
     // the tool of batch 8, Part C: works coming into a tray
-    bring: [["path", "M3.5 13.5v6.5h17v-6.5"], ["path", "M3.5 13.5h4.5l1.5 2.5h5l1.5-2.5h4.5"], ["path", "M12 3.5v8.5"], ["path", "M8.5 8.5l3.5 3.5 3.5-3.5"]]
+    bring: [["path", "M3.5 13.5v6.5h17v-6.5"], ["path", "M3.5 13.5h4.5l1.5 2.5h5l1.5-2.5h4.5"], ["path", "M12 3.5v8.5"], ["path", "M8.5 8.5l3.5 3.5 3.5-3.5"]],
+    // the tools of batch 8b: a quotation mark on a page, and a box packed for deposit
+    excerpts: [["path", "M5.5 3.5h13v17h-13z"], ["path", "M9 9.5c0-1.6 1-2.5 2.2-2.8M9 9.5h2.2v2.6H9zM13 9.5c0-1.6 1-2.5 2.2-2.8M13 9.5h2.2v2.6H13z"], ["path", "M8.5 15.5h7M8.5 18h4.5"]],
+    kit: [["path", "M3.5 8l8.5-4 8.5 4v9.5l-8.5 4-8.5-4z"], ["path", "M3.5 8l8.5 4 8.5-4M12 12v9.5"], ["path", "M7.8 6l8.4 4"]]
   };
   function icon(name, cls) {
     var ns = "http://www.w3.org/2000/svg";
@@ -1647,7 +1650,11 @@
           } }, "Annotated Bibliography"));
         }
       }
-      add(ui.head, h("div", { class: "pv-ws-head-row" }, line, tools));
+      var headRow = h("div", { class: "pv-ws-head-row" }, line, tools);
+      // Get This in R, Python or Stata (batch 8b, F1): what the shelf shows,
+      // every page of it, from the CSV beside the script.
+      if (n && window.PVGet) add(tools, window.PVGet.button(shelfSpec, { className: "pv-ws-btn", after: headRow }));
+      add(ui.head, headRow);
       if (state.kind === "work" && n) add(ui.head, readingBar(d.reading || {}));
     }
 
@@ -1672,6 +1679,49 @@
           h("span", { class: "pv-ws-swatch is-" + r[0], "aria-hidden": "true" }), r[1] + " " + (bars[r[0]] || 0)));
       });
       return h("div", { class: "pv-ws-reading" }, strip, row);
+    }
+
+    // A reference the site gave, which may hold <i> and &amp;, as plain words.
+    function plainOf(html) {
+      var doc = new DOMParser().parseFromString("<div>" + (html || "") + "</div>", "text/html");
+      return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    function shelfSpec() {
+      var base = "/api/keep?kind=" + state.kind + "&order=" + state.order;
+      if (state.q) base += "&q=" + encodeURIComponent(state.q);
+      if (state.status) base += "&status=" + state.status;
+      if (state.tag) base += "&tag=" + encodeURIComponent(state.tag);
+      if (state.project) base += "&project=" + encodeURIComponent(state.project);
+      var all = [];
+      function page(from) {
+        return api(base + "&from=" + from).then(function (r) {
+          if (!r.ok) throw new Error("shelf");
+          all = all.concat(r.data.things || []);
+          return r.data.more ? page(from + (r.data.things || []).length) : all;
+        });
+      }
+      return page(0).then(function (things) {
+        var lines = [];
+        if (state.q) lines.push("Searched for: " + state.q);
+        if (state.status) lines.push("Reading: " + state.status);
+        if (state.tag) lines.push("Your tag: " + state.tag);
+        if (state.project) {
+          var p = myProjects.filter(function (x) { return x.id === state.project; })[0];
+          if (p) lines.push("In the project: " + p.title);
+        }
+        lines.push("Your own shelf in the PopuliVerse Workspace. Your notes stay out.");
+        return {
+          what: "Your shelf: " + (MANY[state.kind] || "things") + ".", count: things.length, unit: [ONE[state.kind] || "thing", MANY[state.kind] || "things"],
+          file: "populiverse-shelf-" + state.kind,
+          head: ["kind", "id", "reference", "year", "link", "your_tags", "reading"],
+          rows: things.map(function (t) {
+            return [t.kind, t.ref, plainOf(t.cite || t.title || ""), t.year || "", t.url || "", (t.tags || []).join("; "), t.kind === "work" ? t.status || "to-read" : ""];
+          }),
+          lines: lines,
+          cite: "Rzazade, Khayyam, ed. 2026–. PopuliVerse Library. https://populiverse.com/library/. Accessed " + DATE_LONG.format(new Date()) + "."
+        };
+      });
     }
 
     function bibtexButton() {

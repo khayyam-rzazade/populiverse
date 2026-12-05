@@ -9212,3 +9212,389 @@ body.pv-ws .pv-ws-bring-tab.is-on {
 .pv-lib-howto-all a {
   color: $pv-ink;
 }
+
+// ---------------------------------------------------------------- batch 8b
+// Get This in R, Python or Stata (Part F1): a box under a row of tools, on the
+// Library, the Data pages and in the Workspace. Ink on white, the script in a
+// box that scrolls, one choice of language at a time.
+.pv-get {
+  flex: 1 1 100%;
+  width: 100%;
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  border-left: 3px solid $pv-ink;
+  text-align: left;
+}
+
+.pv-get-tabs,
+.pv-get-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.pv-get-tab,
+.pv-get-btn {
+  appearance: none;
+  min-height: 2rem;
+  padding: 0.1875rem 0.75rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  border-radius: 0;
+  color: $pv-ink;
+  font-family: $pv-serif;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.pv-get-tab:hover,
+.pv-get-btn:hover {
+  border-color: $pv-ink;
+}
+
+.pv-get-tab.is-on {
+  background: #F1F1EF;
+  border-color: $pv-ink;
+  font-weight: 700;
+}
+
+.pv-get-code {
+  max-height: 18rem;
+  margin: 0 0 0.5rem;
+  padding: 0.625rem 0.75rem;
+  overflow: auto;
+  background: #F6F6F4;
+  border: 1px solid $pv-hairline;
+  color: $pv-ink;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre;
+}
+
+.pv-get-note,
+.pv-get-said {
+  margin: 0 0 0.5rem;
+  color: $pv-muted;
+  font-size: 0.875rem;
+}
+
+// Excerpts (Part D). A code is a small chip: a dot in its colour beside its
+// name, never the name in colour.
+$pv-code-colours: (moss: #5A6B50, plum: #5E1A37, slate: #4A5F66, sand: #C9B48A, rose: #D29BB1, stone: #8E8B83);
+
+.pv-ex-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.0625rem 0.5rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  color: $pv-ink;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.pv-ex-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: $pv-muted;
+}
+
+@each $name, $colour in $pv-code-colours {
+  .pv-ex-chip.is-#{$name} .pv-ex-dot { background: $colour; }
+  .pv-ex-chip.is-#{$name} { border-left: 3px solid $colour; }
+}
+
+.pv-ex-total {
+  margin: 0 0 1rem;
+  color: $pv-muted;
+}
+
+.pv-ex-total strong {
+  color: $pv-ink;
+}
+
+.pv-ex-passage {
+  width: 100%;
+  min-height: 7rem;
+  font-family: $pv-serif;
+  line-height: 1.5;
+}
+
+.pv-ex-page {
+  max-width: 10rem;
+}
+
+.pv-ex-under {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.pv-ex-under .is-over {
+  color: #8A3B12;
+  font-weight: 700;
+}
+
+.pv-ex-pagecodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: flex-start;
+  margin: 0 0 0.75rem;
+}
+
+.pv-ex-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
+}
+
+.pv-ex-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+}
+
+.pv-ex-hits {
+  margin: 0.375rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-ex-hits-g {
+  margin: 0.5rem 0 0.125rem;
+  color: $pv-muted;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.pv-ex-hit {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  background: #fff;
+  border: 0;
+  border-bottom: 1px solid $pv-hairline;
+  color: $pv-ink;
+  font-family: $pv-serif;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pv-ex-hit:hover,
+.pv-ex-hit:focus {
+  background: #F1F3EE;
+}
+
+.pv-ex-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.pv-ex-chosen-t {
+  flex: 1 1 20rem;
+}
+
+.pv-ex-codelist,
+.pv-ex-list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-ex-code,
+.pv-ex-item {
+  padding: 0.625rem 0;
+  border-bottom: 1px solid $pv-hairline;
+}
+
+.pv-ex-code-top,
+.pv-ex-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin: 0 0 0.25rem;
+}
+
+.pv-ex-def {
+  margin: 0.25rem 0;
+  color: $pv-muted;
+  font-size: 0.9375rem;
+}
+
+.pv-ex-h4 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.pv-ex-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: flex-end;
+  margin: 0 0 0.5rem;
+}
+
+.pv-ex-fields .is-wide {
+  flex: 1 1 18rem;
+}
+
+.pv-ex-fields .is-wide input {
+  width: 100%;
+}
+
+.pv-ex-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+}
+
+.pv-ex-group {
+  margin: 0 0 1.25rem;
+}
+
+.pv-ex-ref {
+  margin: 0 0 0.375rem;
+  font-size: 0.9375rem;
+}
+
+.pv-ex-quote {
+  margin: 0 0 0.375rem;
+  padding: 0 0 0 0.875rem;
+  border-left: 3px solid $pv-hairline;
+  white-space: pre-line;
+}
+
+.pv-ex-count th[scope="row"],
+.pv-ex-count tfoot th {
+  max-width: 18rem;
+  color: $pv-ink;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pv-ex-count thead .pv-ex-chip {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pv-ex-count td {
+  text-align: right;
+}
+
+.pv-ex-count tfoot th,
+.pv-ex-count tfoot td {
+  border-top: 2px solid $pv-ink;
+  font-weight: 700;
+}
+
+// On a phone the count table stands as the other tables of the Workspace do:
+// one card for each work, the name of each code beside its count, and only
+// the codes the work carries. As a table it made the page wider than the
+// screen from three codes on, because the tables of the Workspace do not
+// scroll sideways there (Fable's check of batch 8b, M7).
+@include media-breakpoint-down(md) {
+  .pv-ex-count thead {
+    display: none;
+  }
+
+  .pv-ex-count,
+  .pv-ex-count tbody,
+  .pv-ex-count tfoot,
+  .pv-ex-count tr,
+  .pv-ex-count th,
+  .pv-ex-count td {
+    display: block;
+    width: 100%;
+    max-width: none;
+  }
+
+  .pv-ex-count tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid $pv-hairline;
+  }
+
+  .pv-ex-count th[scope="row"],
+  .pv-ex-count tfoot th {
+    padding: 0 0 0.25rem;
+    border: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .pv-ex-count td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.125rem 0;
+    border: 0;
+  }
+
+  .pv-ex-count td::before {
+    content: attr(data-label);
+    min-width: 0;
+    color: $pv-muted;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .pv-ex-count td:empty {
+    display: none;
+  }
+
+  .pv-ex-count tfoot tr {
+    border-top: 2px solid $pv-ink;
+    border-bottom: 0;
+  }
+}
+
+// The Write-Up Kit (Part E)
+.pv-kit-parts {
+  margin: 0 0 0.75rem;
+}
+
+.pv-kit-tick {
+  margin: 0.75rem 0;
+}
+
+.pv-kit-tick .pv-ws-small {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.pv-kit-zenodo ol {
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 599.98px) {
+  .pv-get-code {
+    max-height: 14rem;
+    font-size: 0.75rem;
+  }
+
+  .pv-ex-page {
+    max-width: none;
+    width: 100%;
+  }
+}

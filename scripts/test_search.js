@@ -28,6 +28,10 @@
 // Part 6. Every link the site makes into the Library (M16): Who Counts as
 // Populist? and the Monitor's actors. None may be unreadable. The count of
 // each, before and after, is summed up; with --links every link is listed.
+// And the links of Who Counts as Populist? that find no work (batch 8b, Part
+// H): scripts/make_links.py is run, and the file it writes for the build,
+// data/library-links.json, must name exactly the links that search.js finds
+// nothing for; the page draws none of them.
 //
 // The mends of Fable's second check that touch the reader: in Part 2, strings
 // on the same 12 works (M22 a field after a field, M24 lone stars, M31 the
@@ -579,12 +583,13 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
 
   // ---- Part 6: the site's links, before and after (M16)
   let up = 0, down = 0, same = 0, zero = [], unread = 0;
-  const rows = [];
+  const rows = [], found = new Map();
   for (const l of links) {
     const before = works.filter((w) => oldFits(l.before, w.oldText)).length;
     const r = S.read(l.after, field);
     if (r.error) { unread++; fail(`the link ${JSON.stringify(l.after)} cannot be read ("${r.error}")`); continue; }
     const after = works.filter((w) => r.test(w)).length;
+    if (l.from !== "actor") found.set(l.after, after);
     if (after > before) up++; else if (after < before) down++; else same++;
     if (before && !after) zero.push(`${l.after} (${before})`);
     rows.push(`${l.from}\t${l.before}\t${before}\t${l.after}\t${after}`);
@@ -596,6 +601,51 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
     console.log("from\tbefore, as typed\tworks\tafter, as typed\tworks");
     rows.forEach((x) => console.log(x));
   }
+
+  // Part H of batch 8b: a link of Who Counts as Populist? is drawn only where
+  // it finds works. The file of the build is made here again, from the same
+  // Library, and held against search.js link by link.
+  const ROOT = path.join(__dirname, "..");
+  const LINKS_FILE = path.join(ROOT, "data", "library-links.json");
+  let made = null;
+  try {
+    require("child_process").execFileSync("python3", [path.join(ROOT, "scripts", "make_links.py")], { stdio: "pipe" });
+    made = JSON.parse(fs.readFileSync(LINKS_FILE, "utf8"));
+  } catch (err) {
+    fail(`Part 6: scripts/make_links.py did not write data/library-links.json (${err.message.split("\n")[0]})`);
+  }
+  if (made) {
+    const none = new Set(made.none || []);
+    if (made.works !== works.length) fail(`Part 6: data/library-links.json was made on ${made.works} works, the Library holds ${works.length}`);
+    const drawnEmpty = [], hidden = [];
+    let empty = 0;
+    found.forEach((n, q) => {
+      if (!n) empty++;
+      if (!n && !none.has(q)) drawnEmpty.push(q);
+      if (n && none.has(q)) hidden.push(`${q} (${n})`);
+    });
+    const strange = [...none].filter((q) => !found.has(q));
+    if (drawnEmpty.length) fail(`Part 6: ${drawnEmpty.length} links of Who Counts as Populist? find no work yet are drawn: ${drawnEmpty.slice(0, 10).join(" ")}`);
+    if (hidden.length) fail(`Part 6: ${hidden.length} links of Who Counts as Populist? find works yet are not drawn: ${hidden.slice(0, 10).join(" ")}`);
+    if (strange.length) fail(`Part 6: data/library-links.json names ${strange.length} searches that are no link of the page: ${strange.slice(0, 10).join(" ")}`);
+    console.log(`Part 6, the links of Who Counts as Populist?: ${found.size} different links, ${empty} of them find no work; ` +
+      `scripts/make_links.py names exactly those ${none.size}, so the page draws ${found.size - none.size} links and none that opens an empty list.`);
+  }
+  const wcPage = fs.readFileSync(path.join(ROOT, "data", "who-counts.js"), "utf8");
+  const wcQmd = fs.readFileSync(path.join(ROOT, "data", "who-counts.qmd"), "utf8");
+  const pages = fs.readFileSync(path.join(ROOT, "scripts", "make_pages.py"), "utf8");
+  [
+    ["who-counts.js draws a link only where it is not in the file",
+      /var search = librarySearch\(r\);\s*if \(!EMPTY \|\| !EMPTY\[search\]\) \{\s*kids\.push\(el\("p", \{\}, \[el\("a", \{ href: "\.\.\/library\/index\.html\?search=" \+ encodeURIComponent\(search\)/, wcPage],
+    ["who-counts.js reads the file, and without it draws every link",
+      /PV\.load\(app\.getAttribute\("data-links"\)\)\.catch\(function \(\) \{ return null; \}\)/, wcPage],
+    ["who-counts.qmd names the file", /data-links="library-links\.json"/, wcQmd],
+    ["who-counts.qmd carries the file into the site", /\n  - library-links\.json\n/, wcQmd],
+    ["make_pages.py runs make_links.py before every build",
+      /runpy\.run_path\(os\.path\.join\(ROOT, "scripts", "make_links\.py"\), run_name="__main__"\)[\s\S]*\n    library_links\(\)\n    names\(\)\n/, pages],
+    [".gitignore keeps the file, made at every build, out of the repository",
+      /\n\/data\/library-links\.json\n/, fs.readFileSync(path.join(ROOT, ".gitignore"), "utf8")]
+  ].forEach(([what, re, src]) => { if (!re.test(src)) fail(`Part 6: ${what}: not so`); });
 
   // ---- Part 7: the second mends on the whole Library (M22, M24)
   const countOf = (q) => { const r = S.read(q, field); return r.error ? r.error : works.filter((w) => r.test(w)).length; };

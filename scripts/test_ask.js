@@ -24,7 +24,15 @@
 // Part 5. The whole Library (library/library-list.json and library-text.json):
 // every example of the plan, and 500 searches drawn from the Library itself,
 // each line pressed and its number compared with the list after the press.
-// The searches of Part 2 again; every title typed whole; the time each takes.
+// The searches of Part 2 again; every title typed whole; the time each takes,
+// printed (only a search of more than five seconds fails, M35).
+//
+// Part 6. The mends of Fable's second check (M17 to M31) and of the check of
+// the second mends (M32 to M35), on the whole Library and on small Libraries
+// written for them. On the whole Library it fails only on what cannot move as
+// the Library grows (M34) and prints the lists of 4 December beside today's.
+// Part 4 also holds the count of the Library's head, written with its comma
+// (batch 8b, Part H).
 //
 // At the end it prints "All pass", or each failure, and exits with 1 on a failure.
 
@@ -274,7 +282,11 @@ const CASES = {
     ["neo-liberal", [["E", "Also written neo liberal and neoliberal, in 4 more works."]]],
     ["cooperation", [["E", "Also written co-operation, in 3 more works."]]],
     ["co-operation", [["E", "Also written cooperation, in 3 more works."]]],
-    ["post-truth", [["E", "Also written post truth, in 3 more works."]]]
+    ["post-truth", [["E", "Also written post truth, in 3 more works."]]],
+    // M33: an en dash or an em dash inside the word reads as the hyphen
+    ["right\u2013wing", [["E", "Also written right wing and rightwing, in 5 more works."]]],
+    ["right\u2014wing", [["E", "Also written right wing and rightwing, in 5 more works."]]],
+    ["Right\u2013wing", [["E", "Also written Right wing and Rightwing, in 5 more works."]]]
   ],
   F: [
     ["Hungary", [["F", "The Library has tagged 8 works as about Hungary."]]],
@@ -498,6 +510,17 @@ const page = fs.readFileSync(path.join(ROOT, "library", "index.qmd"), "utf8");
   ["the lines are polite, apart from the line of a string that cannot be read", /ui\.asks = el\("div", \{ class: "pv-lib-asks", role: "status", "aria-live": "polite" \}\);/],
   ["How to Search links to All the Rules", /el\("a", \{ href: "search-rules\.html", text: "All the Rules" \}\)/]
 ].forEach(([what, re]) => { if (!re.test(lib)) fail(`Part 4: library.js: ${what}`); });
+// The count in the Library's head is written with its comma, 8,032 (batch 8b,
+// Part H): the two small functions of library.js, run as they are.
+const plSrc = (lib.match(/\n  function plural\(n, one, many\) \{[^\n]*\}/) || [""])[0];
+const thSrc = (lib.match(/\n  function thousands\(n\) \{[^\n]*\}/) || [""])[0];
+let plural8 = null;
+try { plural8 = new Function(thSrc + plSrc + "\nreturn plural;")(); } catch (err) { plural8 = null; }
+if (!plural8 || plural8(8032, "work", "works") !== "8,032 works" || plural8(1, "work", "works") !== "1 work") {
+  fail(`Part 4: library.js writes the count of 8032 works as ${plural8 ? JSON.stringify(plural8(8032, "work", "works")) : "nothing"}, not "8,032 works"`);
+}
+if (!/: thousands\(list\.length\) \+ " of " \+ plural\(works\.length, "work", "works"\);/.test(lib)) fail("Part 4: library.js writes the count of a view without its comma");
+if (!/o\.count\.textContent = thousands\(n\);/.test(lib)) fail("Part 4: library.js writes the count beside a filter without its comma");
 if (!/<script src="ask\.js" defer><\/script>\s*\n<script src="\.\.\/workspace\/findit\.js" defer><\/script>\s*\n<script src="library\.js" defer>/.test(page)) fail("Part 4: the Library page no longer loads ask.js before library.js");
 if (!/data-names="names\.json"/.test(page) || !/\n  - ask\.js\n  - names\.json\n/.test(page)) fail("Part 4: the Library page does not carry ask.js and names.json");
 if (!fs.existsSync(path.join(ROOT, "library", "search-rules.qmd"))) fail("Part 4: the page of rules, library/search-rules.qmd, is missing");
@@ -531,7 +554,7 @@ else {
   if ((nm.parties || []).some((p) => p.names.some((n) => n === "Voice" || n === "Enough" || /:/.test(n)))) fail("Part 4: names.json holds a one-word English rendering or a dataset's note as a name");
   const vox = (nm.parties || []).filter((p) => p.c === "country:spain" && p.short === "Vox")[0];
   if (vox) fail("Part 4: names.json holds Vox, whose only other name is Voice");
-  console.log(`Part 4: library.js asks only about what was typed or pressed, never about a search in a link; a press writes an ordinary search; the page loads ask.js and names.json; the page of rules reads; names.json holds ${nm.places.length} places and ${nm.parties.length} parties, by its rules.`);
+  console.log(`Part 4: library.js asks only about what was typed or pressed, never about a search in a link; a press writes an ordinary search; the count is written with its comma (${plural8 ? plural8(8032, "work", "works") : "?"}); the page loads ask.js and names.json; the page of rules reads; names.json holds ${nm.places.length} places and ${nm.parties.length} parties, by its rules.`);
 }
 
 // ------------------------------------------------------------ Part 5: the whole Library
@@ -640,7 +663,10 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
   });
   times.sort((a, b) => a - b);
   const median = times[Math.floor(times.length / 2)], slowest = times[times.length - 1];
-  if (slowest > 500) fail(`Part 5: the slowest search took ${slowest} ms, more than half a second`);
+  // The time is printed. Only a search slower than five seconds fails, which
+  // no busy machine alone makes (M35 of the check of the second mends; the
+  // slowest was 168 ms here on 4 December, alone).
+  if (slowest > 5000) fail(`Part 5: the slowest search took ${slowest} ms, more than five seconds`);
   console.log(`Part 5: on all ${works.length} works: the ${PLAN.length} examples of the plan each give their line (${planSaid.join("; ")}). ` +
     `${drawn.length} searches drawn from the Library: ${withLine} give a line (${Object.keys(kinds).sort().map((k) => k + " " + kinds[k]).join(", ")}). ` +
     `${pressed} lines pressed in all, each number the number of the list after the press. ${quiet.length} searches where no line may show ` +
@@ -649,15 +675,34 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
     `a search takes ${median} ms (median), ${slowest} ms at most.`);
 
   // ---- Part 6, on the whole Library: the mends of Fable's second check
-  // (claude/stage2-batch8a-mends-and-box-asks-check-section18.md). The lists
-  // below are those of the Library of 4 December 2026 (8,032 works); a Library
-  // grown since may move a few of them, which a failure then names.
-  const said6 = [];
+  // (claude/stage2-batch8a-mends-and-box-asks-check-section18.md) and of the
+  // check of the second mends, M32 to M35
+  // (claude/stage2-batch8a-second-mends-check-section18.md).
+  //
+  // The Library grows every quarter, so this part fails only on what cannot
+  // move with it (M34): European and areas give no line E; movement gives no
+  // line A; EU, US, UK, far, Lega, PiS, NATO, labor and Rally keep theirs;
+  // SYRIZA gives no line G; Rep and Republican Party give none while AfD, PiS,
+  // FPÖ and AKP keep theirs (M32); and the reading of words, which no count
+  // decides (M19, M21, M29, M33, M35). UKIP is watched, not failed: its line
+  // rests on one work of the Library (Fable's check of batch 8b, M6), so it
+  // can go with that work though nothing is broken. The lists of 4 December 2026
+  // (8,032 works) are printed beside today's counts, and a list that has moved
+  // is named, never failed.
+  const said6 = [], moved = [];
   const kindsOf = (q) => A.lines(q, ctx);
   const one = (q, kind) => kindsOf(q).filter((l) => l.kind === kind)[0];
+  // the list of today beside the list of 4 December, and the words that left
+  // it or joined it
+  function beside(what, now, then) {
+    const gone = then.filter((x) => now.indexOf(x) < 0), came = now.filter((x) => then.indexOf(x) < 0);
+    if (gone.length) moved.push(`${what}: no longer ${gone.join(", ")}`);
+    if (came.length) moved.push(`${what}: now also ${came.join(", ")}`);
+    return `${now.length} (${then.length} on 4 December)`;
+  }
 
-  // M17: no line E from a word broken at a line's end; the 211 others keep theirs
-  ["European", "areas"].forEach((q) => { if (one(q, "E")) fail(`Part 6: ${q} still gives line E: ${one(q, "E").text} (M17)`); });
+  // M17: no line E from a word broken at a line's end
+  ["European", "areas"].forEach((q) => { if (one(q, "E")) fail(`Part 6: ${q} gives line E: ${one(q, "E").text} (M17)`); });
   const KEEP_E = ("abovementioned anamaria annamaria anticolonial anticommunism anticorporate anticorruption antidemocratic " +
     "antidiscrimination antielite antielitism antielitist antiestablishment antifederalist antifeminism antifeminist antigender " +
     "antigenderism antiglobalist antiglobalization antigovernment antiimmigrant antiimmigration antiinstitutional antiliberal antimedia " +
@@ -680,26 +725,26 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
     "subfields subnational substate subtext takeover technopopulism timepoints tradeoff twofold ultraconservative ultranationalist " +
     "underexamined underexplored understudied undertheorized voteshare wellbeing wideranging worldmaking worldview worldwide yearlong").split(" ");
   const noNames = Object.assign({}, ctx, { names: null });
-  const lostE = KEEP_E.filter((q) => !A.lines(q, noNames).some((l) => l.kind === "E"));
-  if (lostE.length) fail(`Part 6: ${lostE.length} joined words lost their line E: ${lostE.join(" ")} (M17)`);
-  said6.push(`M17 European and areas give no line E, the ${KEEP_E.length - lostE.length} other joined words keep theirs`);
+  const keptE = KEEP_E.filter((q) => A.lines(q, noNames).some((l) => l.kind === "E"));
+  said6.push(`M17 European and areas give no line E; of the joined words with line E on 4 December, ${beside("line E", keptE, KEEP_E)} keep it`);
 
   // M18: line A only where a word is found mostly inside other words
+  if (one("movement", "A")) fail(`Part 6: movement gives line A: ${one("movement", "A").text} (M18)`);
+  const lostA = ["EU", "US", "UK", "far", "Lega", "PiS", "NATO", "labor", "Rally"].filter((q) => !one(q, "A"));
+  if (lostA.length) fail(`Part 6: ${lostA.join(", ")} lost line A (M18)`);
   const vocab = [...ctx.words.vocab.entries()].map(([k, v]) => [k, Math.floor(v / 1048576)])
     .filter(([k]) => /^[a-z]+$/.test(k)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   const withA = (list) => list.filter((q) => A.lines(q, ctx).some((l) => l.kind === "A"));
   const longA = withA(vocab.filter(([k]) => k.length >= 5).slice(0, 600).map((x) => x[0]));
   const shortA = withA(vocab.filter(([k]) => k.length <= 4 && k.length >= 2).slice(0, 250).map((x) => x[0]));
-  const NINE = "present cross light position logic views special action though";
-  if (longA.join(" ") !== NINE) fail(`Part 6: of the 600 commonest words of five letters or more, line A shows for ${longA.length}: ${longA.join(" ")}, not ${NINE} (M18)`);
-  if (shortA.length !== 111) fail(`Part 6: of the 250 commonest words of two to four letters, line A shows for ${shortA.length}, not 111 (M18)`);
-  ["EU", "US", "UK", "far", "Lega", "PiS", "NATO", "labor", "Rally"].forEach((q) => { if (!one(q, "A")) fail(`Part 6: ${q} lost its line A (M18)`); });
-  const mv = A.lines("movement", ctx);
-  if (mv.some((l) => l.kind === "A")) fail(`Part 6: movement still gives line A (M18)`);
+  const NINE = "present cross light position logic views special action though".split(" ");
+  // a line A never names the word's own family (wherever present has one)
   const pr = one("present", "A");
   const prNamed = pr ? pr.text.slice("present also finds ".length, pr.text.indexOf(". With")).split(/, | and /) : [];
-  if (!pr || prNamed.some((x) => /^present/i.test(x))) fail(`Part 6: present's line A names its own family: ${pr && pr.text} (M18)`);
-  said6.push(`M18 line A on the 600 commonest words of five letters or more: ${longA.length} (${longA.join(", ")}); on the 250 commonest of two to four: ${shortA.length}; EU, US, UK, far, Lega, PiS, NATO, labor and Rally keep theirs`);
+  if (prNamed.some((x) => /^present/i.test(x))) fail(`Part 6: present's line A names its own family: ${pr.text} (M18)`);
+  said6.push(`M18 movement gives no line A; EU, US, UK, far, Lega, PiS, NATO, labor and Rally keep theirs. Line A on the 600 commonest words ` +
+    `of five letters or more: ${beside("line A of five letters or more", longA, NINE)} (${longA.join(", ")}); on the 250 commonest of two to four: ` +
+    `${shortA.length} (111 on 4 December)`);
 
   // M19: a run of or at one press
   const h3 = kindsOf("Hungary or Poland or Czechia"), h4 = kindsOf("Hungary or Poland or Czechia or Slovakia");
@@ -710,11 +755,14 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
   said6.push(`M19 ${h3.map((l) => l.text).join("")} ${h4.map((l) => l.text).join("")}`);
 
   // M20: line G never offers fewer works than the name typed finds
-  ["SYRIZA", "ANEL"].forEach((q) => { if (one(q, "G")) fail(`Part 6: ${q} still gives line G: ${one(q, "G").text} (M20)`); });
+  if (one("SYRIZA", "G")) fail(`Part 6: SYRIZA gives line G: ${one("SYRIZA", "G").text} (M20)`);
+  if (one("ANEL", "G")) moved.push(`ANEL now gives line G: ${one("ANEL", "G").text}`);
   const KEEP_G = "AKP APG AfD EKRE FPÖ FdI LDD LPF M5S MCG N-VA OVP PVV PiS Rep SVP UKIP".split(" ");
-  const lostG = KEEP_G.filter((q) => !one(q, "G"));
-  if (lostG.length) fail(`Part 6: ${lostG.join(", ")} lost line G (M20)`);
-  said6.push(`M20 SYRIZA and ANEL give no line G, the ${KEEP_G.length - lostG.length} other short names keep theirs`);
+  const keptG = KEEP_G.filter((q) => one(q, "G"));
+  // (APG, LDD, LPF, MCG, N-VA and Rep went on 5 December, by M32)
+  const lostG = KEEP_G.filter((q) => keptG.indexOf(q) < 0);
+  said6.push(`M20 SYRIZA gives no line G; of the ${KEEP_G.length} short names with line G on 4 December, ${keptG.length} keep it` +
+    (lostG.length ? ` (not ${lostG.join(", ")})` : ""));
 
   // M21: a minus of another dash, or before a quotation mark
   [["populism –europe", "populism NOT europe"], ["populism -\"far right\"", "populism NOT \"far right\""]].forEach(([q, press]) => {
@@ -724,32 +772,73 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
     if (got.length) said6.push(`M21 ${q}: ${got[0].text}`);
   });
 
-  // M25: a name written as two
+  // M25: a name written as two (printed: it rests on counts)
   const fn = one("Front National", "G");
+  said6.push(`M25 ${fn ? fn.text : "Front National gives no line G"}`);
   if (!fn || !/^Front National is also written National Front and Rassemblement National\. With all three names: [\d,]+ works\.$/.test(fn.text)) {
-    fail(`Part 6: Front National gives ${fn ? fn.text : "no line G"} (M25)`);
-  } else said6.push(`M25 ${fn.text}`);
-  ["Democratic Party", "Centre Party", "Green Party"].forEach((q) => { if (one(q, "G")) fail(`Part 6: ${q} gives line G: ${one(q, "G").text} (M25)`); });
+    moved.push(`Front National: ${fn ? fn.text : "no line G"}`);
+  }
+  ["Democratic Party", "Centre Party", "Green Party"].forEach((q) => { if (one(q, "G")) moved.push(`${q} now gives line G: ${one(q, "G").text}`); });
 
-  // M26: UN in capitals in 13 works is pressed with exact:
+  // M26: UN, in capitals in 13 works on 4 December, pressed with exact:
   const un = one("UN", "A"), eur = A.lines("EUROPE", ctx).filter((l) => l.kind === "A")[0];
-  if (!un || un.press.search !== "exact:UN") fail(`Part 6: UN is pressed as ${un && un.press.search}, not exact:UN (M26)`);
-  if (eur && eur.press.search !== "\"EUROPE\"") fail(`Part 6: EUROPE is pressed as ${eur.press.search} (M26)`);
+  if (!un || un.press.search !== "exact:UN") moved.push(`UN is pressed as ${un ? un.press.search : "no line A"}, not exact:UN`);
+  if (eur && eur.press.search !== "\"EUROPE\"") moved.push(`EUROPE is pressed as ${eur.press.search}`);
   if (un) said6.push(`M26 ${un.text}`);
 
-  // M28: labor asks about labour; the five-letter words that ask are true twins
+  // M28: labor asks about labour; the five-letter words that ask
   const lab = one("labor", "C");
-  if (!lab || !/^Also written labour, in [\d,]+ more works\.$/.test(lab.text)) fail(`Part 6: labor gives ${lab ? lab.text : "no line C"} (M28)`);
+  if (!lab || !/^Also written labour, in [\d,]+ more works\.$/.test(lab.text)) moved.push(`labor gives ${lab ? lab.text : "no line C"}`);
   const fiveC = vocab.filter(([k]) => k.length === 5 && /or|our/.test(k)).map((x) => x[0])
     .filter((q) => A.lines(q, noNames).some((l) => l.kind === "C")).sort();
-  if (fiveC.join(" ") !== "color favor humor labor rigor") fail(`Part 6: the five-letter words that give line C are ${fiveC.join(" ")} (M28)`);
-  said6.push(`M28 ${lab ? lab.text : ""} Five-letter words with line C: ${fiveC.join(", ")}`);
+  said6.push(`M28 ${lab ? lab.text : ""} Five-letter words with line C: ${beside("line C of five letters", fiveC, "color favor humor labor rigor".split(" "))} (${fiveC.join(", ")})`);
 
   // M29: Hungary and Poland
   const hp = kindsOf("Hungary and Poland");
   if (!hp.length || hp[0].kind !== "F" || hp[0].press.search !== "Poland") fail(`Part 6: Hungary and Poland is pressed as ${hp.length && JSON.stringify(hp[0].press.search)} (M29)`);
 
+  // M32: a short name needs three works that write it exactly so
+  ["Republican Party", "Rep"].forEach((q) => { if (one(q, "G")) fail(`Part 6: ${q} gives line G: ${one(q, "G").text} (M32)`); });
+  // AfD, PiS, FPÖ and AKP rest on 23 works or more each and cannot go by the
+  // Library's own movement. UKIP is written United Kingdom Independence Party
+  // "in 1 more work": with one work in twenty taken out by chance its line
+  // went, and the test failed though nothing was broken (Fable's check of
+  // batch 8b, M6). It is named when it moves, with the list of M20 above.
+  const lostG32 = ["AfD", "PiS", "FPÖ", "AKP"].filter((q) => !one(q, "G"));
+  if (lostG32.length) fail(`Part 6: ${lostG32.join(", ")} lost line G (M32)`);
+  const ukip = one("UKIP", "G");
+  if (!ukip) moved.push("line G: no longer UKIP, which rested on one work");
+  said6.push("M32 Republican Party and Rep give no line G; AfD, PiS, FPÖ and AKP keep theirs" + (ukip ? "; UKIP keeps its line (" + ukip.text + ")" : ""));
+
+  // M33: a dash inside a word reads as the hyphen
+  const rw = one("right-wing", "E");
+  ["right–wing", "right—wing", "right‑wing"].forEach((q) => {
+    const l = one(q, "E");
+    if (!rw || !l || l.text !== rw.text || l.press.search !== rw.press.search) {
+      fail(`Part 6: ${q} gives ${l ? JSON.stringify(l.text) + ", pressed as " + l.press.search : "no line E"}, not the line of right-wing, ${rw && rw.text} (M33)`);
+    }
+  });
+  if (rw) said6.push(`M33 right–wing, right—wing and right‑wing: ${rw.text}`);
+
+  // M35: the lines stop being worked out once two are found. Counted by the
+  // searches read, which no busy machine changes; the times are printed.
+  let reads = 0;
+  const read0 = S.read;
+  S.read = function () { reads++; return read0.apply(this, arguments); };
+  const measure = (q) => {
+    reads = 0;
+    const c = Object.assign({}, ctx, { cache: {} }), t = Date.now(), got = A.lines(q, c);
+    return { got, ms: Date.now() - t, reads };
+  };
+  const two = measure("EU US"), twelve = measure("EU US UK far de re al he en le la se");
+  S.read = read0;
+  if (twelve.got.length !== 2 || twelve.reads > two.reads + 2) {
+    fail(`Part 6: twelve short words read ${twelve.reads} searches, two words ${two.reads} (M35): ${twelve.got.map((l) => l.kind + " " + l.text).join(" | ")}`);
+  }
+  said6.push(`M35 EU US: ${two.reads} searches read, ${two.ms} ms; EU US UK far de re al he en le la se: ${twelve.reads} searches read, ${twelve.ms} ms`);
+
   console.log(`Part 6, on the whole Library: ${said6.map((x) => x.replace(/\.$/, "")).join(". ")}.`);
+  console.log(moved.length ? `Part 6, moved since 4 December (printed, not failed): ${moved.join("; ")}.` : "Part 6: no list has moved since 4 December.");
 } else {
   console.log("Part 5: the Library's files or names.json are not here, so not on the whole Library.");
 }
@@ -776,7 +865,12 @@ const SECOND = [
   [10, "YOND rises."], [120, "yond stays."], [200, "Beyondish ways."],
   [9, "WEMB rises."], [120, "wemb stays."], [200, "Awembish ways."],
   // M27: a word that stands only in DOIs
-  [3, "KVO rises."], [20, "Akvorn ways."]
+  [3, "KVO rises."], [20, "Akvorn ways."],
+  // M32: a short name written exactly so in 2 works is no name; in 3 it is
+  [2, "ZVQ won.", ["country:spain"]], [3, "Zany Velvet Quorum won.", ["country:spain"]],
+  [3, "YVQ won.", ["country:spain"]], [3, "Yellow Velvet Quorum won.", ["country:spain"]],
+  // M35: twelve words held together in 43 works, two of them alone in 3
+  [40, "Zqa zqb zqc zqd zqe zqf zqg zqh zqi zqj zqk zql."], [3, "Qa qb zqc zqd zqe zqf zqg zqh zqi zqj zqk zql."]
 ];
 const SW = worksOf(SECOND, "S");
 for (let i = 0; i < 60; i++) {
@@ -785,7 +879,8 @@ for (let i = 0; i < 60; i++) {
 }
 const SWORKS = prepared(SW, LABEL);
 const SNAMES = { places: [], parties: [
-  { c: "country:spain", short: "QZR", names: ["Quiz Rally Party"] }, { c: "country:spain", short: "WQX", names: ["Wide Quiet Union"] }] };
+  { c: "country:spain", short: "QZR", names: ["Quiz Rally Party"] }, { c: "country:spain", short: "WQX", names: ["Wide Quiet Union"] },
+  { c: "country:spain", short: "ZVQ", names: ["Zany Velvet Quorum"] }, { c: "country:spain", short: "YVQ", names: ["Yellow Velvet Quorum"] }] };
 const S2 = context(SWORKS, SNAMES);
 const SMALL = [
   ["glorpan", [], "M17"],
@@ -798,7 +893,11 @@ const SMALL = [
   ["WQX", [["G", "WQX is also written Wide Quiet Union, in 3 more works."]], "M20"],
   ["YOND", [["A", "YOND also finds Beyondish. With only the word YOND: 10 works."]], "M26"],
   ["WEMB", [["A", "WEMB also finds Awembish. With only the word WEMB: 129 works."]], "M26"],
-  ["KVO", [["A", "KVO also finds Akvorn. With only the word KVO: 3 works."]], "M27"]
+  ["KVO", [["A", "KVO also finds Akvorn. With only the word KVO: 3 works."]], "M27"],
+  ["ZVQ", [], "M32"],
+  ["Zany Velvet Quorum", [], "M32"],
+  ["YVQ", [["G", "YVQ is also written Yellow Velvet Quorum, in 3 more works."]], "M32"],
+  ["Yellow Velvet Quorum", [["G", "Yellow Velvet Quorum is also written YVQ, in 3 more works."]], "M32"]
 ];
 for (const [q, want, mend] of SMALL) {
   const got = A.lines(q, S2);
@@ -821,6 +920,24 @@ if (!wemb || wemb.press.search !== "\"WEMB\"") fail(`Part 6: WEMB, in capitals i
   if (!got.length || got[0].kind !== "H") fail(`Part 6: ${q} gives no NOT line (M21)`);
   if (got.some((l) => l.kind === "F")) fail(`Part 6: ${q} reads a word with a minus as a place (M21)`);
 });
+
+// M33: the press of a word typed with an en dash is the press of the hyphen
+const rwEn = A.lines("right\u2013wing", FCTX)[0], rwHy = A.lines("right-wing", FCTX)[0];
+if (!rwEn || !rwHy || rwEn.press.search !== rwHy.press.search) fail(`Part 6: right\u2013wing is pressed as ${rwEn && rwEn.press.search}, right-wing as ${rwHy && rwHy.press.search} (M33)`);
+
+// M35: the lines stop being worked out once two are found. Counted by the
+// searches that search.js reads, which no busy machine changes.
+let reads6 = 0;
+const read6 = S.read;
+S.read = function () { reads6++; return read6.apply(this, arguments); };
+const readsOf = (q) => { reads6 = 0; const got = A.lines(q, Object.assign({}, S2, { cache: {} })); return { got, reads: reads6 }; };
+const q2 = readsOf("qa qb"), q12 = readsOf("qa qb qc qd qe qf qg qh qi qj qk ql");
+S.read = read6;
+const said2 = q2.got.map((l) => l.kind + " " + l.text).join(" | "), said12 = q12.got.map((l) => l.kind + " " + l.text).join(" | ");
+if (said2 !== "A qa also finds Zqa. With only the word qa: 3 works. | A qb also finds zqb. With only the word qb: 3 works." || said12 !== said2) {
+  fail(`Part 6: qa qb gives ${said2}; the twelve words give ${said12} (M35)`);
+}
+if (q12.reads > q2.reads + 2) fail(`Part 6: twelve words read ${q12.reads} searches, two words ${q2.reads}: the lines are still worked out after two are found (M35)`);
 
 // M23: up to 12 words and phrases
 const words12 = ["EU"].concat(Array(11).fill("populism")).join(" "), words13 = words12 + " populism";
@@ -847,8 +964,9 @@ const codeLines = askSrc.split("\n").filter((x) => !/^\s*(\/\/|\*|\/\*)/.test(x)
 const oddLines = codeLines.filter((x) => /[^\x00-\x7f]/.test(x));
 if (oddLines.length) fail(`Part 6: ask.js writes letters outside plain ASCII as they are in ${oddLines.length} lines: ${oddLines.map((x) => x.trim().slice(0, 60)).join(" | ")} (M31)`);
 
-console.log(`Part 6, on small Libraries: ${SMALL.length} searches for M17, M18, M20, M26 and M27, each with its line or none; M19 and M21 on the Library of Part 1; ` +
-  "a search of 13 words asks nothing (M23); an \"and\" at the edge goes with the name (M29); ask.js writes codes in its patterns (M31).");
+console.log(`Part 6, on small Libraries: ${SMALL.length} searches for M17, M18, M20, M26, M27 and M32, each with its line or none; M19, M21 and M33 on the Library of Part 1; ` +
+  "a search of 13 words asks nothing (M23); an \"and\" at the edge goes with the name (M29); ask.js writes codes in its patterns (M31); " +
+  `twelve words held together read ${q12.reads} searches and two read ${q2.reads}, with the same two lines (M35).`);
 
 if (failures) { console.log(`${failures} failure${failures === 1 ? "" : "s"}.`); process.exit(1); }
 console.log("All pass.");

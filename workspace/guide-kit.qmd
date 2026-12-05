@@ -1,0 +1,38 @@
+---
+title: "Write-Up Kit"
+description: "How to make a Word file of what your project holds, and a folder ready to deposit at Zenodo."
+page-layout: article
+body-classes: pv-data
+google-scholar: false
+citation: false
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
+# One short page for the tool of stage 2, batch 8b, Part E (master plan,
+# section 18). It is open to everyone, like the guide of the Workspace.
+---
+
+::: {.pv-prose}
+The Write-Up Kit puts what your project holds into files you can use in a paper and deposit with it.
+
+## Make It
+
+Open a project and press **Make the Write-Up Kit**. The kit is made in your browser, and nothing is sent anywhere.
+
+## The Word File
+
+It holds only what the Workspace holds for the project. That can be the methods paragraph and the Research Log, the Review Flow Figure, the agreement scores where two screened, the searches as you typed them, the criteria, the reasons for exclusion with their counts, the included works and your codebook. A part the project does not have is left out, never filled.
+
+## The Kit for Deposit
+
+One zip file holds the Word file, the figure as PNG and SVG, the included works as CSV and BibTeX, the decisions and the codebook as CSV, the searches as text, and a README that names each file. Every file says how to cite Populi*Verse*.
+
+Your passages stay out of the kit, since they are other authors' words. One tick adds them, if you have the right to deposit them.
+
+## Deposit It
+
+Sign in at Zenodo and press New Upload. Add the files and give your own name as the creator. Describe it, choose a licence and publish. Zenodo gives it a DOI.
+:::
+
+::: {.pv-guide-open}
+[Open the Tool](tools.html?tool=kit)
+:::

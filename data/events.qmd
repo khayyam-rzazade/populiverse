@@ -11,6 +11,7 @@ citation: false
 # charts without any outside library, so it loads no vendor file.
 resources:
   - pv-data.js
+  - pv-get.js
   - events.js
   - events.csv
   - monitor.json
@@ -32,6 +33,7 @@ Filter the items, see them by month or by kind of news, download what you see, a
   </noscript>
 </div>
 <script src="pv-data.js" defer></script>
+<script src="pv-get.js" defer></script>
 <script src="events.js" defer></script>
 ```
 

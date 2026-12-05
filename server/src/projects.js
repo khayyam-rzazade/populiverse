@@ -222,6 +222,8 @@ export const projects = {
       env.DB.prepare("UPDATE draft SET project_id = NULL WHERE user_id = ? AND project_id = ?").bind(who.userId, p.id),
       // Its screening stays too, loose, with its log (batch 6, Part B).
       env.DB.prepare("UPDATE screening SET project_id = NULL WHERE user_id = ? AND project_id = ?").bind(who.userId, p.id),
+      // Its codebook stays too, loose, under the project's title (batch 8b, Part D).
+      env.DB.prepare("UPDATE codebook SET project_id = NULL, title = ? WHERE user_id = ? AND project_id = ?").bind(p.title, who.userId, p.id),
       env.DB.prepare("DELETE FROM project_thing WHERE user_id = ? AND project_id = ?").bind(who.userId, p.id),
       env.DB.prepare("DELETE FROM project WHERE id = ? AND user_id = ?").bind(p.id, who.userId)
     ]);

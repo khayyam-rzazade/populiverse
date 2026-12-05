@@ -10,6 +10,7 @@ import { json, readBody, now, like, webAddress, inGroups } from "./util.js";
 import { LIMITS } from "./lists.js";
 import { forgetScreenRows } from "./screen.js";
 import { forgetBringRows } from "./bring.js";
+import { forgetExcerptRows } from "./excerpts.js";
 
 const KINDS = ["work", "item", "actor", "country", "chart"];
 const IS_KIND = new Set(KINDS);
@@ -631,6 +632,8 @@ export function forgetRows(db, id) {
     ...forgetScreenRows(db, id),
     // Find It at My Library and Bring Your Own Library (batch 8, Parts B and C).
     ...forgetBringRows(db, id),
+    // Your Own Excerpts (batch 8b, Part D).
+    ...forgetExcerptRows(db, id),
     db.prepare("DELETE FROM mark WHERE user_id = ?").bind(id),
     db.prepare("DELETE FROM tag WHERE user_id = ?").bind(id),
     db.prepare("DELETE FROM note WHERE user_id = ?").bind(id),

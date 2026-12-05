@@ -1,0 +1,30 @@
+---
+title: "Get This in R, Python or Stata"
+description: "How to load what you see on PopuliVerse into R, Python or Stata."
+page-layout: article
+body-classes: pv-data
+google-scholar: false
+citation: false
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
+# One short page for the open exports of stage 2, batch 8b, Part F (master
+# plan, section 18). It is open to everyone, like the guide of the Workspace.
+---
+
+::: {.pv-prose}
+**Get This in R, Python or Stata** stands under a view of the Library, under each chart of the Data pages, on your shelf, on a screening and under the count table of your excerpts. It gives a short script that loads the same rows you see. Copy it or download it.
+
+## What Each Script Reads
+
+For a view of the Library, the R and Python scripts read the Library's own public file and keep the works of your view, which the script lists itself. Everywhere else, and in Stata always, the script reads the CSV file you download beside it. Keep the two in one folder.
+
+## What Each Script Says
+
+Each script names the day, the number of rows the page showed, what the rows are and how to cite them. At the end it counts the rows it loaded, so you can see that they are the same.
+
+R uses base R, and jsonlite for the Library's file. Python uses pandas. Stata uses import delimited.
+
+## The Library's Tags
+
+The works come with their reference, DOI, year, journal and type. The Library's topic, approach, region and method tags stay out of every script and file.
+:::

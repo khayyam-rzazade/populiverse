@@ -161,7 +161,7 @@ The Workspace is your own place on Populi*Verse*.
 ```
 
 ::: {.pv-prose}
-Two short guides for two more tools: [Bring Your Own Library](guide-bring.qmd) and [Find It at My Library](guide-find-it.qmd).
+Short guides for more tools: [Bring Your Own Library](guide-bring.qmd), [Find It at My Library](guide-find-it.qmd), [Excerpts](guide-excerpts.qmd), the [Write-Up Kit](guide-kit.qmd) and [Get This in R, Python or Stata](guide-get.qmd).
 :::
 
 ::: {.pv-guide-open}

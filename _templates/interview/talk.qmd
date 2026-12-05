@@ -1,0 +1,108 @@
+---
+# ============================================================================
+# PopuliVerse Talks: one Talk.
+#
+# This first part, between the two lines of dashes, is the HEADER: the facts
+# about the Talk. The TEXT of the Talk starts below it.
+#
+# HOW TO START A NEW TALK
+#   1. Make a folder in interviews/talks named after the number and the guest,
+#      with "-draft" at the end, for example  1-manucci-draft
+#   2. Put a copy of this file into it, named  index.qmd
+#   3. Fill in the header and the text.
+#   While the folder's name ends in "-draft", GitHub cannot see the Talk. On
+#   publication day, take "-draft" away from the folder's name.
+#
+# THE TEXT has five parts, always in this order, each under a heading with two
+# # signs. The site writes the five headings itself, in its own fixed words, so
+# what is typed in a heading with two # signs does not matter. The same holds
+# for the three questions asked of everyone and for the last question: the
+# site writes their words. Only the questions under "The Talk" are typed here.
+#
+# In the header, change only what stands to the right of a colon.
+# ============================================================================
+
+title: "[The Title of the Talk]"
+description: "[One line on what this Talk is about, for the list of Talks.]"
+
+talk: "1"                                   # the number of the Talk
+guest: "[Guest Name]"
+guest-line: "[Position] at [University]"    # one line, as the guest wants it
+guest-orcid: ""                             # the guest's ORCID iD, if they give one
+
+# ---- ON PUBLICATION DAY: fill in these two lines, between the quotation marks.
+date: ""                  # the day of publication, as year-month-day
+doi: ""                   # the DOI reserved at Zenodo
+
+# ---- THE CARD: four facts kept for the later study of the Talks. They are
+#      never shown on the page or in the PDF.
+card:
+  region-studied: ""      # the region or country the guest mostly studies
+  approach: ""            # the approach to populism the guest works with
+  career-stage: ""        # for example: PhD researcher, postdoc, professor
+  format: ""              # written or spoken
+
+# ---- THE PDF: its name appears twice below. Change the number in both.
+pdf: "populiverse-talks-1.pdf"
+
+# ---- Leave these lines as they are.
+body-classes: pv-interview pv-talk
+format:
+  html: default
+  typst:
+    output-file: "populiverse-talks-1.pdf"
+    template-partials:
+      - ../../../_templates/interview/typst-template.typ
+      - ../../../_templates/interview/typst-show.typ
+    font-paths: ../../../_templates/fonts
+---
+
+## How This Talk Came About
+
+[A few lines by the editor on how this Talk happened. How he met the guest, how he invited them and why. The guest reads these lines before the Talk is published.]
+
+## The Talk
+
+### [First question on the guest's topic?]
+
+[The guest's answer.]
+
+### [Second question?]
+
+[The guest's answer.]
+
+### [Third question?]
+
+[The guest's answer.]
+
+### [Fourth question?]
+
+[The guest's answer.]
+
+### [Fifth question?]
+
+[The guest's answer.]
+
+## Three Questions for Everyone
+
+### What have you changed your mind about?
+
+[The guest's answer.]
+
+### Where do you disagree with most of the field?
+
+[The guest's answer.]
+
+### What should someone start studying tomorrow?
+
+[The guest's answer.]
+
+## One Last Question
+
+### Populism in one sentence?
+
+[The guest's one sentence.]
+
+## About the Guest
+
+[The guest's own short bio, in one paragraph, as they wrote it.]

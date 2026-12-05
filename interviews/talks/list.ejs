@@ -1,0 +1,22 @@
+```{=html}
+<%
+// The list of Talks on the Talks page: one card for each Talk, with its
+// number, its title, its guest and one line on what it is about. All of it
+// comes from the Talk's own header ("talk", "title", "guest", "description").
+// In this kind of template the tag with a hyphen writes plain text safely.
+const plain = (s) => String(s == null ? "" : s).replace(/<[^>]*>/g, "");
+%>
+<% if (items.length > 0) { %>
+<div class="pv-iv-list">
+<% for (const item of items) { %>
+<a class="pv-iv-item quarto-post" href="<%- item.path %>">
+<span class="pv-iv-item-no">Talk No. <%- plain(item.talk) %></span>
+<span class="pv-iv-item-title"><%- plain(item.title) %></span>
+<span class="pv-iv-item-who">with <%- plain(item.guest) %></span>
+<span class="pv-iv-item-desc"><%- plain(item.description) %></span>
+<span class="pv-iv-item-more">Read the Talk</span>
+</a>
+<% } %>
+</div>
+<% } %>
+```

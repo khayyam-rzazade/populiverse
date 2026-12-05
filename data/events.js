@@ -277,6 +277,7 @@
     PV.figureMaker(ui.tools, hasPicture ? figure : null);
     ui.tools.appendChild(tool("Copy the link to this view", function (b) { PV.copy(window.location.href, b); }));
     ui.tools.appendChild(tool("Copy the citation", function (b) { PV.copy(PV.citation(TITLE, URL), b); }));
+    if (PV.getThis) PV.getThis(ui.tools, getSpec);
     draw();
   }
 
@@ -534,7 +535,8 @@
     return bits.length ? " (" + bits.join("; ") + ")" : "";
   }
 
-  function csv() {
+  // The items of the view, the rows of the CSV (the head first).
+  function csvRows() {
     var rows = [["issue", "item", "date", "date_end", "date_precision", "type", "family", "countries", "country_codes",
       "actors", "item_kind", "heading", "link"]];
     list.slice().sort(byDate).forEach(function (e) {
@@ -542,8 +544,24 @@
         e.lands.join("; "), e.iso.join("; "), e.names.join("; "), e.k === "entry" ? "one-line entry" : "full item",
         heading(e), SITE + "monitor/" + e.folder + "/#item-" + e.n]);
     });
+    return rows;
+  }
+
+  function csv() {
+    var rows = csvRows();
     rows.push([], [filterLine()], [stamp() + " The whole dataset: " + SITE + "data/events.csv"], [PV.citation(TITLE, URL)]);
     PV.save.csv("populiverse-monitor-events-selection.csv", rows);
+  }
+
+  // Get This in R, Python or Stata (batch 8b, F1): the items of the view.
+  function getSpec() {
+    var rows = csvRows();
+    return {
+      what: TITLE + ", the items of the view.", count: rows.length - 1, unit: ["item", "items"],
+      file: "populiverse-monitor-events", head: rows[0], rows: rows.slice(1),
+      lines: [filterLine(), stamp() + " The whole dataset: " + SITE + "data/events.csv", "The view: " + window.location.href.split("#")[0]],
+      cite: PV.citation(TITLE, URL)
+    };
   }
 
   function figure() {

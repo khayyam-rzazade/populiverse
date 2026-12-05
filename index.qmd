@@ -28,6 +28,16 @@ include-in-header:
     </script>
 page-layout: full
 anchor-sections: false
+# The look of the Interviews part of this page (the two coloured doors).
+# A part of this page that carries the mark "pv-iv-when-open" is about the
+# Interviews section. While the section is closed, the live site leaves such a
+# part out (scripts/finish_site.py, point 5). The preview on this computer
+# always shows it.
+css: interviews/interviews.css
+# The picture shown when a link to this page is shared stays the card of the
+# site. Without this line Quarto would take the first drawing on the page.
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
 listing:
   # The cover of the Monitor on this page: its number and its month are read
   # from the newest issue, so nothing is typed here when a new issue comes out.
@@ -175,6 +185,46 @@ The first issue, 2026/1, is planned for December 2026.
 :::
 
 [All issues, and how to write for Commentary](commentary/index.qmd)
+:::
+
+:::
+
+::: {.pv-section .pv-iv-home .pv-iv-when-open}
+
+::: {.pv-section-intro}
+## Interviews
+
+Two places to hear people speak about populism.
+:::
+
+::: {.pv-iv-doors}
+
+::: {.pv-iv-door .pv-iv-talks}
+::: {.pv-iv-door-art}
+![](interviews/art-talks.svg){fig-alt="Two speech bubbles"}
+:::
+::: {.pv-iv-door-text}
+### PopuliVerse Talks
+
+The editor talks to scholars of populism about their work, one scholar at a time. Every guest also answers the same three questions, and one more to close.
+
+[Read the Talks](interviews/talks/index.qmd){.pv-button}
+:::
+:::
+
+::: {.pv-iv-door .pv-iv-field}
+::: {.pv-iv-door-art}
+![](interviews/art-field.svg){fig-alt="A page of an interview with a place marked on it"}
+:::
+::: {.pv-iv-door-text}
+### Field Interviews
+
+Scholars publish the interviews they did for their research. Each one has its own page, a PDF and a DOI, and links to the paper it was done for.
+
+[Open Field Interviews](interviews/field/index.qmd){.pv-button}
+:::
+:::
+
 :::
 
 :::

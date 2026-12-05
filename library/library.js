@@ -124,7 +124,8 @@
 
   function nameOf(tag) { return label[tag] || idOf(tag); }
 
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  // A number of works is written with its comma, 8,032 (batch 8b, Part H).
+  function plural(n, one, many) { return thousands(n) + " " + (n === 1 ? one : many); }
 
   // The folding of what the search box looks in: fold() with the look-alike
   // marks levelled (search.js, M13), so that a mark typed one way finds it
@@ -1010,6 +1011,7 @@
     ui.tools = el("div", { class: "pv-lib-tools" }, [ui.bib, ui.csv, ui.share]);
     findItButton();
     screenButton();
+    getButton();
     ui.status = el("span", { class: "pv-lib-offscreen", role: "status", "aria-live": "polite" });
     ui.list = el("ol", { class: "pv-lib-list" });
     ui.more = el("button", { type: "button", class: "pv-lib-more", onclick: function () { shown += PAGE_SIZE; refresh(false); } });
@@ -1103,6 +1105,58 @@
     if (state.nameTerm) out.push("Name: " + state.name);
     if (state.surnameTerm) out.push("Surname: " + state.surname);
     return out.join("; ");
+  }
+
+  // Get This in R, Python or Stata (batch 8b, Parts F1 and F2): a script that
+  // reads the Library's own file and keeps the works of this view, which it
+  // lists itself, with their reference, DOI, year, journal and type. The
+  // Library's tags stay out of the script and of its CSV. With a search on,
+  // the abstracts are loaded first, so that the count is the one the reader
+  // sees.
+  function getButton() {
+    if (!window.PVGet) return;
+    ui.tools.appendChild(window.PVGet.button(function () {
+      return new Promise(function (done) {
+        var go = function () { done(getSpec()); };
+        if (state.q && (textState === "idle" || textState === "loading")) { whenText(go); needText(); } else go();
+      });
+    }, { after: ui.tools }));
+  }
+
+  function getSpec() {
+    var list = current();
+    var all = list.length === works.length && !activeCount();
+    var lines = [];
+    if (state.q) lines.push("Typed in the box: " + state.q);
+    var f = filtersInWords();
+    if (f) lines.push("Filters: " + f);
+    lines.push("The view: " + window.location.href.split("#")[0]);
+    if (typeof meta.count === "number") lines.push("The Library held " + thousands(meta.count) + " works, updated " + longDate(meta.updated) + ".");
+    return {
+      what: all ? "The whole PopuliVerse Library." : "A view of the PopuliVerse Library.",
+      count: list.length, unit: ["work", "works"], file: "populiverse-library",
+      lines: lines,
+      cite: "Rzazade, Khayyam, ed. 2026–. PopuliVerse Library. https://populiverse.com/library/. Accessed " + longDate(today()) + ".",
+      library: all ? "all" : list.map(function (w) { return String(w.e.id); }),
+      head: ["id", "reference", "doi", "year", "journal", "type"],
+      rows: list.map(function (w) {
+        return [String(w.e.id), scriptWords(w.e.citation), w.e.doi || "", w.e.year || "", w.e.container || "", String(w.e.type || "").replace(/^type:/, "")];
+      })
+    };
+  }
+
+  // A reference as the R and Python scripts of Get This make it from the
+  // Library's own file: the marks of italics taken out and its three codes
+  // read, nothing else touched. So the CSV beside the Stata script holds the
+  // same words, sign for sign, as R and Python load (Fable's check of 8b, M3).
+  function scriptWords(html) {
+    return String(html || "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  }
+
+  function longDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    return m ? Number(m[3]) + " " + months[Number(m[2]) - 1] + " " + m[1] : "";
   }
 
   function screenButton() {
@@ -1342,7 +1396,7 @@
       var on = state.sel[o.key].has(o.value);
       o.box.checked = on;
       o.box.disabled = n === 0 && !on;
-      if (o.shown !== n) { o.shown = n; o.count.textContent = n; }
+      if (o.shown !== n) { o.shown = n; o.count.textContent = thousands(n); }
       o.row.classList.toggle("is-empty", n === 0 && !on);
     });
     // the two long lists are narrowed after the counts, not before
@@ -1364,7 +1418,7 @@
     var active = activeCount();
     ui.count.textContent = list.length === works.length
       ? plural(works.length, "work", "works")
-      : list.length + " of " + plural(works.length, "work", "works");
+      : thousands(list.length) + " of " + plural(works.length, "work", "works");
     ui.clear.hidden = active === 0;
     ui.tools.hidden = list.length === 0;
     ui.pending.hidden = !(state.q && (textState === "idle" || textState === "loading"));

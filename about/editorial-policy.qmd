@@ -2,11 +2,19 @@
 title: "Editorial Policy"
 description: "How PopuliVerse handles sources, review, originality, AI, corrections and the right of reply."
 toc: true
+# A part of this page that carries the mark "pv-iv-when-open" is about the
+# Interviews section. While the section is closed, the live site leaves such a
+# part out (scripts/finish_site.py, point 5). The preview on this computer
+# always shows it.
 ---
 
 ## Voice
 
 PopuliVerse is neutral and sourced. The Monitor describes what happened. It does not particularly analyse or judge. Commentary pieces carry the views of their authors, and say so explicitly. PopuliVerse itself does not advocate. Populism is the object of study, never the target.
+
+::: {.pv-iv-when-open}
+A PopuliVerse Talk carries the views of its guest. A Field Interview carries the views of the person interviewed, and publishing it does not mean that PopuliVerse agrees with it.
+:::
 
 ## Sources
 
@@ -15,6 +23,10 @@ Every factual claim in the Monitor links to its source. Quotations are short. Lo
 ## Review
 
 The editor decides what goes into the Monitor and answers for every issue. Commentary pieces are reviewed by the editor. Nothing on PopuliVerse is peer-reviewed, and nothing is called so.
+
+::: {.pv-iv-when-open}
+The editor checks every Field Interview against [six short rules](../interviews/field/index.qmd#the-six-rules) before it is published. Consent is a matter between the author and the interviewee, and an interview is taken down if the interviewee asks.
+:::
 
 ## How It Is Run
 
@@ -32,6 +44,10 @@ PopuliVerse is made with the help of an AI assistant. The editor reads every wor
 
 Every Monitor issue and every Commentary piece is published as a web page and as a typeset PDF. The PDF is the version of record. Citations use its page numbers, and the web page shows the same numbers in the margin. Each issue and each piece has its own DOI, registered through Zenodo.
 
+::: {.pv-iv-when-open}
+Every Talk and every Field Interview is published in the same way, as a web page and as a PDF with its own DOI.
+:::
+
 ## Corrections
 
 A published PDF is never changed silently. A correction is published as a new version at Zenodo, with a note on the web page.
@@ -45,6 +61,10 @@ A person or party discussed in an issue may ask for a short reply. The editor de
 ## Licence
 
 The Monitor and Commentary are published under CC BY 4.0. See the [licence page](../legal/licence.qmd).
+
+::: {.pv-iv-when-open}
+PopuliVerse Talks and Field Interviews are published under CC BY 4.0 too.
+:::
 
 ## What PopuliVerse Does Not Do
 

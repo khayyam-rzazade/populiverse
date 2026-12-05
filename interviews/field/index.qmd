@@ -1,0 +1,86 @@
+---
+title: "Field Interviews"
+description: "A place where scholars publish the interviews they did for their research on populism."
+# This page is the list of interviews, not an interview, so the interview settings are switched off here.
+google-scholar: false
+citation: false
+toc: false
+body-classes: pv-iv-field
+listing:
+  id: interviews
+  contents: "*/*.qmd"
+  sort: "date desc"
+  # Each interview is shown as a card with its number, its title, who did it
+  # and who was interviewed. The file list.ejs, next to this page, draws the list.
+  template: list.ejs
+---
+
+::: {.pv-iv-banner}
+You did interviews for your research. Here is a place to publish them.
+
+![](../art-field-light.svg){fig-alt="A page of an interview with a place marked on it"}
+:::
+
+Many papers on populism rest on interviews. Most of those interviews are never published. Field Interviews gives them a place. Each interview gets its own page, a PDF and a DOI, so that others can read it and cite it.
+
+## Interviews
+
+::: {#interviews}
+:::
+
+::: {.pv-pending}
+No interview is published yet. Yours could be the first.
+:::
+
+## Who Can Send One
+
+PhD holders and PhD researchers, with their affiliation stated. The editor decides what is published.
+
+## The Six Rules
+
+::: {.pv-iv-rules}
+- It is about populism and fits at least one tag of the [Library](../../library/index.qmd).
+- It is published here first.
+- The interviewer is named. The interviewee is named too or, where you promised anonymity, described. For example "Party official, Italy, 2027".
+- Your questions are shown, so that it reads as an interview.
+- It opens with a short note on who, when, where and why.
+- You say if you have any tie to the interviewee or to their party.
+:::
+
+The editor checks these six points. An interview that misses one is not published. Neither is hate speech or a call to violence.
+
+## Language
+
+English, or an English translation with the original text attached.
+
+## What You Confirm
+
+::: {.pv-iv-ticks}
+- The interviewee agreed to the interview being published in this form.
+- You have the right to publish the text.
+- If the English is your translation, you stand behind it.
+:::
+
+Consent stays between you and the interviewee. An interview is taken down if the interviewee asks.
+
+## How an Interview Is Published
+
+As a web page and as a PDF, with its own DOI, under a [CC BY 4.0 licence](../../legal/licence.qmd). You keep the copyright. The page links to the paper the interview was done for, and to that paper in the Library if it is there. The editor gives the interview the tags of the Library and you confirm them. The views are the interviewee's own. It costs nothing.
+
+## Send Your Interview
+
+::: {.pv-iv-submit}
+Send it to the editor: editor@populiverse.com
+
+Please include your name, position and affiliation. The interview as a file. The original text if the English is a translation. The paper it was done for, or a line saying that the paper is in progress. And the three confirmations above.
+:::
+
+<!-- THE FORM. When the Tally form for Field Interviews is ready, the line
+     below takes the place of this note, with the address of the form in it:
+
+[Open the submission form](ADDRESS OF THE FORM){.pv-button .pv-button-big}
+
+     It goes right under the heading "Send Your Interview", and the sentence
+     in the box then starts "If the form does not suit you, send it to the
+     editor". The Privacy page gets its sentence about the form at the same
+     time. -->

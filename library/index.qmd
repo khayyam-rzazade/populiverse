@@ -4,6 +4,10 @@ title: "Library"
 # itself stays "Library".
 pagetitle: "Library: A Database of Research on Populism"
 description: "A database of research on populism, built for literature reviews."
+# What a search engine shows under the page's name in its results. It is not
+# shown on the page. The line above is: it stands under the heading, and on
+# the card when the page is shared.
+description-meta: "A free database and bibliography of research on populism. More than 8,000 works, tagged by approach, topic and country, with BibTeX."
 page-layout: full
 body-classes: pv-library
 # The files the page needs next to it on the site: the code that draws the list,
@@ -92,6 +96,7 @@ resources:
     </div>
   </noscript>
 </div>
+<script src="../data/pv-get.js" defer></script>
 <script src="search.js" defer></script>
 <script src="ask.js" defer></script>
 <script src="../workspace/findit.js" defer></script>

@@ -779,7 +779,31 @@
       var table = h("table", { class: "pv-ws-table pv-ws-scr-table" },
         h("thead", null, h("tr", null, h("th", { text: "No." }), h("th", { text: "Work" }), h("th", { text: "Your decision" }), d.two ? h("th", { text: "Stands" }) : null)),
         tbody);
-      var sec = section("All Works of This Round", false, [h("p", { class: "pv-ws-tool-row" }, filter), h("div", { class: "pv-ws-table-wrap" }, table), more]);
+      // Get This in R, Python or Stata (batch 8b, F1): every work of the
+      // screening, with the reader's own decisions, and what stands where two
+      // screen. No tag of the Library.
+      var get = window.PVGet ? window.PVGet.button(function () {
+        var head = ["library_id", "reference", "year", "search", "your_titles_and_abstracts", "your_full_text", "your_reason"];
+        if (d.two) head.push("standing_titles_and_abstracts", "standing_full_text");
+        var rows = d.works.map(function (w) {
+          var ta = d.mine.ta[w[0]], ft = d.mine.ft[w[0]];
+          var row = [w[0], w[1], w[2] || "", w[3], ta ? WORDS[ta.verdict] : "", ft ? WORDS[ft.verdict] : "", (ft && ft.reason) || (ta && ta.reason) || ""];
+          if (d.two) row.push(d.final.ta[w[0]] ? WORDS[d.final.ta[w[0]].verdict] : "", d.final.ft[w[0]] ? WORDS[d.final.ft[w[0]].verdict] : "");
+          return row;
+        });
+        return {
+          what: "The works of the screening " + (d.screening.title || "Untitled") + ", with " + (owner ? "your decisions" : "your own decisions as the second screener") + ".",
+          count: rows.length, unit: ["work", "works"], file: "screening", head: head, rows: rows,
+          lines: (function () {
+            // The Library's count and date, as the screening's last search of it kept them.
+            var lib = (d.sources || []).filter(function (s) { return s.kind === "library" && s.lib_count; }).slice(-1)[0];
+            return ["Made in the Workspace of PopuliVerse: " + WORKSPACE_ADDRESS].concat(lib
+              ? ["The Library held " + thousands(lib.lib_count) + " works, updated " + dateOf(lib.lib_updated) + ", at the screening's last search of it."] : []);
+          })(),
+          cite: "Rzazade, Khayyam, ed. 2026–. PopuliVerse Library. https://populiverse.com/library/. Accessed " + K.longDay() + "."
+        };
+      }, { className: "pv-ws-btn" }) : null;
+      var sec = section("All Works of This Round", false, [h("p", { class: "pv-ws-tool-row" }, filter, get), h("div", { class: "pv-ws-table-wrap" }, table), more]);
       sec.addEventListener("toggle", function () { if (sec.open) fill(); });
       return sec;
     }
@@ -1294,5 +1318,10 @@
     { id: "log", name: "Research Log", icon: "log", group: "review",
       line: "Everything your screening did, with a methods paragraph to paste.", open: logTool }
   ]);
-  window.PVScreen = { projectPanel: projectPanel, flowCounts: flowCounts };
+  // The Write-Up Kit (batch 8b, Part E) reads the same counts, words and
+  // figure as these tools, so that the kit says exactly what they say.
+  window.PVScreen = {
+    projectPanel: projectPanel, flowCounts: flowCounts, methodsWords: methodsWords, entryWords: entryWords,
+    diagram: diagram, flowDescription: flowDescription, libraryList: libraryList, WORDS: WORDS, ROUND: ROUND
+  };
 })();

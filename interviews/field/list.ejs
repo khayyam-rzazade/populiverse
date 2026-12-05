@@ -1,0 +1,23 @@
+```{=html}
+<%
+// The list of Field Interviews: one card for each interview, with its number,
+// its title, who did it, who was interviewed and one line on what it is
+// about. All of it comes from the interview's own header ("field-interview",
+// "title", "interviewer", "interviewee", "description").
+// In this kind of template the tag with a hyphen writes plain text safely.
+const plain = (s) => String(s == null ? "" : s).replace(/<[^>]*>/g, "");
+%>
+<% if (items.length > 0) { %>
+<div class="pv-iv-list">
+<% for (const item of items) { %>
+<a class="pv-iv-item quarto-post" href="<%- item.path %>">
+<span class="pv-iv-item-no">Field Interview No. <%- plain(item["field-interview"]) %></span>
+<span class="pv-iv-item-title"><%- plain(item.title) %></span>
+<span class="pv-iv-item-who">by <%- plain(item.interviewer) %><% if (plain(item.interviewee)) { %>, with <%- plain(item.interviewee) %><% } %></span>
+<span class="pv-iv-item-desc"><%- plain(item.description) %></span>
+<span class="pv-iv-item-more">Read the interview</span>
+</a>
+<% } %>
+</div>
+<% } %>
+```

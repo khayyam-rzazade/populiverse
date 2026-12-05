@@ -1,6 +1,10 @@
 ---
 title: "How to Contribute"
 description: "Suggest a paper, join the Zotero group, write for Commentary or report an error."
+# A part of this page that carries the mark "pv-iv-when-open" is about the
+# Interviews section. While the section is closed, the live site leaves such a
+# part out (scripts/finish_site.py, point 5). The preview on this computer
+# always shows it.
 ---
 
 ## Suggest a Paper for the Library
@@ -14,6 +18,16 @@ The Library lives in a public Zotero group, "PopuliVerse Library". Scholars who 
 ## Write for Commentary
 
 Commentary publishes pieces of up to 1,500 words by PhD holders and doctoral candidates. Read the [call and the guidelines](../commentary/index.qmd#call-for-commentary) first, then [open the submission form](https://tally.so/r/jaO0lY).
+
+::: {.pv-iv-when-open}
+## Publish a Field Interview
+
+Field Interviews publishes the interviews that scholars did for their research on populism. Read [the six rules](../interviews/field/index.qmd#the-six-rules) first, then [send your interview](../interviews/field/index.qmd#send-your-interview).
+
+## Be a Guest of PopuliVerse Talks
+
+Talks are by invitation. If you study populism and would like to be a guest, write to the editor. [How a Talk works](../interviews/talks/index.qmd#how-a-talk-works)
+:::
 
 ## Report an Error or Ask for a Reply
 

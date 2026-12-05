@@ -1514,6 +1514,11 @@
       // Bring Your Own Library (batch 8, Part C), opening on this project.
       TOOLS.some(function (t) { return t.id === "bring"; })
         ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=bring&p=" + encodeURIComponent(projectId), text: "Bring Your Own Library" }) : null,
+      // Excerpts and the Write-Up Kit (batch 8b, Parts D and E), on this project.
+      TOOLS.some(function (t) { return t.id === "excerpts"; })
+        ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=excerpts&p=" + encodeURIComponent(projectId), text: "Excerpts" }) : null,
+      TOOLS.some(function (t) { return t.id === "kit"; })
+        ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=kit&p=" + encodeURIComponent(projectId), text: "Write-Up Kit" }) : null,
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=chronology&p=" + encodeURIComponent(projectId), text: "Chronology Maker" }),
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=casefile", text: "Case File" }),
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=cases", text: "Case Selection" }));

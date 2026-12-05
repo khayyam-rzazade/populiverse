@@ -14,6 +14,7 @@ import { countDay, cardState, ownAnswer } from "./feedback.js";
 import { digestLive } from "./digest.js";
 import { allScreenings } from "./screen.js";
 import { allBrought } from "./bring.js";
+import { allExcerpts } from "./excerpts.js";
 
 const FRESH_MINUTES = 15;
 
@@ -366,6 +367,8 @@ export const account = {
     // Find It at My Library and Bring Your Own Library (batch 8, Parts B and C).
     const brought = await allBrought(env, who);
     accountData.find_it_at_my_library = brought.resolver;
+    // Your Own Excerpts (batch 8b, Part D).
+    const codebooks = await allExcerpts(env, who);
     // Home's day of the last visit and the email of what is new (batch 5,
     // Parts B and D): what the Workspace keeps on them, without the key of
     // the link that stops the email.
@@ -402,8 +405,12 @@ export const account = {
           `               screen as the second screener, your own decisions\n` +
           `imported-library.json the works you brought from your own library, with\n` +
           `               your answers on works possibly the same as the Library's,\n` +
-          `               and the works you suggested to the Library, with the day\n`
+          `               and the works you suggested to the Library, with the day\n` +
+          `excerpts.json  for each project, your codes with their definitions and\n` +
+          `               colours, and the passages you kept, each with its work,\n` +
+          `               its page and its codes\n`
       ),
+      "excerpts.json": strToU8(JSON.stringify({ codebooks }, null, 2)),
       "imported-library.json": strToU8(JSON.stringify({ works: brought.works, suggested_to_the_library: brought.suggested }, null, 2)),
       "screenings.json": strToU8(JSON.stringify({ yours: screenings.own, as_second_screener: screenings.second }, null, 2)),
       "account.json": strToU8(JSON.stringify(accountData, null, 2)),

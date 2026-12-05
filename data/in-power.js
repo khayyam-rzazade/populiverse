@@ -722,11 +722,13 @@
     ui.countTools.appendChild(png2);
     ui.countTools.appendChild(svg2);
     PV.figureMaker(ui.countTools, countsFigure);
+    if (PV.getThis) { PV.getThis(ui.tools, getSpec); PV.getThis(ui.countTools, getSpec); }
   }
 
   function word(s) { return s.v === null ? "not covered" : stateMeta(s.v).short.toLowerCase(); }
 
-  function downloadCsv() {
+  // Every country and year, the rows of the CSV (the head first).
+  function tableRows() {
     var rows = [["country", "country_code", "year", "state_either", "either_on_a_borderline_case", "state_parties_ppeg_popu_list", "parties_on_a_borderline_case", "state_heads_gpd",
       "government_on_1_july", "populist_parties_in_it", "parties_not_linked", "linked_by_populiverse", "head_of_government_counted", "gpd_average", "gpd_in_the_papers_words", "in_gpd_but_not_counted", "if_not_covered_why"]];
     Object.keys(P.countries).sort(function (a, b) { return name(a).localeCompare(name(b)); }).forEach(function (iso) {
@@ -750,11 +752,28 @@
       rows.push([name(iso), iso, "now (" + (MON ? "Monitor " + MON.issue : "Monitor") + ")", word(s), s.bl ? "yes" : "", "", "", "", "",
         (NOWWHO[iso] || []).map(function (a) { return a.name + " (" + a.power + (a.src ? "; on the Monitor's list by " + a.src : "") + (basisShort(a) ? "; " + basisShort(a) : "") + ")"; }).join("; "), "", "", "", "", "", "", ""]);
     });
-    rows.push([]);
-    rows.push(["Every year is the state on 1 July. Every verdict is the dataset's own. A borderline case is a party that The PopuList calls borderline populist in that year. The Global Populism Database's words for a term's average are those of its paper; a term counts as populist from 0.5. A leader counts only where he or she heads the government. The rows of now show only the actors on the Monitor's list; an actor is on the list because a dataset or a study classed it at some time, so now is not a new grading. Not covered never means none."]);
-    rows.push(["Sources and licences: https://populiverse.com/data/sources.txt. The list of links made by PopuliVerse: https://populiverse.com/data/links.csv."]);
-    rows.push([PV.citation(PAGE_TITLE, PAGE_URL)]);
+    return rows;
+  }
+
+  var CSV_NOTE = "Every year is the state on 1 July. Every verdict is the dataset's own. A borderline case is a party that The PopuList calls borderline populist in that year. The Global Populism Database's words for a term's average are those of its paper; a term counts as populist from 0.5. A leader counts only where he or she heads the government. The rows of now show only the actors on the Monitor's list; an actor is on the list because a dataset or a study classed it at some time, so now is not a new grading. Not covered never means none.";
+  var CSV_SOURCES = "Sources and licences: https://populiverse.com/data/sources.txt. The list of links made by PopuliVerse: https://populiverse.com/data/links.csv.";
+
+  function downloadCsv() {
+    var rows = tableRows();
+    rows.push([], [CSV_NOTE], [CSV_SOURCES], [PV.citation(PAGE_TITLE, PAGE_URL)]);
     PV.save.csv("populiverse-in-power-" + P.built + ".csv", rows);
+  }
+
+  // Get This in R, Python or Stata (batch 8b, F1): the rows of the CSV, every
+  // country and year, which both charts of the page draw from.
+  function getSpec() {
+    var rows = tableRows();
+    return {
+      what: PAGE_TITLE + ", every country and year, the data behind the map and the chart.", count: rows.length - 1, unit: ["row", "rows"],
+      file: "populiverse-in-power", head: rows[0], rows: rows.slice(1),
+      lines: [CSV_NOTE, CSV_SOURCES, "The data as built on " + P.built + "."],
+      cite: PV.citation(PAGE_TITLE, PAGE_URL)
+    };
   }
 
   // ============================================================ a country

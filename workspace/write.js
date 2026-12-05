@@ -817,6 +817,7 @@
         placeholder: "Write here. Type @ to cite.",
         search: pickCites,
         withFigure: insertFigure,
+        withExcerpt: insertExcerpt,
         onCite: afterCite,
         onCiteCaret: caretCite,
         onChange: function () { changed(); }
@@ -1137,6 +1138,76 @@
       if (first && first.focus) first.focus({ preventScroll: true });
     }
 
+    // "Insert an Excerpt" (batch 8b, D3): a passage the reader kept, as a
+    // quotation with its citation and page. A work of the Library is cited as
+    // any work is, and so kept on the shelf; a work of the reader's own
+    // imported library is cited in words.
+    function insertExcerpt(ed) {
+      var open = paper.querySelector(".pv-ws-exbox");
+      if (open) { open.parentNode.removeChild(open); return; }
+      var box = h("div", { class: "pv-keep-box pv-ws-figbox pv-ws-exbox", role: "dialog", "aria-label": "Insert an Excerpt" });
+      box.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && box.parentNode) { box.parentNode.removeChild(box); ed.focus(); }
+      });
+      var list = h("div", null, h("p", { class: "pv-ws-small", text: "Loading your passages…" }));
+      add(box, h("p", { class: "pv-keep-lede", text: "Insert an Excerpt" }), list,
+        h("p", { class: "pv-keep-row" }, h("button", { class: "pv-ws-btn", type: "button", onclick: function () { box.parentNode.removeChild(box); } }, "Close")));
+      var bar = ed.shell && ed.shell.querySelector(".pv-ed-bar");
+      if (bar && bar.parentNode) bar.parentNode.insertBefore(box, bar.nextSibling);
+      else paper.appendChild(box);
+      var pid = state.open ? state.open.project_id || null : null;
+      api("/api/codebooks").then(function (r) {
+        var books = r.ok ? r.data.codebooks || [] : [];
+        var mine = books.filter(function (b) { return b.project_id === pid; })[0] || books.filter(function (b) { return b.excerpts; })[0];
+        clear(list);
+        if (!mine || !mine.excerpts) {
+          add(list, h("p", { text: "No passage kept yet. In a project, open Excerpts, then keep a passage with its page." }));
+          return;
+        }
+        var pick = h("select", { class: "pv-ws-pick-s", "aria-label": "The project" }, books.filter(function (b) { return b.excerpts; }).map(function (b) {
+          return h("option", { value: b.id, text: b.title + " (" + b.excerpts + ")", selected: b.id === mine.id });
+        }));
+        var ul = h("ul", { class: "pv-ws-figlist" });
+        function fill(id) {
+          clear(ul);
+          api("/api/codebooks/" + encodeURIComponent(id)).then(function (b) {
+            if (!b.ok) { add(ul, h("li", { class: "pv-ws-small", text: b.data.error || "They could not be loaded." })); return; }
+            b.data.excerpts.forEach(function (x) {
+              var words = x.passage.length > 140 ? x.passage.slice(0, 139) + "…" : x.passage;
+              add(ul, h("li", null, h("button", { class: "pv-ws-item", type: "button", onclick: function () {
+                box.parentNode.removeChild(box);
+                citeOf(x).then(function (c) { ed.insertExcerpt(x.passage, c); });
+              } }, h("span", { class: "pv-ws-item-t", text: words }),
+                h("span", { class: "pv-ws-item-d", text: (x.short || "") + (x.page ? ", p. " + x.page : "") }))));
+            });
+          });
+        }
+        pick.addEventListener("change", function () { fill(pick.value); });
+        add(list, books.filter(function (b) { return b.excerpts; }).length > 1 ? h("p", null, pick) : null, ul);
+        fill(mine.id);
+      });
+    }
+
+    // The citation of a passage: "(Mudde 2004, 543)". A Library work goes on
+    // the shelf, as a work cited with @ does, so that the reference list
+    // carries it.
+    function citeOf(x) {
+      var words = "(" + (x.short || "") + (x.page ? ", " + x.page : "") + ")";
+      if (x.source !== "work") return Promise.resolve(words);
+      return library().then(function (all) {
+        var w = all.filter(function (y) { return y.id === x.ref; })[0];
+        if (!w) return words;
+        return api("/api/keep", { method: "POST", body: {
+          kind: "work", ref: w.id, title: plainOf(w.citation).slice(0, 600), extra: [w.byline || "", w.year || ""].join(" ").trim(),
+          url: w.url, year: String(w.year || ""), cite: w.citation
+        } }).then(function (r) {
+          if (!r.ok) return words;
+          var short = shortName("work", { extra: [w.byline || "", w.year || ""].join(" ").trim(), cite: w.citation, year: String(w.year || ""), ref: w.id });
+          return { kind: "work", ref: w.id, text: "(" + short + (x.page ? ", " + x.page : "") + ")", url: w.url };
+        });
+      });
+    }
+
     // ------------------------------------------------------------- to Word
 
     function toWordFile(button) {
@@ -1353,6 +1424,10 @@
       // tools (batch 6, B5), drawn by screen.js.
       if (window.PVScreen) add(collect.grid, window.PVScreen.projectPanel(p, panel, emptyPanel));
 
+      // Collect: the reader's own passages of the project's works, with their
+      // codes (batch 8b, Part D), drawn by excerpts.js.
+      if (window.PVExcerpts) add(collect.grid, window.PVExcerpts.projectPanel(p, panel, emptyPanel));
+
       // Collect: Cases. The whole shelf, on its actors, ready to add to this
       // project (Fable's check of batches 2 and 3, point 10).
       var addCase = h("a", { class: "pv-ws-btn", href: addFrom("actor"), text: "Add a Case from Your Shelf" });
@@ -1457,6 +1532,12 @@
       } else {
         add(writing.grid, emptyPanel("Draft", "One project holds one draft.",
           h("a", { class: "pv-ws-btn is-main", href: PAGES.write + "?project=" + encodeURIComponent(p.id), text: "Start the Draft" })));
+      }
+
+      // Write: the Write-Up Kit (batch 8b, Part E), one button.
+      if (window.PVTools && window.PVTools.count && window.PVExcerpts) {
+        add(writing.grid, emptyPanel("Write-Up Kit", "A Word file of what this project holds, and a folder ready to deposit.",
+          h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=kit&p=" + encodeURIComponent(p.id), text: "Make the Write-Up Kit" })));
       }
 
       add(body, h("p", { class: "pv-ws-project-foot" },

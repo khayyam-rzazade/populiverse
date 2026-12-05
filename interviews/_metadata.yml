@@ -1,0 +1,23 @@
+# Settings shared by every page of the Interviews section.
+#
+# ============================== THE SWITCH ==================================
+# The line "draft: true" below keeps the whole section closed. While it is
+# there:
+#   - on the live site the pages of the section are not there, "Interviews" is
+#     not in the menu, and the Home page, How to Contribute, the Editorial
+#     Policy and the Licence page say nothing of it (scripts/finish_site.py,
+#     point 5);
+#   - in the preview on this computer everything shows, with Quarto's small
+#     "Draft" label, so that the section can be looked at before it opens.
+# TO OPEN THE SECTION: delete the line "draft: true", then push. Nothing else
+# has to change.
+# ============================================================================
+draft: true
+
+# The look of the section. See the notes inside the file.
+css: interviews.css
+
+# The picture shown when a link to a page of the section is shared is the card
+# of the site. Without these lines Quarto would take the first drawing on a page.
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"

@@ -1,11 +1,19 @@
 ---
 title: "Licence"
 description: "How you may reuse what PopuliVerse publishes, and what the Library's tags are not covered by."
+# A part of this page that carries the mark "pv-iv-when-open" is about the
+# Interviews section. While the section is closed, the live site leaves such a
+# part out (scripts/finish_site.py, point 5). The preview on this computer
+# always shows it.
 ---
 
 Last updated: 13 October 2026
 
 PopuliVerse Monitor and PopuliVerse Commentary are published under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0).
+
+::: {.pv-iv-when-open}
+PopuliVerse Talks and Field Interviews are published under the same licence. The author of a Field Interview keeps the copyright in it.
+:::
 
 ## What You May Do
 

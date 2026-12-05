@@ -16,6 +16,11 @@ resources:
   - screen.js
   - bring-read.js
   - bring.js
+  - excerpts-make.js
+  - excerpts.js
+  - kit.js
+  - vendor/fflate.js
+  - vendor/fflate-LICENSE.txt
 ---
 
 ```{=html}
@@ -31,4 +36,8 @@ resources:
 <script src="screen.js" defer></script>
 <script src="bring-read.js" defer></script>
 <script src="bring.js" defer></script>
+<script src="../data/pv-get.js" defer></script>
+<script src="excerpts-make.js" defer></script>
+<script src="excerpts.js" defer></script>
+<script src="kit.js" defer></script>
 ```

@@ -1,0 +1,65 @@
+---
+title: "PopuliVerse Talks"
+description: "The editor's interviews with scholars of populism. One scholar at a time, with the same three questions for everyone."
+# This page is the list of Talks, not a Talk, so the Talk settings are switched off here.
+google-scholar: false
+citation: false
+toc: false
+body-classes: pv-iv-talks
+listing:
+  id: talks
+  contents: "*/*.qmd"
+  sort: "date desc"
+  # Each Talk is shown as a card with its number, its title and its guest.
+  # The file list.ejs, next to this page, draws the list.
+  template: list.ejs
+---
+
+::: {.pv-iv-banner}
+Scholars of populism talk about their work. One at a time.
+
+![](../art-talks-light.svg){fig-alt="Two speech bubbles"}
+:::
+
+PopuliVerse Talks is a series of interviews with scholars of populism. The editor asks and the guest answers. A Talk comes out when it is ready. There is no calendar.
+
+## Talks
+
+::: {#talks}
+:::
+
+::: {.pv-pending}
+The first Talk comes out in January 2027.
+:::
+
+## How a Talk Works
+
+::: {.pv-iv-steps}
+- **The guest picks the topic.** They name it, with a few works on it.
+- **Five questions on that topic.** Simple ones, sent in advance.
+- **Three questions for everyone.** Always the same, in the same words.
+- **One sentence to close.** Populism in one sentence.
+:::
+
+The guest answers in writing or in a call of 30 minutes. Every Talk opens with a few lines on how it came about and ends with the guest's own short bio.
+
+## The Questions We Ask Everyone
+
+::: {.pv-iv-questions}
+- What have you changed your mind about?
+- Where do you disagree with most of the field?
+- What should someone start studying tomorrow?
+- Populism in one sentence?
+:::
+
+The questions never change. So the answers can be compared from one Talk to the next, and over time they show how the field sees itself.
+
+## Be a Guest
+
+Talks are by invitation. If you study populism and would like to be a guest, write to the editor: editor@populiverse.com
+
+The Talks may later be collected in a book.
+
+## How a Talk Is Published
+
+As a web page and as a PDF, with its own DOI. Talks are published under a [CC BY 4.0 licence](../../legal/licence.qmd). The views in a Talk are the guest's own.

@@ -265,6 +265,12 @@
         h("button", { class: "pv-ed-b pv-ed-wide", type: "button", text: "Insert a Chart or Table", onclick: function () { opts.withFigure(api); } })
       );
     }
+    // A passage the reader kept in Excerpts (batch 8b, D3), as a quotation.
+    if (opts.withExcerpt) {
+      toolbar.appendChild(
+        h("button", { class: "pv-ed-b pv-ed-wide", type: "button", text: "Insert an Excerpt", onclick: function () { opts.withExcerpt(api); } })
+      );
+    }
     toolbar.appendChild(hint);
 
     // The buttons show the format where the caret stands in the text. With the
@@ -599,6 +605,36 @@
         var end = after;
         parts.forEach(function (part) { end += part.length + 1; });
         quill.setSelection(Math.min(end, quill.getLength() - 1), 0, "user");
+        if (opts.onChange) opts.onChange();
+      },
+      // A passage of Excerpts (batch 8b, D3): a quotation on lines of its own,
+      // after the paragraph where the caret stands, in quotation marks, ended
+      // by its citation with the page, a cite of the work where the work can
+      // be cited, or the citation in words.
+      insertExcerpt: function (passage, cite) {
+        var sel = quill.getSelection(true);
+        var at = sel ? sel.index : Math.max(0, quill.getLength() - 1);
+        var found = quill.getLine(at);
+        var line = found && found[0];
+        var after = line ? quill.getIndex(line) + line.length() : quill.getLength();
+        var Delta = Quill.import("delta");
+        var add = new Delta().retain(after);
+        var parts = String(passage || "").replace(/\s+$/, "").split("\n");
+        var end = after;
+        parts.forEach(function (part, i) {
+          var last = i === parts.length - 1;
+          var text = (i === 0 ? "\u201C" : "") + part + (last ? "\u201D " : "");
+          if (text) { add = add.insert(text); end += text.length; }
+          if (last) {
+            if (cite && typeof cite === "object") { add = add.insert({ pvcite: cite }); end += 1; }
+            else if (cite) { add = add.insert(String(cite)); end += String(cite).length; }
+          }
+          add = add.insert("\n", { blockquote: true });
+          end += 1;
+        });
+        quill.updateContents(add, "user");
+        quill.setSelection(Math.min(end, quill.getLength() - 1), 0, "user");
+        if (cite && typeof cite === "object" && opts.onCite) opts.onCite(cite, api);
         if (opts.onChange) opts.onChange();
       },
       // Every cite in the page, in the order it stands.

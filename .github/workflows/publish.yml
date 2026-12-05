@@ -37,3 +37,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # After the site is live: tells Bing (and through it DuckDuckGo) and the other
+  # search engines that use IndexNow which pages are new or changed, so that they
+  # do not have to wait to find out. See scripts/indexnow.py. If this job fails
+  # for any reason the site stays published: it runs after the deploy and cannot
+  # undo it.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tell the search engines
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 scripts/indexnow.py

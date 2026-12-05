@@ -27,4 +27,5 @@ resources:
 <script src="findit.js" defer></script>
 <script src="workspace.js" defer></script>
 <script src="write.js" defer></script>
+<script src="../data/pv-get.js" defer></script>
 ```

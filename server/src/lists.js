@@ -157,8 +157,23 @@ export const LIMITS = {
   suggestionsPerDay: 200,
   // All readers together: so many new works a day reach the editor's desk
   // (the editor's decision on Fable's check of batch 8a, M9).
-  suggestionsPerDayAll: 2000
+  suggestionsPerDayAll: 2000,
+  // Your Own Excerpts (batch 8b, Part D). A flat list of codes for each
+  // project; passages for the whole account. A guest's limit is there so that
+  // a script cannot fill the database (section 17, item 37).
+  codesPerCodebook: 100,
+  excerptsPerAccount: 2000,
+  excerptsPerGuest: 100,
+  charsPerPassage: 2000,
+  charsPerPageMark: 40,
+  charsPerCodeName: 80,
+  charsPerDefinition: 300,
+  charsPerExcerptRef: 600,
+  charsPerShort: 120
 };
+
+// The colours a code can have: the six of a project (batch 8b, D2).
+export const CODE_COLOURS = PROJECT_COLOURS;
 
 // The verdicts of each round of a screening, in the order the page and the
 // agreement table show them (batch 6, Part B).

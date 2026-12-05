@@ -19,6 +19,7 @@ import { digest } from "./digest.js";
 import { screen } from "./screen.js";
 import { findit } from "./findit.js";
 import { bring } from "./bring.js";
+import { excerpts } from "./excerpts.js";
 
 export const ROUTES = [
   { method: "GET", path: "/api/status", access: "public", handler: status },
@@ -126,6 +127,21 @@ export const ROUTES = [
   { method: "DELETE", path: "/api/bring", access: "member", handler: bring.clear },
   { method: "POST", path: "/api/bring/answer", access: "member", handler: bring.answer },
   { method: "POST", path: "/api/bring/suggest", access: "account", handler: bring.suggest },
+
+  // Your Own Excerpts (batch 8b, Part D): a codebook for each project, its
+  // codes and the passages coded with them. Each route reads and writes only
+  // the reader's own rows; a second screener reaches none of the owner's.
+  { method: "GET", path: "/api/codebooks", access: "member", handler: excerpts.list },
+  { method: "POST", path: "/api/codebooks", access: "member", handler: excerpts.open },
+  { method: "GET", path: "/api/codebooks/:id", access: "member", handler: excerpts.get },
+  { method: "DELETE", path: "/api/codebooks/:id", access: "member", handler: excerpts.removeBook },
+  { method: "POST", path: "/api/codebooks/:id/codes", access: "member", handler: excerpts.addCode },
+  { method: "POST", path: "/api/codebooks/:id/excerpts", access: "member", handler: excerpts.addExcerpt },
+  { method: "PATCH", path: "/api/codes/:id", access: "member", handler: excerpts.updateCode },
+  { method: "POST", path: "/api/codes/:id/merge", access: "member", handler: excerpts.mergeCode },
+  { method: "DELETE", path: "/api/codes/:id", access: "member", handler: excerpts.removeCode },
+  { method: "PATCH", path: "/api/excerpts/:id", access: "member", handler: excerpts.updateExcerpt },
+  { method: "DELETE", path: "/api/excerpts/:id", access: "member", handler: excerpts.removeExcerpt },
 
   { method: "GET", path: "/api/desk/summary", access: "editor", handler: desk.summary },
   // The suggested works, each once, with no reader (batch 8, C4).

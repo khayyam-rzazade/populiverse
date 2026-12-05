@@ -22,8 +22,10 @@ It also writes two data files:
   data/events.csv                the whole events dataset, one row per item, for
                                  "Events in Monitor" (data/events.qmd)
 
-At its end it runs scripts/make_names.py, which writes library/names.json, the
-small file of names of The Box Asks on the Library page.
+At its end it runs scripts/make_links.py, which writes data/library-links.json,
+the links of Who Counts as Populist? that find no work in the Library, and
+scripts/make_names.py, which writes library/names.json, the small file of
+names of The Box Asks on the Library page.
 
 Nothing has to be done by hand. When a new issue is published with its file
 of tags, its items appear on these pages at the next build. The pages are not
@@ -321,6 +323,7 @@ def app(kind, key="", world=False):
         out += ['<script src="../data/vendor/d3.min.js" defer></script>',
                 '<script src="../data/vendor/topojson-client.min.js" defer></script>']
     out += ['<script src="../data/pv-data.js" defer></script>',
+            '<script src="../data/pv-get.js" defer></script>',
             '<script src="../data/monitor-pages.js" defer></script>', "```", ""]
     return out
 
@@ -587,10 +590,27 @@ def names():
     runpy.run_path(os.path.join(ROOT, "scripts", "make_names.py"), run_name="__main__")
 
 
+def library_links():
+    """data/library-links.json, for Who Counts as Populist?: scripts/make_links.py.
+    Whatever goes wrong there, the site is still built and the page then draws
+    every link."""
+    import runpy
+    try:
+        runpy.run_path(os.path.join(ROOT, "scripts", "make_links.py"), run_name="__main__")
+    except SystemExit:
+        pass
+    except Exception as e:
+        for path in (os.path.join(ROOT, "data", "library-links.json"), os.path.join(ROOT, "_site", "data", "library-links.json")):
+            if os.path.exists(path):
+                os.remove(path)
+        note("data/library-links.json could not be written, so every link is drawn: %s" % e)
+
+
 if __name__ == "__main__":
     try:
         main()
     except Exception as e:  # the site is still built; the note says what went wrong
         note("the actor and country pages could not be written: %s" % e)
+    library_links()
     names()
     sys.exit(0)

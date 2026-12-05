@@ -7,7 +7,11 @@
    and a search result that lands a stranger on "You're Subscribed" helps
    nobody. The Workspace's pages are personal. All of them also carry a noindex
    tag of their own, set in their .qmd files; this keeps them out of the list we
-   hand Google in the first place.
+   hand Google in the first place. Every front page is also listed under the
+   address the page itself names (".../library/", not ".../library/index.html"),
+   as canonical-url in _quarto.yml makes every page say. Quarto writes the
+   longer form into the sitemap, and a sitemap that disagrees with the pages
+   is a weaker signal to Google.
 
 2. robots.txt: Quarto writes only the line that points to the sitemap. Some
    crawlers expect a "User-agent" line before anything else and ignore a file
@@ -27,6 +31,19 @@
    at once; an unchanged file keeps its address and stays in the browser (the
    live check before the trial, point 2a). Files of other sites are not
    touched, and neither is any address that already has a "?".
+
+5. The Interviews section, while it is closed. The section is built and sits
+   in the folder "interviews", but it opens on a day the editor chooses. Until
+   then the line "draft: true" in interviews/_metadata.yml makes Quarto leave
+   its pages empty on the live site. Quarto still shows "Interviews" in the
+   menu, though, so this script takes it out of the menu of every page, with
+   every part of another page that speaks of the section (those parts are
+   marked "pv-iv-when-open"), from the pages and from the site search, and
+   removes the folder of the section from the built site, so that its
+   addresses answer "this page does not exist". On the editor's own computer
+   the preview shows everything, since a preview builds the pages in full.
+   To open the section: delete the line "draft: true" in
+   interviews/_metadata.yml. Nothing here has to change.
 
 Nothing else in _site is touched. If a file is missing the script says so and
 lets the build carry on: none of these changes is worth failing a deploy over.
@@ -73,23 +90,39 @@ def trim_sitemap():
     with open(path, encoding="utf-8") as f:
         xml = f.read()
 
-    kept, dropped = [], []
+    kept, dropped, renamed, doubles = {}, [], 0, 0
     # Each <url>…</url> block holds one page.
     for block in re.findall(r"<url>.*?</url>", xml, re.S):
         loc = re.search(r"<loc>(.*?)</loc>", block, re.S)
         address = loc.group(1).strip() if loc else ""
-        (dropped if any(address.endswith(h) for h in HIDE) else kept).append(block)
+        if any(address.endswith(h) for h in HIDE):
+            dropped.append(block)
+            continue
+        # A front page: the address the page names itself ends in "/".
+        official = re.sub(r"/index\.html$", "/", address)
+        if loc and official != address:
+            block = block.replace(loc.group(0), "<loc>" + official + "</loc>")
+            renamed += 1
+        # One line per page. When a single page is built again on the editor's
+        # computer (a preview does that), Quarto adds the page a second time
+        # under its longer address. The newer line takes the older one's place.
+        key = official or "no address %d" % len(kept)
+        if key in kept:
+            doubles += 1
+        kept[key] = block
+    kept = list(kept.values())
 
-    if not dropped:
-        print("finish_site: sitemap.xml already holds none of the hidden pages.")
+    if not dropped and not renamed and not doubles:
+        print("finish_site: sitemap.xml needs no change.")
         return
 
     head = xml.split("<url>", 1)[0]
     tail = "</urlset>\n"
     with open(path, "w", encoding="utf-8") as f:
         f.write(head + "\n".join(kept) + "\n" + tail)
-    print("finish_site: sitemap.xml now lists %d pages (%d hidden page(s) taken out)."
-          % (len(kept), len(dropped)))
+    print("finish_site: sitemap.xml now lists %d pages (%d hidden page(s) taken out, "
+          "%d front page(s) listed under the address the page names)."
+          % (len(kept), len(dropped), renamed))
 
 
 def write_robots():
@@ -200,6 +233,137 @@ def mark_workspace():
           % (marked, pages))
 
 
+# "Interviews" in the menu at the top of a page, with the two lines under it.
+IV_MENU = re.compile(
+    r'<li class="nav-item dropdown\s*">\s*<a class="nav-link dropdown-toggle"[^>]*'
+    r'\bid="nav-menu-interviews".*?</ul>\s*</li>\s*', re.S)
+# The start of a part of a page that is shown only while the section is open.
+IV_PART = re.compile(r'<div\b[^>]*\bclass="[^"]*\bpv-iv-when-open\b[^"]*"[^>]*>')
+DIV_TAG = re.compile(r'<(/?)div\b[^>]*>')
+# The line of a page that fetches the look of the section.
+IV_STYLE = re.compile(r'[ \t]*<link\b[^>]*\bhref="[^"]*interviews/interviews\.css[^"]*"[^>]*>\n?')
+
+
+def cut_parts(html):
+    """Takes every "pv-iv-when-open" part out of a page. Returns the page and the parts."""
+    parts = []
+    while True:
+        start = IV_PART.search(html)
+        if not start:
+            return html, parts
+        depth, end = 0, None
+        for tag in DIV_TAG.finditer(html, start.start()):
+            depth += -1 if tag.group(1) else 1
+            if depth == 0:
+                end = tag.end()
+                break
+        if end is None:  # a part that never closes: leave the page as it is
+            return html, parts
+        parts.append(html[start.start():end])
+        if html[end:end + 1] == "\n":  # the line the part stood on goes with it
+            end += 1
+        html = html[:start.start()] + html[end:]
+
+
+def plain_words(piece):
+    """The words of a piece of HTML, as the site search keeps them."""
+    piece = re.sub(r"<[^>]+>", "", piece)
+    for code, sign in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'),
+                       ("&#39;", "'"), ("&nbsp;", " ")):
+        piece = piece.replace(code, sign)
+    return re.sub(r"\s+", " ", piece).strip()
+
+
+def hide_interviews():
+    """Keeps the Interviews section out of sight while it is closed."""
+    import shutil
+    root = os.path.abspath(OUT)
+    folder = os.path.join(root, "interviews")
+    front = os.path.join(folder, "index.html")
+    is_open = False
+    if os.path.isfile(front):
+        with open(front, encoding="utf-8") as f:
+            is_open = "<body" in f.read()
+    if is_open:
+        print("finish_site: the Interviews section is open, nothing to hide.")
+        return
+
+    # Nothing of a closed section is put on the site: not its empty pages, not
+    # its drawings, not its style sheet.
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+
+    pages = menus = cut = 0
+    hidden_ids = {}    # page -> the ids of the headings that were cut from it
+    hidden_words = {}  # page -> the paragraphs and headings that were cut from it
+    for here, _dirs, files in os.walk(root):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            page = os.path.join(here, name)
+            with open(page, encoding="utf-8") as f:
+                html = f.read()
+            changed, n = IV_MENU.subn("", html)
+            changed, parts = cut_parts(changed)
+            changed = IV_STYLE.sub("", changed)
+            if changed != html:
+                with open(page, "w", encoding="utf-8") as f:
+                    f.write(changed)
+                pages += 1
+                menus += n
+                cut += len(parts)
+            if parts:
+                rel = os.path.relpath(page, root).replace(os.sep, "/")
+                ids, words = set(), []
+                for part in parts:
+                    ids.update(re.findall(r'<(?:section|h[1-6])\b[^>]*\bid="([^"]+)"', part))
+                    for block in re.findall(r"<(p|h[1-6]|li)\b[^>]*>(.*?)</\1>", part, re.S):
+                        text = plain_words(block[1])
+                        if text:
+                            words.append(text)
+                hidden_ids[rel] = ids
+                hidden_words[rel] = sorted(set(words), key=len, reverse=True)
+
+    # The site search read the pages before the parts were cut, so the same
+    # words are taken out of what it holds.
+    search = os.path.join(root, "search.json")
+    if os.path.isfile(search) and hidden_words:
+        with open(search, encoding="utf-8") as f:
+            entries = json.load(f)
+        kept = []
+        for e in entries:
+            href = e.get("href", "")
+            page, _, anchor = href.partition("#")
+            if page in hidden_ids and anchor in hidden_ids[page]:
+                continue
+            if page in hidden_words:
+                text = e.get("text", "")
+                for words in hidden_words[page]:
+                    text = re.sub(r"\s*" + re.escape(words), "", text)
+                e["text"] = text
+            kept.append(e)
+        with open(search, "w", encoding="utf-8") as f:
+            json.dump(kept, f, ensure_ascii=False, indent=2)
+
+    # Quarto's own note of which pages hold a list.
+    listings = os.path.join(root, "listings.json")
+    if os.path.isfile(listings):
+        with open(listings, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            keep = [d for d in data if not str(d.get("listing", "")).startswith("/interviews/")]
+            if len(keep) != len(data):
+                with open(listings, "w", encoding="utf-8") as f:
+                    json.dump(keep, f, ensure_ascii=False, indent=2)
+
+    print("finish_site: the Interviews section is closed. \"Interviews\" taken out of %d menus "
+          "and %d part(s) of other pages, in %d pages."
+          % (menus, cut, pages))
+    if menus == 0:
+        print("finish_site: NOTE: no \"Interviews\" menu was found to take out. If the menu "
+              "still shows it on the live site, the section is half open: tell Claude.")
+
+
 if __name__ == "__main__":
     if not os.path.isdir(OUT):
         print("finish_site: %s is not there, nothing to do." % OUT)
@@ -210,6 +374,11 @@ if __name__ == "__main__":
         mark_workspace()
     except Exception as err:  # a build is not worth failing over this
         print("finish_site: the masthead word could not be marked (%s)." % err)
+    try:
+        hide_interviews()
+    except Exception as err:
+        print("finish_site: THE INTERVIEWS SECTION COULD NOT BE HIDDEN (%s). "
+              "Do not push before this is looked at." % err)
     try:
         write_library_cite()
     except Exception as err:  # a build is not worth failing over this

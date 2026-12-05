@@ -10,13 +10,17 @@ citation: false
 # The files the page needs next to it on the site. who-counts.json and
 # sources.txt are written by scripts/make_data.py (run by hand when a dataset
 # comes out in a new version); monitor.json is written at every build by
-# scripts/make_pages.py. links.csv is the checked list of the links that
-# PopuliVerse made itself. D3 is kept in vendor/, with its licence.
+# scripts/make_pages.py, and library-links.json, the links into the Library
+# that find no work, by scripts/make_links.py. links.csv is the checked list
+# of the links that PopuliVerse made itself. D3 is kept in vendor/, with its
+# licence.
 resources:
   - pv-data.js
+  - pv-get.js
   - who-counts.js
   - who-counts.json
   - monitor.json
+  - library-links.json
   - sources.txt
   - links.csv
   - vendor/d3.min.js
@@ -30,7 +34,7 @@ Search for a party, a leader or a country. Click a name to see everything the da
 :::
 
 ```{=html}
-<div id="wc-app" class="pv-wc" data-source="who-counts.json" data-monitor="monitor.json">
+<div id="wc-app" class="pv-wc" data-source="who-counts.json" data-monitor="monitor.json" data-links="library-links.json">
   <p class="pv-lib-loading">Loading the datasets…</p>
   <noscript>
     <div class="pv-lib-message">
@@ -40,6 +44,7 @@ Search for a party, a leader or a country. Click a name to see everything the da
 </div>
 <script src="vendor/d3.min.js" defer></script>
 <script src="pv-data.js" defer></script>
+<script src="pv-get.js" defer></script>
 <script src="who-counts.js" defer></script>
 ```
 
