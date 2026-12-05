@@ -1056,13 +1056,25 @@
     vpSection(body, party, true);
   }
 
+  // The words of a link into the Library, so that it finds what it names and
+  // not the same letters inside other words (the mends of batch 8a, M16): a
+  // party's short name with its capitals, as exact:"PiS"; a leader's surname or
+  // a party's name as whole words, as "Fico" or "One Nation". A quotation
+  // mark inside a name is left out. scripts/test_search.js holds the same rule.
+  function librarySearch(r) {
+    function bare(v) { return String(v || "").replace(/["\u201c\u201d\u201e\u201f\u2033]/g, "").replace(/\s+/g, " ").trim(); }
+    if (r.k === "leader") return "\"" + bare(r.n.split(" ").slice(-1)[0]) + "\"";
+    if (r.s && r.s.length > 2) return "exact:\"" + bare(r.s) + "\"";
+    return "\"" + bare(r.n) + "\"";
+  }
+
   function moreSection(body, r, party) {
     var p = r.k === "leader" ? party : r;
     var kids = [];
     if (p && p.pf) kids.push(el("p", {}, ["Party Facts ID ", el("a", { href: "https://partyfacts.herokuapp.com/data/partycodes/" + p.pf + "/", text: String(p.pf) }), ", the ID that links the datasets."]));
     if (r.c) kids.push(el("p", {}, [el("a", { href: "in-power.html#" + r.c, text: (r.cl || "The country") + " in Populists in Power" })]));
     var q = r.k === "leader" ? r.n.split(" ").slice(-1)[0] : (r.s && r.s.length > 2 ? r.s : r.n);
-    kids.push(el("p", {}, [el("a", { href: "../library/index.html?search=" + encodeURIComponent(q), text: "Works in the Library that name " + q })]));
+    kids.push(el("p", {}, [el("a", { href: "../library/index.html?search=" + encodeURIComponent(librarySearch(r)), text: "Works in the Library that name " + q })]));
     var dl = el("button", { type: "button", class: "pv-lib-link", text: "Download this row (CSV)" });
     dl.addEventListener("click", function () {
       PV.save.csv("populiverse-" + r.id + ".csv", [CSV_HEAD, rowCsv(r), [], ["Sources and licences: https://populiverse.com/data/sources.txt. Every verdict is the dataset's own."], [PV.citation(PAGE_TITLE, PAGE_URL)]]);

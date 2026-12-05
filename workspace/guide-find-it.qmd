@@ -1,0 +1,30 @@
+---
+title: "Find It at My Library"
+description: "How to open every work of the Library at your own university library."
+page-layout: article
+body-classes: pv-data
+google-scholar: false
+citation: false
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
+# One short page for the tool of stage 2, batch 8, Part B (master plan,
+# section 18). It is open to everyone, like the guide of the Workspace.
+---
+
+::: {.pv-prose}
+Give the address of your university library's link resolver once, and every work in the Library, on your shelf and in a screening shows **Find It at My Library**. It opens the work at your own library, where your access works.
+
+## Find the Address
+
+Your library's help page on Google Scholar or Zotero usually gives it, under OpenURL or Link Resolver. It begins with https:// and often holds the word openurl or sfx. If you cannot find it, ask your librarian for the OpenURL base address.
+
+## Give It Once
+
+On the Library page, press **Find It at My Library** above the list. In the Workspace it is on your account page. Press **Try It** to open one known work at your library before you save it.
+
+With an account the address is kept in your account, for you alone. Without one it stays in this browser only. Nothing is counted and the editor never sees it.
+
+## Open Copy
+
+Where the Library knows that a work is free to read, **Open Copy** stands beside it and opens the work's own page. Some free copies sit in a repository rather than at the publisher, and then your library is the surer way in.
+:::

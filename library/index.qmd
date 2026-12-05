@@ -9,9 +9,14 @@ body-classes: pv-library
 # The files the page needs next to it on the site: the code that draws the list,
 # and the data. The nightly sync writes library.json, the complete file; from it
 # scripts/split_library.py makes the two lighter files that the page loads:
-# the list first, the abstracts and BibTeX entries right after.
+# the list first, the abstracts and BibTeX entries right after. ask.js and
+# names.json are The Box Asks; names.json is written before every build by
+# scripts/make_names.py.
 resources:
   - library.js
+  - search.js
+  - ask.js
+  - names.json
   - library-list.json
   - library-text.json
   - library.json
@@ -80,13 +85,16 @@ resources:
 
 ```{=html}
 <!-- The list is drawn here by library.js from library.json. -->
-<div id="library-app" class="pv-lib" data-source="library-list.json" data-text="library-text.json" data-full="library.json" data-zotero="https://www.zotero.org/groups/6697881/populiverse_library">
+<div id="library-app" class="pv-lib" data-source="library-list.json" data-text="library-text.json" data-full="library.json" data-names="names.json" data-zotero="https://www.zotero.org/groups/6697881/populiverse_library">
   <noscript>
     <div class="pv-lib-message">
       <p>The search and the filters need JavaScript. Without it, the full list is in the <a href="https://www.zotero.org/groups/6697881/populiverse_library">Populi<em>Verse</em> Library group on Zotero</a>.</p>
     </div>
   </noscript>
 </div>
+<script src="search.js" defer></script>
+<script src="ask.js" defer></script>
+<script src="../workspace/findit.js" defer></script>
 <script src="library.js" defer></script>
 ```
 

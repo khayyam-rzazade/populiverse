@@ -12,6 +12,7 @@ import { emailOTP, anonymous, genericOAuth } from "better-auth/plugins";
 import { sendCode, sendNotInvited } from "./mail.js";
 import { isOpen, isInvited, isEditorEmail } from "./settings.js";
 import { moveGuestScreenRows } from "./screen.js";
+import { moveGuestBringRows } from "./bring.js";
 
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
@@ -254,6 +255,9 @@ export function moveGuest(db, from, to) {
     // A guest's screenings move whole (batch 6, Part B). A guest has no
     // second screener and no invitation.
     ...moveGuestScreenRows(db, from, to),
+    // The address of the reader's library and the imported library move too
+    // (batch 8, Parts B and C). A guest suggests nothing.
+    ...moveGuestBringRows(db, from, to),
     // Everything else moves as it is.
     // The guest's own chronology events move too (Fable's check of batch 5, F1).
     ...["kept", "note", "tag", "mark", "project", "project_thing", "draft", "figure", "notebook_page", "own_event"].map((t) =>

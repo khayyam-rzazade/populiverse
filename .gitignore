@@ -18,6 +18,8 @@
 /countries/
 /data/monitor.json
 /data/events.csv
+# and the small file of names of The Box Asks (scripts/make_names.py)
+/library/names.json
 
 # macOS folder settings
 .DS_Store

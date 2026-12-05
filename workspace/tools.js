@@ -1511,6 +1511,9 @@
     return h("p", { class: "pv-ws-tool-row" },
       TOOLS.some(function (t) { return t.id === "screen"; })
         ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=screen&p=" + encodeURIComponent(projectId), text: "Screen" }) : null,
+      // Bring Your Own Library (batch 8, Part C), opening on this project.
+      TOOLS.some(function (t) { return t.id === "bring"; })
+        ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=bring&p=" + encodeURIComponent(projectId), text: "Bring Your Own Library" }) : null,
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=chronology&p=" + encodeURIComponent(projectId), text: "Chronology Maker" }),
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=casefile", text: "Case File" }),
       h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=cases", text: "Case Selection" }));

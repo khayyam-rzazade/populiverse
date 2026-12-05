@@ -14,6 +14,8 @@ resources:
   - write.js
   - tools.js
   - screen.js
+  - bring-read.js
+  - bring.js
 ---
 
 ```{=html}
@@ -27,4 +29,6 @@ resources:
 <script src="write.js" defer></script>
 <script src="tools.js" defer></script>
 <script src="screen.js" defer></script>
+<script src="bring-read.js" defer></script>
+<script src="bring.js" defer></script>
 ```

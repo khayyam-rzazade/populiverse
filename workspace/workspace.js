@@ -687,7 +687,9 @@
       ["path", "M16 15.5l2.5 2.5 3-3.5"]],
     flow: [["rect", { x: 6.5, y: 2.5, width: 11, height: 4.5 }], ["rect", { x: 6.5, y: 10, width: 11, height: 4.5 }],
       ["rect", { x: 6.5, y: 17.5, width: 11, height: 4 }], ["path", "M12 7v3M12 14.5v3"]],
-    log: [["path", "M5.5 3.5h13v17h-13z"], ["path", "M8.5 8h7M8.5 11.5h7M8.5 15h4.5"], ["path", "M3.5 6.5h2M3.5 12h2M3.5 17.5h2"]]
+    log: [["path", "M5.5 3.5h13v17h-13z"], ["path", "M8.5 8h7M8.5 11.5h7M8.5 15h4.5"], ["path", "M3.5 6.5h2M3.5 12h2M3.5 17.5h2"]],
+    // the tool of batch 8, Part C: works coming into a tray
+    bring: [["path", "M3.5 13.5v6.5h17v-6.5"], ["path", "M3.5 13.5h4.5l1.5 2.5h5l1.5-2.5h4.5"], ["path", "M12 3.5v8.5"], ["path", "M8.5 8.5l3.5 3.5 3.5-3.5"]]
   };
   function icon(name, cls) {
     var ns = "http://www.w3.org/2000/svg";
@@ -1254,6 +1256,7 @@
           + " in this browser. Sign up to keep them for good." }),
         downloadButton()
       ]),
+      findItSection(),
       // A guest is asked from the fifth day of use, as on the card (Fable's
       // check of batch 5, F3).
       (me.daysUsed || 0) >= CARD_DAYS || me.feedbackAt ? feedbackSection(me) : null);
@@ -1266,6 +1269,7 @@
         h("p", { class: "pv-ws-small" }, "Email: ", h("strong", { text: me.email }), ". Member since " + DATE_LONG.format(new Date(me.since)) + "."),
         detailsForm(me, { button: "Save", done: function () { saved.textContent = "Saved."; } }), saved
       ]),
+      findItSection(),
       section("ORCID", me.orcid
         ? [h("p", null, "Connected: ", h("a", { href: "https://orcid.org/" + me.orcid, rel: "noopener", text: "https://orcid.org/" + me.orcid }),
             ". You can sign in with ORCID."),
@@ -1308,6 +1312,36 @@
 
   function section(title, content) {
     return h("section", { class: "pv-ws-section" }, h("h2", { class: "pv-ws-h", text: title }), content);
+  }
+
+  // Find It at My Library (batch 8, Part B): the address of the reader's own
+  // library's link resolver, kept in the account for the reader alone.
+  function findItSection() {
+    if (!window.PVFindIt) return null;
+    var box = h("div", { class: "pv-ws-findit-box" });
+    window.PVFindIt.get().then(function (a) { add(box, window.PVFindIt.setup(a)); });
+    return section("Find It at My Library", [
+      h("p", { text: "Give the address once, and every work in the Library, on your shelf and in a screening opens at your own library." }),
+      box]);
+  }
+
+  // The shelf's works with Find It at My Library: the address, and the
+  // Library's own list, from which each link is made. Asked only when the
+  // reader has given an address.
+  var findItNow = null, findItList = null;
+  function shelfFindIt(kind) {
+    if (kind !== "work" || !window.PVFindIt) return Promise.resolve(null);
+    return window.PVFindIt.get().then(function (base) {
+      if (!base) return null;
+      if (!findItList) {
+        findItList = fetch(BASE + "../library/library-list.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          var by = {};
+          ((d && d.entries) || []).forEach(function (e) { by[e.id] = e; });
+          return by;
+        }, function () { findItList = null; return {}; });
+      }
+      return findItList.then(function (by) { return { base: base, by: by }; });
+    });
   }
 
   function downloadButton() {
@@ -1548,8 +1582,9 @@
       if (state.status) q += "&status=" + state.status;
       if (state.tag) q += "&tag=" + encodeURIComponent(state.tag);
       if (state.project) q += "&project=" + encodeURIComponent(state.project);
-      return Promise.all([api(q), site()]).then(function (both) {
+      return Promise.all([api(q), site(), shelfFindIt(state.kind)]).then(function (both) {
         var r = both[0], data = both[1];
+        findItNow = both[2];
         if (r.status === 401 || r.status === 403) { location.href = PAGES.home; return; }
         if (!r.ok) { clear(ui.list); add(ui.list, message(r.data.error || "Your shelf could not be loaded just now. Please try again.", "error")); return; }
         counts = r.data.counts || {};
@@ -1757,6 +1792,19 @@
       head.push(line);
     }
     add(li, head);
+    // Find It at My Library and Open Copy (batch 8, Part B).
+    if (t.kind === "work" && findItNow && window.PVFindIt) {
+      var doi = /^https:\/\/doi\.org\/(10\.\S+)$/.exec(t.url || "");
+      var found = window.PVFindIt.links(findItNow.base, findItNow.by[t.ref] || (doi ? { doi: decodeURIComponent(doi[1]) } : null));
+      if (found.length) {
+        var fl = h("p", { class: "pv-ws-thing-m pv-ws-findit" });
+        found.forEach(function (a, i) {
+          if (i) add(fl, h("span", { class: "pv-ws-dot", "aria-hidden": "true", text: "·" }));
+          add(fl, a);
+        });
+        add(li, fl);
+      }
+    }
 
     if (t.note) {
       add(li, h("p", { class: "pv-ws-note-line" },

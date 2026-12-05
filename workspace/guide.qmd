@@ -160,6 +160,10 @@ The Workspace is your own place on Populi*Verse*.
 </ul>
 ```
 
+::: {.pv-prose}
+Two short guides for two more tools: [Bring Your Own Library](guide-bring.qmd) and [Find It at My Library](guide-find-it.qmd).
+:::
+
 ::: {.pv-guide-open}
 [Open your Workspace](index.qmd)
 :::

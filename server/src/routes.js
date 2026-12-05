@@ -17,6 +17,8 @@ import { feedback, deskFeedback } from "./feedback.js";
 import { home } from "./home.js";
 import { digest } from "./digest.js";
 import { screen } from "./screen.js";
+import { findit } from "./findit.js";
+import { bring } from "./bring.js";
 
 export const ROUTES = [
   { method: "GET", path: "/api/status", access: "public", handler: status },
@@ -111,7 +113,24 @@ export const ROUTES = [
   { method: "GET", path: "/api/join/:key", access: "account", handler: screen.joinPreview },
   { method: "POST", path: "/api/join/:key", access: "account", handler: screen.join },
 
+  // Find It at My Library (batch 8, Part B): the reader's own link resolver.
+  // Only the reader reads it; the desk never does.
+  { method: "GET", path: "/api/resolver", access: "member", handler: findit.get },
+  { method: "POST", path: "/api/resolver", access: "member", handler: findit.set },
+  { method: "DELETE", path: "/api/resolver", access: "member", handler: findit.remove },
+
+  // Bring Your Own Library (batch 8, Part C). Each route reads and writes only
+  // the reader's own imported library. Only a finished account suggests.
+  { method: "GET", path: "/api/bring", access: "member", handler: bring.list },
+  { method: "POST", path: "/api/bring", access: "member", handler: bring.add },
+  { method: "DELETE", path: "/api/bring", access: "member", handler: bring.clear },
+  { method: "POST", path: "/api/bring/answer", access: "member", handler: bring.answer },
+  { method: "POST", path: "/api/bring/suggest", access: "account", handler: bring.suggest },
+
   { method: "GET", path: "/api/desk/summary", access: "editor", handler: desk.summary },
+  // The suggested works, each once, with no reader (batch 8, C4).
+  { method: "GET", path: "/api/desk/suggestions", access: "editor", handler: bring.deskList },
+  { method: "GET", path: "/api/desk/suggestions.csv", access: "editor", handler: bring.deskFile },
   { method: "GET", path: "/api/desk/feedback", access: "editor", handler: async ({ env }) => json(await deskFeedback(env)) },
   // The main switch of the email of what is new, and the test the editor
   // sends to himself first (batch 5, Part D).

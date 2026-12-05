@@ -8807,3 +8807,408 @@ body.pv-ws .pv-ws-linkish {
     display: none !important;
   }
 }
+
+// ---------------------------------------------------------------- Batch 8a
+// Find and read (master plan, section 18, stage 2, batch 8, Parts A to C).
+
+// Part A. Under the Library's search box: the line that says a string cannot
+// be read, and "How to Search", five lines with an example each.
+.pv-lib-searchsaid {
+  margin: 0.45rem 0 0;
+  color: #6B5060;
+  font-size: 0.875rem;
+}
+
+.pv-lib-howto {
+  margin-top: 0.2rem;
+  color: $pv-muted;
+  font-size: 0.8125rem;
+}
+
+.pv-lib-howto > summary {
+  padding: 0.55rem 0;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.pv-lib-howto ul {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-lib-howto li {
+  margin: 0 0 0.3rem;
+}
+
+.pv-lib-howto code {
+  padding: 0.05rem 0.3rem;
+  background-color: #F1F1EF;
+  color: $pv-ink;
+  font-size: 0.8125rem;
+}
+
+// Part B. Find It at My Library: the box where the address is given (on the
+// Library page and on the account page), and the links of a work.
+.pv-lib-findit {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid $pv-hairline;
+  border-left: 3px solid #4A4A4A;
+}
+
+.pv-findit-setup {
+  max-width: 40rem;
+}
+
+.pv-findit-setup label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: $pv-muted;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.pv-findit-setup .pv-findit-input {
+  display: block;
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0 0.75rem;
+  background-color: $pv-paper;
+  border: 1px solid $pv-ink;
+  border-radius: 0;
+  color: $pv-ink;
+  font-family: $pv-serif;
+  font-size: 0.9375rem;
+}
+
+.pv-findit-how p {
+  margin: 0.4rem 0 0;
+  color: $pv-muted;
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
+.pv-findit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0 0;
+}
+
+.pv-findit-b {
+  appearance: none;
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem;
+  background: #fff;
+  border: 1px solid #767676;
+  border-radius: 0;
+  color: $pv-ink;
+  font-family: $pv-serif;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.pv-findit-b.is-main {
+  min-height: 2.75rem;
+  background: $pv-ink;
+  border-color: $pv-ink;
+  color: $pv-paper;
+}
+
+.pv-findit-b[hidden],
+.pv-findit-try[hidden] {
+  display: none !important;
+}
+
+.pv-findit-try,
+.pv-findit-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: $pv-ink;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.pv-findit-link:hover,
+.pv-findit-try:hover {
+  color: $pv-muted;
+}
+
+.pv-findit-said:empty {
+  display: none;
+}
+
+.pv-findit-said {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+.pv-findit-where {
+  margin: 0.4rem 0 0;
+  color: $pv-muted;
+  font-size: 0.8125rem;
+}
+
+// on the shelf and in a screening
+body.pv-ws .pv-ws-findit .pv-findit-link,
+body.pv-ws .pv-ws-scr-open a {
+  min-height: 2.5rem;
+}
+
+body.pv-ws .pv-ws-scr-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+}
+
+// Part C. Bring Your Own Library, a tool in the Tools room (indigo).
+body.pv-ws .pv-ws-bring-total {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+}
+
+.pv-ws-bring-files {
+  position: relative;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+// The file box itself stays out of sight; its label is the button, and the
+// box keeps the keyboard's focus, shown on the label.
+.pv-ws-bring-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.pv-ws-bring-files:focus-within .pv-ws-bring-choose {
+  outline: 2px solid $pv-ink;
+  outline-offset: 2px;
+}
+
+body.pv-ws .pv-ws-bring-choose {
+  cursor: pointer;
+}
+
+.pv-ws-bring-said:empty {
+  display: none;
+}
+
+.pv-ws-bring-said {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.pv-ws-bring-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.pv-ws-bring-confirm[hidden] {
+  display: none;
+}
+
+.pv-ws-bring-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1rem;
+}
+
+body.pv-ws .pv-ws-bring-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 1rem;
+  background: #fff;
+  border: 1px solid #878785;
+  border-radius: 0;
+  color: $pv-ink;
+  font-family: $pv-serif;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+body.pv-ws .pv-ws-bring-tab.is-on {
+  background: var(--ws-room-tint);
+  border-color: var(--ws-room);
+  box-shadow: inset 0 -3px 0 var(--ws-room);
+}
+
+.pv-ws-bring-list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-ws-bring-item {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid $pv-hairline;
+}
+
+.pv-ws-bring-ref,
+.pv-ws-bring-side {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pv-ws-bring-side + .pv-ws-bring-side {
+  margin-top: 0.4rem;
+}
+
+.pv-ws-bring-side .pv-ws-label-s {
+  display: block;
+}
+
+.pv-ws-bring-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin: 0.45rem 0 0;
+  font-size: 0.875rem;
+}
+
+.pv-ws-bring-row a {
+  overflow-wrap: anywhere;
+}
+
+.pv-ws-bring-how {
+  color: $pv-muted;
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
+.pv-ws-bring-done {
+  color: $pv-muted;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.pv-ws-bring-none,
+.pv-ws-bring-based {
+  margin: 0.75rem 0;
+}
+
+.pv-ws-bring-group {
+  margin: 1.25rem 0 0;
+  overflow-x: auto;
+}
+
+.pv-ws-bring-bars {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.pv-ws-bring-bars caption {
+  caption-side: top;
+  padding: 0 0 0.4rem;
+  color: $pv-ink;
+  font-size: 1rem;
+  font-style: italic;
+  text-align: left;
+}
+
+.pv-ws-bring-bars th,
+.pv-ws-bring-bars td {
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  border-bottom: 1px solid $pv-hairline;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.pv-ws-bring-bars thead th {
+  color: $pv-muted;
+  font-size: 0.75rem;
+  border-bottom-color: $pv-ink;
+}
+
+.pv-ws-bring-bars td {
+  width: 36%;
+}
+
+.pv-ws-bring-bar {
+  display: block;
+  height: 0.6rem;
+  margin-bottom: 0.2rem;
+}
+
+.pv-ws-bring-bar.is-yours {
+  background: #55507E;
+}
+
+.pv-ws-bring-bar.is-lib {
+  background: #878785;
+}
+
+.pv-ws-bring-n {
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-ws-sugg-t td:first-child {
+  overflow-wrap: anywhere;
+}
+
+// ---------------------------------------------------------------- The Box Asks
+// Under the Library's search box (claude/stage2-batch8a-box-asks-plan.md): at
+// most two quiet lines on what the typed words also find or miss, each with
+// its number and one press, "Use This". The small grey line of the box; the
+// press a quiet button. Not an error, so not the colour of the line above.
+.pv-lib-asks:empty {
+  display: none;
+}
+
+.pv-lib-asks {
+  margin: 0.45rem 0 0;
+}
+
+.pv-lib-ask {
+  margin: 0 0 0.25rem;
+  color: $pv-muted;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pv-lib-ask .pv-lib-askpress {
+  min-height: 1.5rem;
+  padding: 0 0.15rem;
+  color: $pv-ink;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+// The page of rules (library/search-rules.qmd): its examples look like the
+// examples of How to Search, ink on a light grey.
+.pv-search-rules .pv-prose code {
+  padding: 0.05rem 0.3rem;
+  background-color: #F1F1EF;
+  color: $pv-ink;
+  font-size: 0.875em;
+}
+
+// "All the Rules", under the five lines of How to Search
+.pv-lib-howto-all {
+  margin: 0 0 0.5rem;
+}
+
+.pv-lib-howto-all a {
+  color: $pv-ink;
+}

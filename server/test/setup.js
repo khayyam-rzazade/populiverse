@@ -7,7 +7,8 @@ await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
 
 beforeEach(async () => {
   await env.DB.batch(
-    ["screen_settle", "screen_invite", "screen_second", "screen_log", "screen_day", "screen_decision", "screen_work", "screen_source", "screening",
+    ["resolver", "suggest_mark", "suggestion", "bring_work",
+     "screen_settle", "screen_invite", "screen_second", "screen_log", "screen_day", "screen_decision", "screen_work", "screen_source", "screening",
      "mark", "tag", "note", "own_event", "feedback", "feedback_card", "home_mark", "digest", "kept", "notebook_page", "profile", "session", "account", "verification", "rateLimit", "invite", "code_ask", '"user"'].map((t) =>
       env.DB.prepare(`DELETE FROM ${t}`)
     )

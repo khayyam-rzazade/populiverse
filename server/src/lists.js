@@ -139,10 +139,25 @@ export const LIMITS = {
   // writes; the entries the server writes itself are never refused.
   logEntriesByReader: 1000,
   searchesPerScreening: 100,
-  charsPerViewAddress: 2000,
-  charsPerSearchWords: 300,
+  // A search of the Library's box holds 1,500 characters (Fable's check of
+  // batch 8a, M3), and the address of its view has room for them written out.
+  charsPerViewAddress: 16000,
+  charsPerSearchWords: 1500,
   charsPerFilters: 2000,
-  inviteDays: 14
+  inviteDays: 14,
+  // Bring Your Own Library (batch 8, Part C). A guest's limit is there so that
+  // a script cannot fill the database (section 17, item 37). Only a finished
+  // account suggests works, and so many in a day at most.
+  bringPerAccount: 5000,
+  bringPerGuest: 200,
+  charsPerBringTitle: 500,
+  charsPerBringPeople: 500,
+  charsPerBringContainer: 300,
+  charsPerDoi: 200,
+  suggestionsPerDay: 200,
+  // All readers together: so many new works a day reach the editor's desk
+  // (the editor's decision on Fable's check of batch 8a, M9).
+  suggestionsPerDayAll: 2000
 };
 
 // The verdicts of each round of a screening, in the order the page and the

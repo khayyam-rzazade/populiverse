@@ -7,13 +7,18 @@
  * outside library and loads nothing from any other server.
  *
  * What a visitor can do:
- *   - search in titles, authors, journals, abstracts and tags;
+ *   - search in titles, authors, journals, abstracts and tags, with AND, OR,
+ *     NOT, brackets, phrases and fields (search.js reads the string);
  *   - narrow by the name and the surname of an author or an editor;
  *   - filter by approach, topic, region, country, method, type, year, journal
  *     and open access (inside one group the choices add up; across groups a
  *     work must fit all of them);
  *   - copy the BibTeX of one work, or download the works shown as BibTeX or CSV;
- *   - copy a link that reopens the page with the same search and filters.
+ *   - copy a link that reopens the page with the same search and filters;
+ *   - give the address of their own library's link resolver once, and find
+ *     each work there (Find It at My Library, ../workspace/findit.js);
+ *   - read, under the box, what the words typed also find or miss, and
+ *     rewrite the search with one press (The Box Asks, ask.js).
  *
  * The filters live in the page address, for example
  *   library/?approach=ideational&topic=foreign-policy,government&from=2015
@@ -62,8 +67,13 @@
   var taxonomy = {};                // from library.json
   var label = {};                   // tag -> name shown
   var works = [];                   // the works, prepared for searching
-  var state = { q: "", name: "", surname: "", nameTerm: null, surnameTerm: null,
-                sort: "author", from: null, to: null, oa: false, sel: {} };
+  var state = { q: "", typed: "", name: "", surname: "", nameTerm: null, surnameTerm: null,
+                sort: "author", from: null, to: null, oa: false, sel: {}, asked: false };
+  // state.q is the search the list shows; state.typed is what the box holds,
+  // which differs only while it holds a string that cannot be read (batch 8, A1).
+  // state.asked: the search was typed into the box or written by a press of
+  // The Box Asks. Only then does the box ask: a search that comes in a link
+  // (the site's own, or one a reader shared) is the choice of whoever made it.
   var shown = PAGE_SIZE;
   var ui = {};                      // the parts of the page that get updated
 
@@ -116,6 +126,11 @@
 
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
 
+  // The folding of what the search box looks in: fold() with the look-alike
+  // marks levelled (search.js, M13), so that a mark typed one way finds it
+  // written another. fold() alone stays for everything else on the page.
+  function searchFold(s) { return window.PVSearch ? window.PVSearch.fold(s) : fold(s); }
+
   // ---------------------------------------------------------------- the data
 
   function prepare(data) {
@@ -142,13 +157,13 @@
           country: e.country || [], method: e.method || [],
           type: e.type ? [e.type] : [], journal: journal ? [journal] : []
         },
-        base: fold([e.title, people.join(" "), e.container, e.publisher, e.year,
+        base: searchFold([e.title, people.join(" "), e.container, e.publisher, e.year,
                     tags.map(nameOf).join(" "), e.type ? nameOf(e.type) : "", e.doi].join(" ")),
         text: ""
       };
     });
     works.forEach(function (w) {
-      w.text = w.e.abstract ? w.base + " " + fold(w.e.abstract) : w.base;
+      w.text = w.e.abstract ? w.base + " " + searchFold(w.e.abstract) : w.base;
       byId[w.e.id] = w;
     });
   }
@@ -160,10 +175,12 @@
     works.forEach(function (w) {
       var t = map[w.e.id];
       if (!t) return;
-      if (t.abstract) { w.e.abstract = t.abstract; w.text = w.base + " " + fold(t.abstract); }
+      if (t.abstract) { w.e.abstract = t.abstract; w.text = w.base + " " + searchFold(t.abstract); w.fields = null; }
       if (t.bibtex) w.e.bibtex = t.bibtex;
     });
     textState = "ready";
+    read.q = null;                                 // a search read before keeps no answer of the text before
+    askWords(true);                                // the words of the Library now hold the abstracts
     flushWaiters();
     if (state.q) { refresh(false); return; }       // a search is on: its results now count the abstracts too
     fillText();
@@ -322,6 +339,93 @@
     state.surnameTerm = term(surname);
   }
 
+  // ------------------------------------------------------------ reading the search
+  //
+  // search.js reads the string (batch 8, Part A). Plain words are found as they
+  // always were; AND, OR, NOT, brackets, phrases and fields are read on top.
+  // A string that cannot be read leaves the list as it was and says why.
+
+  var read = { q: null, r: null };
+  function reading(q) {
+    if (read.q !== q) {
+      read.q = q;
+      read.r = window.PVSearch ? window.PVSearch.read(q, fieldText) : { plain: true, test: oldTest(q) };
+    }
+    return read.r;
+  }
+  function readable(q) { return !q || !reading(q).error; }
+  function matcher() { return reading(state.q).test || function () { return true; }; }
+
+  // Only if search.js could not be loaded: the search of before.
+  function oldTest(q) {
+    var terms = fold(q).split(/\s+/).filter(Boolean);
+    return function (w) {
+      for (var i = 0; i < terms.length; i++) if (w.text.indexOf(terms[i]) < 0) return false;
+      return true;
+    };
+  }
+
+  // The text of one field of a work, folded once when first asked for. "own"
+  // is the work's own text with its capitals, for exact: (title, authors,
+  // journal or book, abstract; not the tags), and "persons" each author or
+  // editor in words, for author:"Mudde, Cas" (the mends of batch 8a, M4, M15).
+  function fieldText(w, name) {
+    if (name === "year") return w.year;
+    if (name === "abstract") return w.text.length > w.base.length ? w.text.slice(w.base.length + 1) : "";
+    var f = w.fields || (w.fields = {});
+    if (f[name] === undefined) {
+      var e = w.e, S = window.PVSearch;
+      var who = (e.authors || []).concat(e.editors || []);
+      var people = who.map(function (p) { return [p.given, p.family].filter(Boolean).join(" "); }).join(" ");
+      var own = function (v) { return S ? S.foldCase(v) : String(v || ""); };
+      f[name] = name === "title" ? searchFold(e.title)
+        : name === "journal" ? searchFold(e.container)
+        : name === "author" ? searchFold(people)
+        : name === "doi" ? searchFold(e.doi)
+        : name === "own:title" ? own(e.title)
+        : name === "own:journal" ? own(e.container)
+        : name === "own:author" ? own(people)
+        : name === "own:abstract" ? own(e.abstract)
+        : name === "own" ? own([e.title, people, e.container, e.abstract].join(" "))
+        : name === "persons" ? who.map(function (p) {
+            var words = function (v) { return S ? S.nameWords(searchFold(v)) : []; };
+            return { given: words(p.given), family: words(p.family) };
+          })
+        : "";
+    }
+    return f[name];
+  }
+
+  function sayUnreadable(why) {
+    if (!ui.searchSaid) return;
+    ui.searchSaid.textContent = !why ? ""
+      : /\.$/.test(why) ? why + " The list has not changed."
+      : why + ", so this search cannot be read yet. The list has not changed.";
+    ui.searchSaid.hidden = !why;
+    if (why) ui.search.setAttribute("aria-invalid", "true"); else ui.search.removeAttribute("aria-invalid");
+  }
+
+  // "How to Search": five lines, each with an example first (batch 8, A2, and
+  // the editor's decisions on Fable's check). Every example finds works
+  // (scripts/test_search.js).
+  function howToSearch() {
+    var lines = [
+      [["populism Europe"], " finds works that hold every word, in the title, authors, journal, abstract or the Library's tags."],
+      [["\"EU\""], " finds the whole word only, so not Europe. ", ["\"far right\""], " finds the words side by side, far-right too."],
+      [["\"populist part*\""], " finds populist party and populist parties. A star stands for any ending."],
+      [["exact:US"], " keeps the capitals, so US and not us."],
+      [["(Hungary OR Poland) NOT Fidesz"], " uses AND, OR and NOT in capitals. The fields are title:, author:, journal:, abstract:, year: and doi:, as in ",
+        ["author:\"Mudde, Cas\""], " or ", ["year:2015-2020"], "."]
+    ];
+    return el("details", { class: "pv-lib-howto" }, [
+      el("summary", { text: "How to Search" }),
+      el("ul", null, lines.map(function (l) {
+        return el("li", null, l.map(function (x) { return typeof x === "string" ? x : el("code", { text: x[0] }); }));
+      })),
+      el("p", { class: "pv-lib-howto-all" }, [el("a", { href: "search-rules.html", text: "All the Rules" })])
+    ]);
+  }
+
   // ---------------------------------------------------------------- the page address
 
   function emptySelection() {
@@ -334,7 +438,9 @@
     var p = new URLSearchParams(window.location.search);
     var years = works.map(function (w) { return w.year; }).filter(Boolean);
     // The search travels as "search=": Quarto's own site search uses "q=" and removes it.
-    state.q = (p.get("search") || "").trim();
+    state.typed = (p.get("search") || "").trim();
+    state.q = readable(state.typed) ? state.typed : "";
+    state.asked = false;
     setPeople((p.get("name") || "").trim(), (p.get("surname") || "").trim());
     state.sort = SORTS.some(function (s) { return s[0] === p.get("sort"); }) ? p.get("sort") : "author";
     state.oa = p.get("oa") === "1";
@@ -390,10 +496,7 @@
   // that is how the count next to each choice is worked out.
   function fits(w, skip) {
     var k, set, vals, i, hit;
-    if (state.q) {
-      var terms = fold(state.q).split(/\s+/).filter(Boolean);
-      for (i = 0; i < terms.length; i++) if (w.text.indexOf(terms[i]) < 0) return false;
-    }
+    if (skip !== "search" && state.q && !matcher()(w)) return false;
     if ((state.nameTerm || state.surnameTerm) && !peopleFit(w, state.nameTerm, state.surnameTerm)) return false;
     for (k in state.sel) {
       set = state.sel[k];
@@ -543,6 +646,11 @@
       bib.disabled = !bibLive(e);                   // off only once the BibTeX is known not to come
       actions.appendChild(bib);
     }
+    // Find It at My Library and Open Copy, once the reader has given the
+    // address of their library's link resolver (batch 8, Part B).
+    if (findBase && window.PVFindIt) {
+      window.PVFindIt.links(findBase, e).forEach(function (a) { actions.appendChild(a); });
+    }
     // What "Save" and "Note" keep: the work, under the Library's own id
     // (master plan, section 18, stage 2, batch 2). keep.js reads these marks
     // and puts its two buttons into the line of actions.
@@ -644,7 +752,8 @@
   }
 
   function clearAll() {
-    state.q = ""; state.from = null; state.to = null; state.oa = false;
+    state.q = ""; state.typed = ""; state.from = null; state.to = null; state.oa = false; state.asked = false;
+    sayUnreadable("");
     setPeople("", "");
     state.sel = emptySelection();
     refresh(true);
@@ -747,12 +856,25 @@
 
     // search and order
     ui.search = el("input", { type: "search", id: "pv-lib-q", autocomplete: "off", spellcheck: "false",
-                              placeholder: "Title, author, journal, abstract" });
+                              placeholder: "Title, author, journal, abstract", "aria-describedby": "pv-lib-q-said" });
+    ui.searchSaid = el("p", { class: "pv-lib-searchsaid", id: "pv-lib-q-said", role: "status", "aria-live": "polite", hidden: true });
+    // The Box Asks: its lines stand under the box, apart from the line above,
+    // since they are not errors. A screen reader hears them politely.
+    ui.asks = el("div", { class: "pv-lib-asks", role: "status", "aria-live": "polite" });
     var timer = null;
     ui.search.addEventListener("input", function () {
       window.clearTimeout(timer);
+      dropAsks();                                    // typing on drops the lines at once
       if (ui.search.value.trim()) needText();        // the search looks inside abstracts
-      timer = window.setTimeout(function () { state.q = ui.search.value.trim(); refresh(true); }, 180);
+      timer = window.setTimeout(function () {
+        state.typed = ui.search.value.trim();
+        var r = reading(state.typed);
+        if (state.typed && r.error) { sayUnreadable(r.error); return; }   // the list stays as it was
+        sayUnreadable("");
+        state.q = state.typed;
+        state.asked = true;
+        refresh(true);
+      }, 180);
     });
     ui.sort = el("select", { id: "pv-lib-sort", onchange: function () { state.sort = ui.sort.value; refresh(true); } },
                  SORTS.map(function (s) { return el("option", { value: s[0], text: s[1] }); }));
@@ -783,7 +905,8 @@
     ui.names = el("div", { class: "pv-lib-names" }, [nameBox.field, surnameBox.field, ui.hint]);
 
     var bar = el("div", { class: "pv-lib-bar" }, [
-      el("div", { class: "pv-lib-field pv-lib-searchfield" }, [el("label", { for: "pv-lib-q", text: "Search the Library" }), ui.search]),
+      el("div", { class: "pv-lib-field pv-lib-searchfield" }, [el("label", { for: "pv-lib-q", text: "Search the Library" }), ui.search,
+        ui.searchSaid, ui.asks, howToSearch()]),
       ui.names,
       el("div", { class: "pv-lib-field pv-lib-orderfield" }, [el("label", { for: "pv-lib-sort", text: "Order" }), ui.sort])
     ]);
@@ -885,6 +1008,7 @@
       copy(window.location.href, ev.currentTarget, "Copy Link to This View", "Link copied");
     } });
     ui.tools = el("div", { class: "pv-lib-tools" }, [ui.bib, ui.csv, ui.share]);
+    findItButton();
     screenButton();
     ui.status = el("span", { class: "pv-lib-offscreen", role: "status", "aria-live": "polite" });
     ui.list = el("ol", { class: "pv-lib-list" });
@@ -896,6 +1020,7 @@
 
     var results = el("section", { class: "pv-lib-results", "aria-label": "Works in the Library" }, [
       el("div", { class: "pv-lib-head" }, [el("div", { class: "pv-lib-headleft" }, [ui.count, ui.clear]), ui.tools]),
+      ui.findBox || null,
       ui.screenBox || null,
       ui.pending,
       ui.status, ui.list, ui.empty, ui.more
@@ -904,6 +1029,35 @@
     root.textContent = "";
     root.appendChild(bar);
     root.appendChild(el("div", { class: "pv-lib-body" }, [ui.filters, results]));
+  }
+
+  // ---------------------------------------------------------------- Find It at My Library
+
+  // The address of the reader's own library's link resolver (batch 8, Part B),
+  // from the reader's Workspace account or, with no account, from this browser.
+  var findBase = "";
+  if (window.PVFindIt) {
+    window.PVFindIt.get().then(function (a) {
+      findBase = a || "";
+      if (findBase && ui.list) refresh(false);
+    });
+  }
+
+  function findItButton() {
+    if (!window.PVFindIt) return;
+    ui.findBox = el("div", { class: "pv-lib-findit", hidden: true, role: "region", "aria-label": "Find It at My Library" });
+    ui.find = el("button", { type: "button", class: "pv-lib-link", text: "Find It at My Library", "aria-expanded": "false",
+      onclick: function () {
+        var box = ui.findBox;
+        if (!box.hidden) { box.hidden = true; ui.find.setAttribute("aria-expanded", "false"); return; }
+        box.textContent = "";
+        box.appendChild(window.PVFindIt.setup(findBase, function (a) { findBase = a || ""; refresh(false); }));
+        box.hidden = false;
+        ui.find.setAttribute("aria-expanded", "true");
+        var input = box.querySelector("input");
+        if (input) input.focus();
+      } });
+    ui.tools.appendChild(ui.find);
   }
 
   // ---------------------------------------------------------------- Screen These Works
@@ -1035,6 +1189,122 @@
     });
   }
 
+  // ---------------------------------------------------------------- The Box Asks
+  //
+  // Under the box, at most two quiet lines on what the typed words also find
+  // or miss, each with the number of works and one press that rewrites the
+  // search (ask.js works them out). They come a moment after the list is
+  // drawn, once the abstracts are here, and go as soon as the reader types on. Nothing is
+  // sent and nothing is kept about the reader: the words of the Library and
+  // the small file of names (names.json) are read in this page only.
+
+  var NAMES = root.getAttribute("data-names") || "";
+  var ASK_AFTER = 200;                               // ms after the list is drawn: a reader still typing is not held up
+  var asks = { words: null, making: null, names: undefined, cache: {}, key: null, round: 0, timer: null };
+
+  // The words of the Library, made in small steps once the abstracts are here
+  // (or made again when they arrive), so that typing is never held up.
+  function askWords(again) {
+    if (!window.PVAsk) return;
+    if (again) {
+      if (asks.making) asks.making.stop();
+      asks.making = null; asks.words = null; asks.cache = {}; asks.key = null;
+    }
+    if (asks.words || asks.making || !(textState === "ready" || textState === "none" || textState === "failed")) return;
+    asks.making = window.PVAsk.wordsLater(works, function (made) {
+      asks.making = null;
+      asks.words = made;
+      askLater(0);                                   // the reader has waited for the words already
+    });
+  }
+
+  function askNames() {
+    if (asks.names !== undefined) return;
+    asks.names = null;                               // asked for once; null until it comes, or if it never does
+    if (!NAMES) return;
+    getJSON(NAMES).then(function (d) { asks.names = d; asks.cache = {}; asks.key = null; askLater(); })
+      .catch(function (err) { complain(err); });
+  }
+
+  function dropAsks() {
+    asks.round++;
+    window.clearTimeout(asks.timer);
+    asks.key = null;
+    if (ui.asks && ui.asks.firstChild) ui.asks.textContent = "";
+  }
+
+  // What a work is in its own words, with capitals and accents, for the
+  // written form of a word a line names (Europe, not europe).
+  function rawText(w) {
+    var e = w.e, who = (e.authors || []).concat(e.editors || []);
+    var tags = [].concat(e.approach || [], e.topic || [], e.region || [], e.country || [], e.method || []);
+    return [e.title, who.map(function (p) { return [p.given, p.family].filter(Boolean).join(" "); }).join(" "),
+            e.container, e.publisher, tags.map(nameOf).join(" "), e.abstract].join(" ");
+  }
+
+  function askLater(wait) {
+    if (!ui.asks || !window.PVAsk) return;
+    if (!state.q || !state.asked || (state.typed && state.typed !== state.q)) { dropAsks(); return; }
+    var key = state.q + "\u0000" + addressQuery();
+    if (key === asks.key) return;                    // the same view: the lines stand
+    dropAsks();
+    if (!(textState === "ready" || textState === "none" || textState === "failed")) return;   // attachText comes back here
+    askNames();
+    if (!asks.words) { askWords(false); return; }   // comes back here when made
+    var round = asks.round;
+    asks.timer = window.setTimeout(function () {
+      if (round !== asks.round) return;
+      var found = [];
+      try {
+        found = window.PVAsk.lines(state.q, {
+          works: works, field: fieldText, words: asks.words, names: asks.names, cache: asks.cache,
+          keep: function (w) { return fits(w, "search"); },
+          has: function (w, tag) { return (w.values[tag.slice(0, tag.indexOf(":"))] || []).indexOf(tag) >= 0; },
+          ticked: function (tag) { var k = tag.slice(0, tag.indexOf(":")); return !!(state.sel[k] && state.sel[k].has(tag)); },
+          raw: rawText,
+          anyFilter: activeCount() - (state.q ? 1 : 0) > 0
+        });
+      } catch (err) { complain(err); }
+      if (round !== asks.round) return;
+      asks.key = key;
+      drawAsks(found);
+    }, wait === undefined ? ASK_AFTER : wait);
+  }
+
+  // Each line in words, and its press: a quiet button. The words are put in as
+  // text, never as markup, whatever the Library or the names hold.
+  function drawAsks(found) {
+    ui.asks.textContent = "";
+    found.forEach(function (l) {
+      var what = l.press.tick
+        ? "show the works tagged " + nameOf(l.press.tick) + (l.press.search ? ", searching " + l.press.search : "")
+        : "search " + l.press.search;
+      ui.asks.appendChild(el("p", { class: "pv-lib-ask", "data-kind": l.kind }, [
+        l.text + " ",
+        el("button", { type: "button", class: "pv-lib-link pv-lib-askpress", text: "Use This",
+          title: what.charAt(0).toUpperCase() + what.slice(1),
+          "aria-label": "Use this: " + what, onclick: function (ev) { press(l.press, ev); } })
+      ]));
+    });
+  }
+
+  // A press writes an ordinary search (and may tick a filter), so that Copy
+  // Link to This View, Screen These Works and the Research Log hold exactly
+  // what is searched.
+  function press(p, ev) {
+    state.typed = state.q = p.search;
+    ui.search.value = p.search;
+    sayUnreadable("");
+    if (p.tick) {
+      var k = p.tick.slice(0, p.tick.indexOf(":"));
+      if (state.sel[k]) state.sel[k].add(p.tick);
+      if (ui.groups[k]) ui.groups[k].open = true;
+    }
+    state.asked = true;
+    refresh(true);
+    if (ev && ev.detail === 0) ui.search.focus();    // by keyboard: back to the box
+  }
+
   // ---------------------------------------------------------------- drawing what changes
 
   function current() { return sorted(works.filter(function (w) { return fits(w); })); }
@@ -1044,7 +1314,7 @@
     var list = current();
 
     // the controls show the state
-    if (document.activeElement !== ui.search) ui.search.value = state.q;
+    if (document.activeElement !== ui.search) ui.search.value = state.typed;
     if (document.activeElement !== ui.name) ui.name.value = state.name;
     if (document.activeElement !== ui.surname) ui.surname.value = state.surname;
     ui.sort.value = state.sort;
@@ -1104,6 +1374,7 @@
     ui.filtersTitle.textContent = active ? "Filters (" + active + " in use)" : "Filters";
 
     writeAddress();
+    askLater();
   }
 
   // ---------------------------------------------------------------- start
@@ -1131,7 +1402,12 @@
     readAddress();
     build();
     refresh(true);
-    window.addEventListener("popstate", function () { readAddress(); refresh(true); });
+    if (state.typed && !state.q) sayUnreadable(reading(state.typed).error);
+    window.addEventListener("popstate", function () {
+      readAddress();
+      sayUnreadable(state.typed && !state.q ? reading(state.typed).error : "");
+      refresh(true);
+    });
   }
 
   function complain(err) { if (window.console) console.error("PopuliVerse Library:", err); }

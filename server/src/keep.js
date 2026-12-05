@@ -9,6 +9,7 @@
 import { json, readBody, now, like, webAddress, inGroups } from "./util.js";
 import { LIMITS } from "./lists.js";
 import { forgetScreenRows } from "./screen.js";
+import { forgetBringRows } from "./bring.js";
 
 const KINDS = ["work", "item", "actor", "country", "chart"];
 const IS_KIND = new Set(KINDS);
@@ -628,6 +629,8 @@ export function forgetRows(db, id) {
     // Screen and two-person screening (batch 6): first where the person is a
     // second screener, then every screening the person owns.
     ...forgetScreenRows(db, id),
+    // Find It at My Library and Bring Your Own Library (batch 8, Parts B and C).
+    ...forgetBringRows(db, id),
     db.prepare("DELETE FROM mark WHERE user_id = ?").bind(id),
     db.prepare("DELETE FROM tag WHERE user_id = ?").bind(id),
     db.prepare("DELETE FROM note WHERE user_id = ?").bind(id),

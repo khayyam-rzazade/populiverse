@@ -14,6 +14,7 @@ include-in-header:
 resources:
   - workspace.js
   - write.js
+  - findit.js
 ---
 
 ```{=html}
@@ -23,6 +24,7 @@ resources:
     <div class="pv-lib-message"><p>The workspace needs JavaScript to run.</p></div>
   </noscript>
 </div>
+<script src="findit.js" defer></script>
 <script src="workspace.js" defer></script>
 <script src="write.js" defer></script>
 ```

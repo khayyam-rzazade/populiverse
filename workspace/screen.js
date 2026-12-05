@@ -236,8 +236,11 @@
   }
 
   function openScreening(me, body, id, state) {
-    Promise.all([api("/api/screens/" + encodeURIComponent(id)), libraryList()]).then(function (r) {
+    var findIt = window.PVFindIt ? window.PVFindIt.get() : Promise.resolve("");
+    Promise.all([api("/api/screens/" + encodeURIComponent(id)), libraryList(), findIt]).then(function (r) {
       if (!r[0].ok) return trouble(body, r[0]);
+      // Find It at My Library (batch 8, Part B): the reader's own link resolver.
+      r[1].findBase = r[2] || "";
       drawScreening(me, body, r[0].data, r[1], state);
     });
   }
@@ -385,7 +388,9 @@
           w[3] ? h("span", { text: "From search " + w[3] }) : null,
           m ? h("span", { class: "pv-ws-scr-mine is-" + m.verdict, text: "Your decision: " + WORDS[m.verdict] + (m.reason ? ", " + m.reason : "") }) : null),
         ref, abs,
-        link ? h("p", { class: "pv-ws-small" }, h("a", { href: link, target: "_blank", rel: "noopener", text: S.round === "ft" ? "Open the Full Text" : "Open the Work" })) : null);
+        link || (lib.findBase && e) ? h("p", { class: "pv-ws-small pv-ws-scr-open" },
+          link ? h("a", { href: link, target: "_blank", rel: "noopener", text: S.round === "ft" ? "Open the Full Text" : "Open the Work" }) : null,
+          lib.findBase && e && window.PVFindIt ? window.PVFindIt.links(lib.findBase, e) : null) : null);
 
       var locked = m && m.locked;
       var buttons = h("div", { class: "pv-ws-scr-decide", role: "group", "aria-label": "Your decision" });

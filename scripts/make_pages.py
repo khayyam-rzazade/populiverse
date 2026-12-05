@@ -22,6 +22,9 @@ It also writes two data files:
   data/events.csv                the whole events dataset, one row per item, for
                                  "Events in Monitor" (data/events.qmd)
 
+At its end it runs scripts/make_names.py, which writes library/names.json, the
+small file of names of The Box Asks on the Library page.
+
 Nothing has to be done by hand. When a new issue is published with its file
 of tags, its items appear on these pages at the next build. The pages are not
 kept in the repository (see .gitignore): they are written again every time.
@@ -38,6 +41,7 @@ import os
 import re
 import sys
 import unicodedata
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARK = "<!-- Written by scripts/make_pages.py at every build. Do not edit: changes are lost. -->"
@@ -494,8 +498,10 @@ def main():
         if a.get("borderline") == "yes":
             source += ", borderline"
         if a.get("library_search"):
+            # The name in quotation marks, so that the Library finds it as
+            # whole words and not inside other words (batch 8a, M16).
             lib = "[Works that name %s](../library/index.html?search=%s)" % (
-                a["library_search"], a["library_search"].replace(" ", "%20"))
+                a["library_search"], urllib.parse.quote('"%s"' % a["library_search"].replace('"', ""), safe=""))
         else:
             lib = "[Research on parties in %s](../library/index.html?topic=parties&country=%s)" % (land, a["country"])
         body = [
@@ -575,9 +581,16 @@ def main():
     note("%d issues, %d items, %d actor pages, %d country pages." % (len(issues), len(items), len(actors), len(places)))
 
 
+def names():
+    """library/names.json, for The Box Asks: scripts/make_names.py."""
+    import runpy
+    runpy.run_path(os.path.join(ROOT, "scripts", "make_names.py"), run_name="__main__")
+
+
 if __name__ == "__main__":
     try:
         main()
     except Exception as e:  # the site is still built; the note says what went wrong
         note("the actor and country pages could not be written: %s" % e)
-        sys.exit(0)
+    names()
+    sys.exit(0)

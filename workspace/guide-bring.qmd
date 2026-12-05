@@ -1,0 +1,40 @@
+---
+title: "Bring Your Own Library"
+description: "How to bring your Zotero, EndNote or Mendeley library into the Workspace and see it beside the Library."
+page-layout: article
+body-classes: pv-data
+google-scholar: false
+citation: false
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
+# One short page for the tool of stage 2, batch 8, Part C (master plan,
+# section 18). It is open to everyone, like the guide of the Workspace.
+---
+
+::: {.pv-prose}
+Bring Your Own Library puts your own reading beside the Populi*Verse* Library. It shows which of your works the Library holds, which it does not, and where your reading sits in the field.
+
+## Export Your Library
+
+- **Zotero.** Right-click the library or a collection, choose Export, and pick BibTeX, RIS or CSL JSON.
+- **EndNote.** Choose File, then Export, and pick RIS as the output style.
+- **Mendeley.** Select your references, then choose File, then Export, and pick BibTeX or RIS.
+
+## Bring It In
+
+Open the tool in the Tools tab of your Workspace and choose the file. It is read in your browser and never sent. Only the works read from it are kept in your account, up to 5,000, or 200 as a guest. A new file adds to them, and a work you already have is not added twice. No key of any account is ever asked for.
+
+## What You See
+
+**In the Library.** Your works the Library holds, found by their DOI, or by the same title, year and first author. Save one to your shelf or add it to a project.
+
+**Possibly the Same.** Works that look close to one in the Library but are not surely the same. You say which they are. If you say Not the Same, the next close work is shown, if there is one.
+
+**Not in the Library.** Your works the Library does not hold. From an account you can suggest a work that has a DOI, a title and a year: one by one, all those whose title is about populism at once, or your whole library. An account suggests up to 200 a day. The editor looks at suggestions every three months, and the Library's rules decide. A suggestion carries nothing about you.
+
+**Your Reading and the Field.** Your works in the Library counted by topic, region and decade, beside the Library's own counts.
+:::
+
+::: {.pv-guide-open}
+[Open the Tool](tools.html?tool=bring)
+:::

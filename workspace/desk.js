@@ -96,11 +96,54 @@
       } else {
         root.appendChild(block("Who Wants to Help", null, h("p", { class: "pv-ws-small", text: "The answers of the feedback card could not load. Please reload the page." })));
       }
+      // The works readers suggested from their own libraries (batch 8, C4).
+      root.appendChild(block("Suggested Works",
+        "Works readers suggested from their own libraries, each once, with how many suggested it and the first day. No reader is named. A work enters the Library only by your hand, at the quarterly update.",
+        suggestions()));
       root.appendChild(block("Who May Sign Up", null, access(d)));
       root.appendChild(block("The Accounts", null, h("p", null,
         h("button", { class: "pv-ws-btn", type: "button", onclick: downloadCsv }, "Download the Accounts"),
         h("span", { class: "pv-ws-small", text: " One spreadsheet file: names, emails, institutions, positions, fields, research interests, the answer on the Commentary, ORCID and newsletter." }))));
       root.appendChild(h("p", { class: "pv-ws-promise" }, "This desk shows the accounts and how they are used. It never shows what anyone keeps or writes in the Workspace: the server does not give it."));
+    }
+
+    // ---------------------------------------------------------- Suggested Works
+
+    function suggestions() {
+      var box = h("div", { class: "pv-ws-sugg" }, h("p", { class: "pv-ws-small", text: "Loading the suggestions\u2026" }));
+      api("/api/desk/suggestions").then(function (r) {
+        while (box.firstChild) box.removeChild(box.firstChild);
+        if (!r.ok) { box.appendChild(h("p", { class: "pv-ws-small", text: r.data.error || "The suggestions could not load." })); return; }
+        var list = r.data.suggestions || [];
+        if (!list.length) { box.appendChild(h("p", { class: "pv-ws-small", text: "No work has been suggested yet." })); return; }
+        var tbody = h("tbody");
+        function fill(n) {
+          while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+          list.slice(0, n).forEach(function (x) {
+            var ref = [x.first_author, x.year ? "(" + x.year + ")" : "", x.title, x.container].filter(Boolean).join(". ");
+            tbody.appendChild(h("tr", null,
+              h("td", { "data-label": "Work" }, h("span", { text: ref }), " ",
+                h("a", { href: "https://doi.org/" + encodeURI(x.doi), target: "_blank", rel: "noopener noreferrer", text: x.doi })),
+              h("td", { "data-label": "Readers", text: String(x.readers) }),
+              h("td", { "data-label": "First Day", text: x.first_day })));
+          });
+        }
+        fill(20);
+        box.appendChild(h("table", { class: "pv-ws-table pv-ws-sugg-t" },
+          h("thead", null, h("tr", null, h("th", { scope: "col", text: "Work" }), h("th", { scope: "col", text: "Readers" }), h("th", { scope: "col", text: "First Day" }))),
+          tbody));
+        if (list.length > 20) box.appendChild(h("p", null, h("button", { class: "pv-ws-btn", type: "button", onclick: function () { fill(list.length); this.remove(); } }, "Show All " + list.length)));
+        box.appendChild(h("p", null,
+          h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
+            api("/api/desk/suggestions.csv", { raw: true }).then(function (res) {
+              if (!res || !res.ok) return;
+              var name = ((res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/) || [])[1] || "suggested-works.csv";
+              res.text().then(function (t) { saveFile(t, name); });
+            });
+          } }, "Download for find_works.R"),
+          h("span", { class: "pv-ws-small", text: " Save it in the drafts folder as batch-NN-references.csv, with the next number after your newest batch, then run scripts/find_works.R. It takes the file with the highest number. Each work passes the same rules as every other." })));
+      });
+      return box;
     }
 
     function block(title, lede, content) {

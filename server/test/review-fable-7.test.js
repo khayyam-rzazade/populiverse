@@ -5,6 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { env } from "cloudflare:test";
 import { makeWorld, SITE } from "./helpers.js";
+import { LIMITS } from "../src/lists.js";
 import { member, idOf, project, screening, works, search, add, decide } from "./batch6-helpers.js";
 
 async function pair(w, tag, n) {
@@ -155,7 +156,8 @@ describe("F5: a view of the Library with a long address", () => {
     const kept = await env.DB.prepare("SELECT address FROM screen_source WHERE screening_id = ?").bind(id).first();
     expect(kept.address).toBe(long);
 
-    const tooLong = SITE + "/library/?q=" + "a".repeat(2000);
+    // the limit grew with the search of 1,500 characters (Fable's check of batch 8a, M3)
+    const tooLong = SITE + "/library/?q=" + "a".repeat(LIMITS.charsPerViewAddress);
     expect((await add(a, id, search(works(1, 2), { address: tooLong }))).status).toBe(400);
     for (const address of ["https://example.org/library/?q=x", "javascript:alert(1)", SITE + "/library/?q=a b", SITE + "/monitor/", "", null, 7]) {
       expect((await add(a, id, search(works(1, 3), { address }))).status).toBe(400);

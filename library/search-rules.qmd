@@ -1,0 +1,43 @@
+---
+title: "How the Search Reads Your Words"
+description: "The rules of the search box of the PopuliVerse Library, with examples."
+page-layout: article
+body-classes: pv-search-rules
+google-scholar: false
+citation: false
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
+# One short page beside the Library, linked from "How to Search" as "All the
+# Rules" (The Box Asks, claude/stage2-batch8a-box-asks-plan.md). It holds no
+# counts, since they change every quarter. Each rule is the rule of
+# library/search.js.
+---
+
+::: {.pv-prose}
+The search box of the [Library](index.qmd) looks for your words in the title, the authors and editors, the journal or book, the publisher, the year, the abstract, the DOI and the Library's own tags of every work. A work is shown when it holds every word.
+
+## The Rules
+
+| You type | The box finds |
+|---|---|
+| `populism Europe` | Works that hold both words, also inside longer words. Europe finds European too. |
+| `"EU"` | The word whole, so not Europe. |
+| `"far right"` | The words whole and side by side. A blank finds far right and far-right. |
+| `"far-right"` | A hyphen finds far-right, far right and farright. |
+| `"populist part*"` | A star at the end of a word stands for any ending, at its start for any beginning. |
+| `exact:US` | The word whole with its capitals, so US and not us. Only in the work's own text, not in the tags. |
+| `Hungary OR Poland` | Either word. AND, OR and NOT are written in capitals. |
+| `populism NOT Europe` | Works that hold the first word and not the second. |
+| `(Hungary OR Poland) NOT Fidesz` | Brackets keep words together. |
+| `title:Brexit` | One field only. The fields are `title:`, `author:`, `journal:`, `abstract:`, `year:` and `doi:`. |
+| `author:"Mudde, Cas"` | A person, written any usual way. |
+| `year:2015-2020` | A year or a range of years. |
+
+Accents and the kind of apostrophe or hyphen never matter. Capitals matter only with `exact:`. A star outside quotation marks is left out. A search can be 1,500 characters long.
+
+Under the box the Library may say what your words also find or miss, with the number of works. Nothing changes until you press **Use This**.
+
+## Giving a Search in a Paper
+
+Give the search as you typed it, the number of works, the date and the link. **Copy Link to This View**, above the list, gives the link. The Library grows every quarter, so the same search can find more works later.
+:::
