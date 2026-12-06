@@ -1,7 +1,11 @@
 ---
 title: "Populists in Power"
-pagetitle: "Populists in Power: A Map from 1990 to Today"
+pagetitle: "Populists in Power Around the World: A Map from 1990 to Today"
 description: "Where populists govern and since when, from 1990 to today, from research datasets and PopuliVerse Monitor."
+# What a search engine shows under the page's name in its results. It is not
+# shown on the page. The line above is: it stands under the heading, and on
+# the card when the page is shared.
+description-meta: "A populism map of the world. Where populists govern and since when, from 1990 to today, from research datasets and PopuliVerse Monitor."
 page-layout: full
 body-classes: pv-data
 google-scholar: false

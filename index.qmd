@@ -1,6 +1,10 @@
 ---
 title: "The Universe of Populism"
 description: "PopuliVerse is one place to study populism, to follow what populist actors do around the world and to publish short scholarly commentary."
+# What a search engine shows under the page's name in its results. It is not
+# shown on the page. The line above is: it stands under the heading, and on
+# the card when the page is shared.
+description-meta: "PopuliVerse is the universe of populism: a database of populism research, populism news from around the world month by month, data on who counts as populist, and commentary by scholars."
 body-classes: pv-home
 # What search engines are told about the site, in the form they read (schema.org):
 # its name, its address and its editor, and where else PopuliVerse lives.

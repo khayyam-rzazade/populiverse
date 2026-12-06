@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two last touches to the built site, run by Quarto after every render.
+"""Last touches to the built site, run by Quarto after every render.
 
 1. sitemap.xml: the two newsletter pages, the Workspace's own pages (not its
    front door) and the page
@@ -44,6 +44,20 @@
    the preview shows everything, since a preview builds the pages in full.
    To open the section: delete the line "draft: true" in
    interviews/_metadata.yml. Nothing here has to change.
+
+6. Every link from a page of the site to another page of the site names the
+   short address of a front page: "../library/" in place of
+   "../library/index.html". Each front page names the short address as its own
+   (canonical-url in _quarto.yml), and Quarto's own script already turns every
+   such link into the short form in a reader's browser as the page opens
+   (site_libs/quarto-nav/quarto-nav.js). A search engine that does not run
+   scripts read the long form and counted two addresses for one page. Now the
+   files say what readers have always been given. Only links (<a href>) to the
+   site's own pages are changed, never one that starts with "http", "mailto:"
+   or "#", and never anything inside a script. What stands after the address
+   ("#part", "?topic=...") stays as it is. search.json, the scripts and the
+   sitemap are left alone. This runs after points 1 and 5 and after the marking
+   of "Workspace" in the masthead, which look for "index.html" in links.
 
 Nothing else in _site is touched. If a file is missing the script says so and
 lets the build carry on: none of these changes is worth failing a deploy over.
@@ -130,6 +144,67 @@ def write_robots():
     with open(path, "w", encoding="utf-8") as f:
         f.write(ROBOTS)
     print("finish_site: robots.txt written with a User-agent line.")
+
+
+# A link: the start of an <a> tag up to its address, the address, the closing quote.
+A_HREF = re.compile(r'(<a\b[^>]*?\bhref=")([^"]*)(")', re.I)
+# A script, which is left as it is: anything in it is code, not a link.
+SCRIPT_TAG = re.compile(r"<script\b.*?</script\s*>", re.S | re.I)
+# An address with a scheme of its own ("https:", "mailto:", "tel:" ...).
+SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
+
+
+def short_address(href):
+    """"../library/index.html?topic=x" -> "../library/?topic=x". Any other address
+    comes back as it was."""
+    if not href or href.startswith(("#", "//")) or SCHEME.match(href):
+        return href
+    cut = min([i for i in (href.find("?"), href.find("#")) if i >= 0] or [len(href)])
+    path, rest = href[:cut], href[cut:]
+    if path == "index.html":
+        path = "./"
+    elif path.endswith("/index.html"):
+        path = path[:-len("index.html")]
+    else:
+        return href
+    return path + rest
+
+
+def short_links():
+    """Every link to a front page of the site names its short address (point 6)."""
+    root = os.path.abspath(OUT)
+    pages = links = 0
+    for folder, _dirs, files in os.walk(root):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            page = os.path.join(folder, name)
+            with open(page, encoding="utf-8") as f:
+                html = f.read()
+            count = 0
+
+            def shorten(m):
+                nonlocal count
+                new = short_address(m.group(2))
+                if new == m.group(2):
+                    return m.group(0)
+                count += 1
+                return m.group(1) + new + m.group(3)
+
+            # The parts of the page between its scripts are changed; the scripts not.
+            out, at = [], 0
+            for s in SCRIPT_TAG.finditer(html):
+                out.append(A_HREF.sub(shorten, html[at:s.start()]))
+                out.append(s.group(0))
+                at = s.end()
+            out.append(A_HREF.sub(shorten, html[at:]))
+            if count:
+                with open(page, "w", encoding="utf-8") as f:
+                    f.write("".join(out))
+                pages += 1
+                links += count
+    print("finish_site: %d links in %d pages now name the short address of a front page "
+          "(\".../library/\", not \".../library/index.html\")." % (links, pages))
 
 
 def write_library_cite():
@@ -379,6 +454,10 @@ if __name__ == "__main__":
     except Exception as err:
         print("finish_site: THE INTERVIEWS SECTION COULD NOT BE HIDDEN (%s). "
               "Do not push before this is looked at." % err)
+    try:
+        short_links()
+    except Exception as err:  # a build is not worth failing over this
+        print("finish_site: the links could not be given their short address (%s)." % err)
     try:
         write_library_cite()
     except Exception as err:  # a build is not worth failing over this

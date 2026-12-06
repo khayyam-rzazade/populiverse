@@ -27,6 +27,12 @@ the links of Who Counts as Populist? that find no work in the Library, and
 scripts/make_names.py, which writes library/names.json, the small file of
 names of The Box Asks on the Library page.
 
+Each page also gets its name for search engines and the line shown under that
+name (pagetitle and description-meta), in the words people search with: "Is
+Javier Milei a Populist? What Research Says", "Populism in Argentina: Leaders,
+News and Research". Only the heading and the line under it are seen on the
+page, and they stay as they are. The build's report prints every name.
+
 Nothing has to be done by hand. When a new issue is published with its file
 of tags, its items appear on these pages at the next build. The pages are not
 kept in the repository (see .gitignore): they are written again every time.
@@ -262,11 +268,17 @@ def item_line(it):
     return "- %s · %s · %s *(%s, item %d)*" % (when(it["date"], it["date_end"]), it["type"], what, it["issue"], it["n"])
 
 
-def page(title, description, body, wide=False):
+def page(title, description, body, wide=False, pagetitle="", description_meta=""):
+    """A page. title and description are what a reader sees: the heading, the
+    line under it and the share card. pagetitle and description_meta are what a
+    search engine reads: the name in the browser tab and in search results, and
+    the line shown under that name (findability, Stage 2)."""
     return "\n".join([
         "---",
         "title: " + yaml_text(title),
         "description: " + yaml_text(description),
+    ] + (["pagetitle: " + yaml_text(pagetitle)] if pagetitle else []) + (
+        ["description-meta: " + yaml_text(description_meta)] if description_meta else []) + [
         "google-scholar: false",
         "citation: false",
         "toc: false",
@@ -333,6 +345,111 @@ POWER_WORDS = {
     "partner": "In the government today, as a partner.",
     "supports": "Supports the government from outside today.",
 }
+
+
+# ---------------------------------------------------------------- names for search engines
+#
+# Every page has two names. "title" is the heading on the page. "pagetitle" is
+# the name in the browser tab and in a search result, in the words people type
+# (claude/findability-stage2-plan.md). Nothing a reader sees on the page changes.
+
+LIMIT = 70  # the longest name, before " – PopuliVerse"
+
+# The countries whose name takes "the" in a sentence ("Populism in the United
+# States"). The names as library/taxonomy.yml writes them.
+THE_COUNTRIES = {
+    "United States", "United Kingdom", "Philippines", "Czech Republic", "Netherlands",
+    "United Arab Emirates", "Dominican Republic", "Central African Republic", "Gambia",
+    "Bahamas", "Maldives", "Marshall Islands", "Solomon Islands", "Comoros", "Seychelles",
+    "Holy See",
+}
+
+# The parties whose name takes "the" in a sentence ("Is the Swiss People's Party
+# (SVP) a Populist Party?"), by their id in monitor/actors.csv. A party added to
+# that file later and not named here goes without "the"; every name is printed
+# in the build's report, so a missing one shows there.
+THE_PARTIES = {
+    "sweden-democrats", "league-italy", "swiss-peoples-party", "national-rally",
+    "slovenian-democratic-party", "aur", "economic-freedom-fighters",
+}
+# The parties whose name is plural, so the question is "Are ... ?" ("Are the
+# Sweden Democrats (SD) a Populist Party?"). Also by their id.
+PLURAL_PARTIES = {"sweden-democrats", "economic-freedom-fighters"}
+
+
+def and_list(parts, comma=False):
+    """"a", "a and b", "a, b and c" (with comma=True: "a, b, and c")."""
+    if len(parts) < 2:
+        return "".join(parts)
+    return ", ".join(parts[:-1]) + ("," if comma and len(parts) > 2 else "") + " and " + parts[-1]
+
+
+def country_in_sentence(label):
+    return "the " + label if label in THE_COUNTRIES else label
+
+
+def actor_short_name(a):
+    """The actor as people name it: a leader without the party ("Nayib Bukele",
+    not "Nayib Bukele, with Nuevas Ideas"); a party with its common short form
+    where monitor/actors.csv gives one ("Alternative for Germany (AfD)")."""
+    if a["kind"] == "leader":
+        return a["name"].split(",")[0].strip()
+    name = a["name"]
+    if (a.get("short") or "").strip():
+        name += " (%s)" % a["short"].strip()
+    return ("the " + name) if a["id"] in THE_PARTIES else name
+
+
+def actor_search(a, has_items):
+    """The name in search results and the line under it, for an actor's page.
+    People ask "is ... a populist": the page gives research's answer (who
+    classifies the actor, and what the datasets say), not PopuliVerse's own."""
+    who = actor_short_name(a)
+    if a["kind"] == "leader":
+        question = "Is %s a Populist?" % who
+        asked = "Is %s a populist?" % who
+    else:
+        verb = "Are" if a["id"] in PLURAL_PARTIES else "Is"
+        question = "%s %s a Populist Party?" % (verb, who)
+        asked = "%s %s a populist party?" % (verb, who)
+    name = question + " What Research Says"
+    if len(name) > LIMIT:
+        name = question
+    parts = ["What research and the datasets say" if a.get("data_id") else "What research says",
+             "why PopuliVerse follows this actor"]
+    if has_items:
+        parts.append("the news the Monitor reported, month by month")
+    return name, asked + " " + and_list(parts, comma=True) + "."
+
+
+def country_search(label, here, has_items, works):
+    """The name in search results and the line under it, for a country's page.
+    Each part only where the page holds it. A country with no actor followed
+    and no work in the Library is not called "Populism in ...": the name must
+    not claim more than the page holds. Such a page keeps its present line."""
+    leaders = sum(1 for a in here if a["kind"] == "leader")
+    parties = sum(1 for a in here if a["kind"] != "leader")
+    if not here and not works:
+        lead = ("The " + label) if label in THE_COUNTRIES else label
+        return lead + " in PopuliVerse Monitor", ""
+    place = "Populism in " + country_in_sentence(label)
+    kinds = (["Leaders"] if leaders else []) + (["Parties"] if parties else []) + \
+            (["News"] if has_items else []) + (["Research"] if works else [])
+    name = place + ": " + and_list(kinds)
+    if len(name) > LIMIT:
+        name = place
+    parts = []
+    if here:
+        nouns = ([("leader" if leaders == 1 else "leaders")] if leaders else []) + \
+                ([("party" if parties == 1 else "parties")] if parties else [])
+        parts.append("the populist %s PopuliVerse follows" % " and ".join(nouns))
+        if any(a.get("in_power") in POWER_WORDS for a in here):
+            parts.append("who holds power today")
+    if has_items:
+        parts.append("the news the Monitor reported")
+    if works:
+        parts.append("%d scholarly %s in the Library" % (works, "work" if works == 1 else "works"))
+    return name, place + ": " + and_list(parts, comma=True) + "."
 
 
 def dataset_words(actors):
@@ -484,6 +601,7 @@ def main():
         note("countries in the tags that the Library does not know, left out: " + ", ".join(bad))
 
     written = set()
+    search_names = []  # the name of every page written here, for the report
 
     # ---- the actors
     files = {}
@@ -531,8 +649,12 @@ def main():
             body += ["- No dataset holds this actor yet. See [Who Counts as Populist?](../data/who-counts.qmd)"]
         if a["country"] in iso_of:
             body += ["- [%s in Populists in Power](../data/in-power.html#%s)" % (land, iso_of[a["country"]])]
-        files[a["id"] + ".qmd"] = page(a["name"], "What PopuliVerse Monitor reported on %s." % a["name"], body)
+        search_name, search_line = actor_search(a, bool(mine))
+        search_names.append(search_name)
+        files[a["id"] + ".qmd"] = page(a["name"], "What PopuliVerse Monitor reported on %s." % a["name"], body,
+                                       pagetitle=search_name, description_meta=search_line)
         listing.append("- [%s](%s.qmd), %s. %d %s." % (a["name"], a["id"], land, len(mine), "item" if len(mine) == 1 else "items"))
+    search_names.append("Populist Leaders and Parties Around the World: Actors in the Monitor")
     files["index.qmd"] = page("Actors in Monitor", "The populist actors in PopuliVerse Monitor: why each is on the list, what the datasets say and what the Monitor reported.", [
         "::: {.pv-prose .pv-data-lede}",
         "Every actor that has stood in an issue of Populi*Verse* Monitor, with why it is on the list, what the datasets say about it and what the Monitor reported. "
@@ -540,7 +662,8 @@ def main():
         "See [the rules](../monitor/rules.qmd#who).",
         ":::",
         "",
-    ] + app("actors") + ["## All Actors, A to Z {#all}", ""] + listing, wide=True)
+    ] + app("actors") + ["## All Actors, A to Z {#all}", ""] + listing, wide=True,
+        pagetitle=search_names[-1])
     write_all(written, os.path.join(ROOT, "actors"), files)
 
     # ---- the countries
@@ -566,14 +689,19 @@ def main():
             ("[%d %s on %s](../library/index.html?country=%s)" % (n, "work" if n == 1 else "works", country[c], c))
             if n else "The Library holds no work on %s yet." % country[c],
         ]
-        files[c + ".qmd"] = page(country[c], "What PopuliVerse Monitor reported on %s." % country[c], body)
+        search_name, search_line = country_search(country[c], here, bool(mine), n)
+        search_names.append(search_name)
+        files[c + ".qmd"] = page(country[c], "What PopuliVerse Monitor reported on %s." % country[c], body,
+                                 pagetitle=search_name, description_meta=search_line)
         listing.append("- [%s](%s.qmd). %d %s." % (country[c], c, len(mine), "item" if len(mine) == 1 else "items"))
+    search_names.append("Populism by Country: Where Populists Are Active and in Power")
     files["index.qmd"] = page("Countries in Monitor", "The countries in PopuliVerse Monitor: the actors followed in each, who holds power today and what the Monitor reported.", [
         "::: {.pv-prose .pv-data-lede}",
         "Every country that has stood in an issue of Populi*Verse* Monitor, with the actors followed there, who of them holds power today and what the Monitor reported.",
         ":::",
         "",
-    ] + app("countries", world=True) + ["## All Countries, A to Z {#all}", ""] + listing, wide=True)
+    ] + app("countries", world=True) + ["## All Countries, A to Z {#all}", ""] + listing, wide=True,
+        pagetitle=search_names[-1])
     write_all(written, os.path.join(ROOT, "countries"), files)
 
     remove_old(os.path.join(ROOT, "actors"), written)
@@ -582,6 +710,21 @@ def main():
     write_monitor_json(issues, items, actors, iso_of, country, place_rows)
     write_events_csv(items, by_id, country, iso_of)
     note("%d issues, %d items, %d actor pages, %d country pages." % (len(issues), len(items), len(actors), len(places)))
+    report_names(search_names)
+
+
+def report_names(names):
+    """Every name for search engines written here, for the check: a name over the
+    limit or a name twice is said first. Nothing stops the build."""
+    too_long = [s for s in names if len(s) > LIMIT]
+    twice = sorted({s for s in names if names.count(s) > 1})
+    if too_long:
+        note("NOTE: names over %d characters: %s" % (LIMIT, "; ".join(too_long)))
+    if twice:
+        note("NOTE: names used twice: %s" % "; ".join(twice))
+    note("the names in search results of the %d pages written here:" % len(names))
+    for s in names:
+        print("  " + s)
 
 
 def names():

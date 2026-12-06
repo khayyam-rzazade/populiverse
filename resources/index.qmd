@@ -1,5 +1,8 @@
 ---
 title: "Resources"
+# The name in the browser tab and in search results. The heading on the page
+# itself stays "Resources".
+pagetitle: "Resources for Populism Research: Datasets, Journals, Jobs and Grants"
 description: "Datasets, hubs, journals, tools, networks, method schools, jobs and grants for research on populism."
 ---
 

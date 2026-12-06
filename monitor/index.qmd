@@ -1,5 +1,8 @@
 ---
 title: "PopuliVerse Monitor"
+# The name in the browser tab and in search results. The heading on the page
+# itself stays "PopuliVerse Monitor".
+pagetitle: "PopuliVerse Monitor: Populism News Around the World, Month by Month"
 description: "What populist actors did around the world, issue by issue."
 # This page is the archive, not an issue, so the issue settings are switched off here.
 google-scholar: false

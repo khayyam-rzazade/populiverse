@@ -4069,9 +4069,15 @@ body.pv-dp-open {
   border-top: 1px solid $pv-ink;
 }
 
+// One page in the Notebook's list, and one line of a list to pick from. It is
+// a button, and Safari sets the lines of a button to their own width unless
+// the page says otherwise. So the page says it: every line is as wide as the
+// button. Without this the first line of a page ran straight on over the
+// editor in Safari, where it should end in three dots (6 December 2026).
 .pv-ws-item {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   width: 100%;
   padding: 0.75rem 0.5rem 0.75rem 0.75rem;
   border: 0;
@@ -4099,6 +4105,8 @@ body.pv-dp-open {
 }
 
 .pv-ws-item-s {
+  min-width: 0;
+  max-width: 100%;
   font-size: 0.8125rem;
   color: $pv-muted;
   white-space: nowrap;
@@ -5130,21 +5138,22 @@ $pv-marked: #DCE3E5;   // a passage marked in an abstract
   line-height: 1.75;
 }
 
-.pv-ws-mark {
-  appearance: none;
+// A passage the reader has marked in an abstract. Its name is its own: the
+// name "pv-ws-mark" is the round dot of a kind, further down, and the two
+// must never share one (6 December 2026). It is a <mark> pressed like a
+// button, so it runs on with the words around it and breaks with the line.
+.pv-ws-marked {
   padding: 1px 2px;
-  border: 0;
-  border-radius: 0;
   background: $pv-marked;
   box-shadow: inset 0 -2px 0 $pv-monitor;
   color: $pv-ink;
-  font: inherit;
-  line-height: inherit;
-  text-align: left;
   cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-.pv-ws-mark:hover {
+.pv-ws-marked:hover,
+.pv-ws-marked:focus-visible {
   box-shadow: inset 0 -2px 0 $pv-ink;
 }
 

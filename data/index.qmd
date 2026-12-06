@@ -1,5 +1,8 @@
 ---
 title: "Data"
+# The name in the browser tab and in search results. The heading on the page
+# itself stays "Data".
+pagetitle: "Populism Data and Datasets: Who Counts, Who Governs, What Happened"
 description: "The data pages of PopuliVerse: who counts as populist, populists in power, and the actors, countries and events of PopuliVerse Monitor."
 google-scholar: false
 citation: false

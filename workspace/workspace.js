@@ -2146,11 +2146,29 @@
     });
     ranges.sort(function (a, b) { return a.at - b.at; });
     var at = 0;
+    var drawn = [];
     ranges.forEach(function (r) {
       if (r.at < at) return;
       if (r.at > at) add(box, text.slice(at, r.at));
-      add(box, h("button", { class: "pv-ws-mark", type: "button", title: "Unmark this passage", text: r.text,
-        onclick: function () { api("/api/keep/mark", { method: "POST", body: { remove: r.id } }).then(reload); } }));
+      // "pv-ws-marked", not "pv-ws-mark": that name is the small round dot of a
+      // kind since the tidy-up of 17 November 2026, and its size and shape made
+      // a marked passage a dot nine pixels wide, with its words running down
+      // the page one letter to a line (seen by the editor on 6 December 2026).
+      // The passage is a <mark> that is pressed like a button, so that it runs
+      // on with the words around it as a marker pen does: a button is a box
+      // of its own and cannot break with the line. A click, Enter or the space
+      // bar unmarks it; a click that ends a selection of words does not.
+      var unmark = function () { api("/api/keep/mark", { method: "POST", body: { remove: r.id } }).then(reload); };
+      add(box, h("mark", { class: "pv-ws-marked", role: "button", tabindex: "0", title: "Unmark this passage", text: r.text,
+        onclick: function () {
+          var sel = window.getSelection && window.getSelection();
+          if (sel && !sel.isCollapsed) return;
+          unmark();
+        },
+        onkeydown: function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); unmark(); }
+        } }));
+      drawn.push(r);
       at = r.end;
     });
     if (at < text.length) add(box, text.slice(at));
@@ -2172,6 +2190,14 @@
       var a = offsetIn(box, sel.anchorNode, sel.anchorOffset);
       var b = offsetIn(box, sel.focusNode, sel.focusOffset);
       var from = Math.min(a, b), to = Math.max(a, b);
+      // What is marked already is not marked again: a selection that begins
+      // inside a marked passage begins after it, and one that ends inside a
+      // marked passage ends before it.
+      drawn.forEach(function (r) {
+        if (from >= r.at && from < r.end) from = r.end;
+        if (to > r.at && to <= r.end) to = r.at;
+      });
+      if (to <= from) return;
       var words = text.slice(from, to);
       if (!words.trim()) return;
       // A passage keeps no space at either end, so that it reads as a quote.

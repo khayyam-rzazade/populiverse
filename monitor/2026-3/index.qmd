@@ -18,6 +18,9 @@
 title: "PopuliVerse Monitor 2026/3"
 subtitle: "November 2026"
 description: "What populist actors did around the world from 1 to 30 November 2026."
+# The name in search results and in the browser tab: "Populism News", the
+# month, then the title. The heading of the page stays the title above.
+pagetitle: "Populism News, November 2026: PopuliVerse Monitor 2026/3"
 
 issue: "2026/3"                      # the number of the issue
 period: "1 to 30 November 2026"      # the period covered

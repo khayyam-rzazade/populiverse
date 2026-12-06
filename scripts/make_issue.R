@@ -19,7 +19,9 @@
 #   4. It builds the issue's web page once, so that you can look at both.
 #   5. It prints a short report. It also checks the issue's file of tags
 #      (populiverse-monitor-2026-3-items.csv), which Claude writes once the
-#      text is final: one line for each item, with the same titles.
+#      text is final: one line for each item, with the same titles. And it
+#      checks the issue's name in search results, the line "pagetitle:" of the
+#      header: "Populism News", the month, then the title.
 #   6. If the header of the issue has a date and a DOI, it asks whether to
 #      publish. On "yes" it takes the ending "-draft" away from the folder's
 #      name. Only then can GitHub see the issue.
@@ -125,6 +127,11 @@ local({
   }
   number <- field("issue")
   month <- field("subtitle")
+  # The issue's name in search results and in the browser tab: "Populism News",
+  # the month, then the title (findability, Stage 2). The heading of the page
+  # stays the title. The header holds it in the line "pagetitle:".
+  search_name <- paste0("Populism News, ", month, ": ", field("title"))
+  search_ok <- identical(field("pagetitle"), search_name)
   date <- field("date")
   doi <- sub("^https?://doi\\.org/", "", field("doi"))
   if (!grepl("^[0-9]{4}/[0-9]+$", number)) {
@@ -305,6 +312,12 @@ local({
     say("NOTE: the file of tags does not fit the text. Please ask Claude to bring the tags up to date.")
     say("      The issue cannot be published until they fit.")
   }
+  if (!search_ok) {
+    say("")
+    say("NOTE: the line \"pagetitle:\" in the header must read, word for word:")
+    say("      pagetitle: \"", search_name, "\"")
+    say("      It is the issue's name in search results. The issue cannot be published until it does.")
+  }
   if (!web_ok) {
     say("")
     say(paste(step$out, collapse = "\n"))
@@ -347,6 +360,10 @@ local({
   if (!(tags_state %in% c("none", "ok"))) {
     stop_plain("The file of tags (", items_name, ") does not fit the text: ", tags_state,
                ". Please ask Claude to bring the tags up to date, then run this script again.")
+  }
+  if (!search_ok) {
+    stop_plain("The line \"pagetitle:\" in the header must read: pagetitle: \"", search_name,
+               "\". Put it right, then run this script again.")
   }
   target <- file.path("monitor", slug)
   if (file.exists(target)) {

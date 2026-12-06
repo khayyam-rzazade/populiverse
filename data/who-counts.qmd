@@ -1,8 +1,12 @@
 ---
 title: "Who Counts as Populist?"
 # The name in the browser tab and in search results
-pagetitle: "Who Counts as Populist? Four Datasets Side by Side"
+pagetitle: "Who Counts as Populist? Four Populism Datasets Side by Side"
 description: "What four research datasets say about who is populist, party by party and leader by leader, each in its own words."
+# What a search engine shows under the page's name in its results. It is not
+# shown on the page. The line above is: it stands under the heading, and on
+# the card when the page is shared.
+description-meta: "A list of populist parties and leaders, as four research datasets see them. What they say about who is populist, party by party and leader by leader, each in its own words."
 page-layout: full
 body-classes: pv-data
 google-scholar: false

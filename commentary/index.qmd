@@ -1,5 +1,8 @@
 ---
 title: "PopuliVerse Commentary"
+# The name in the browser tab and in search results. The heading on the page
+# itself stays "PopuliVerse Commentary".
+pagetitle: "PopuliVerse Commentary: Short Articles by Scholars on Populism"
 description: "Short commentary on populism, written by scholars."
 # This page is the archive, not a piece, so the piece settings are switched off here.
 google-scholar: false

@@ -1,5 +1,8 @@
 ---
 title: "About PopuliVerse"
+# What a search engine shows under the page's name in its results. It is not
+# shown on the page.
+description-meta: "PopuliVerse is the universe of populism: one place to study populism, to follow what populist actors do and to publish on it. In English, global in scope, academic in standard, readable by anyone."
 ---
 
 PopuliVerse is the universe of populism. It is one place to study populism, to follow what populist actors do and to publish on it. It is in English, it is global in scope, it is academic in standard and it is readable by anyone.

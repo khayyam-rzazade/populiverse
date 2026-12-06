@@ -1,6 +1,6 @@
 ---
 title: "Events in Monitor"
-pagetitle: "Events in Monitor: The Monitor as a Dataset"
+pagetitle: "Populism Events Dataset: Every Item of PopuliVerse Monitor"
 description: "Every item of PopuliVerse Monitor as a dataset. Filter the items, see them by month or by kind of news, download them and cite them."
 page-layout: full
 body-classes: pv-data

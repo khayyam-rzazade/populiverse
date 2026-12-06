@@ -22,6 +22,11 @@
 //   the tick; the BibTeX without anything but the reference; the Word file
 //   made with the site's own copy of docx, its text escaped.
 // Part 5. The pages: each place of Get This, and each page, loads what it needs.
+// Part 6. The Workspace's look: two errors the editor saw in Safari on
+//         6 December 2026, each with a check that fails without its mend. A
+//         passage marked in an abstract had the name of the round dot of a
+//         kind and was drawn as that dot. The first line of a page in the
+//         Notebook's list ran straight on over the editor.
 //
 // At the end it prints "All pass", or each failure, and exits with 1 on one.
 
@@ -389,6 +394,53 @@ ok("5. the guide has a page for each new tool", ["guide-excerpts.qmd", "guide-ki
 const privacy = read("legal/privacy.qmd");
 const lines = privacy.split("\n").filter((l) => /^\*\*(Excerpts|The Write-Up Kit)/.test(l));
 ok("5. the Privacy page has its sentences, with no colon, semicolon or dash", lines.length === 2 && lines.every((l) => !/[:;–—]| - /.test(l.replace(/^\*\*[^*]+\*\*/, ""))), lines.join("\n"));
+
+// ------------------------------------------------------------ Part 6: the look
+// (the mends of 6 December 2026; seen in Safari by the editor, held in Chrome
+// with Safari's own rule for buttons put in)
+{
+  const css = read("edition.scss");
+  const wsJs = read("workspace/workspace.js");
+  // every plain rule, ".name { ... }", with its body
+  const plain = {};
+  css.replace(/(?:^|\n)\.([\w-]+) \{\n([^{}]*)\}/g, (m, name, body) => { (plain[name] = plain[name] || []).push(body); return m; });
+  // (a) A marked passage has a name of its own. "pv-ws-mark" is the dot of a
+  // kind: nine pixels wide and round, which is what a passage became.
+  ok("6. a marked passage is drawn under its own name, as a mark that is pressed like a button",
+    /h\("mark", \{ class: "pv-ws-marked", role: "button", tabindex: "0", title: "Unmark this passage", text: r\.text,/.test(wsJs) &&
+    !/class: "pv-ws-mark",[^\n]*text:/.test(wsJs));
+  ok("6. the passage's style gives it no size and no round corner, and the dot's name has one rule only",
+    (plain["pv-ws-marked"] || []).length === 1 && /background: \$pv-marked;/.test(plain["pv-ws-marked"][0]) &&
+    !/(^|\n)\s*(width|height|border-radius|display):/.test(plain["pv-ws-marked"][0]) &&
+    (plain["pv-ws-mark"] || []).length === 1 && /border-radius: 50%;/.test(plain["pv-ws-mark"][0]));
+  ok("6. Enter and the space bar unmark a passage, and a click that ends a selection does not",
+    /e\.key === "Enter" \|\| e\.key === " "/.test(wsJs) && /if \(sel && !sel\.isCollapsed\) return;\n\s*unmark\(\);/.test(wsJs));
+  ok("6. what is marked already is not marked again", /if \(from >= r\.at && from < r\.end\) from = r\.end;\n\s*if \(to > r\.at && to <= r\.end\) to = r\.at;/.test(wsJs));
+  // (b) A dot or a key (a small fixed size with a round or cut corner) keeps
+  // its name to itself: no second plain rule under the same name. This is the
+  // error of (a) as a rule. One name is known and waits for the editor's
+  // word: "pv-ws-key" is both the key of the desk's charts and the key of the
+  // dots in Write.
+  const small = (body) => {
+    const w = (body.match(/(?:^|\n)\s*width: ([\d.]+)(rem|px);/) || []), hgt = (body.match(/(?:^|\n)\s*height: ([\d.]+)(rem|px);/) || []);
+    const px = (m) => (m.length ? Number(m[1]) * (m[2] === "rem" ? 16 : 1) : Infinity);
+    return px(w) <= 16 && px(hgt) <= 16 && /border-radius:/.test(body);
+  };
+  const shared = Object.keys(plain).filter((n) => plain[n].length > 1 && plain[n].some(small)).sort();
+  ok("6. no dot shares its name with something else", shared.join(" ") === "pv-ws-key", shared.join(" "));
+  // (c) A page in the Notebook's list is a button, and Safari sets a button's
+  // lines to their own width unless the page says otherwise.
+  ok("6. the lines of a page in the Notebook's list are as wide as the button, in Safari too",
+    (plain["pv-ws-item"] || []).some((b) => /flex-direction: column;\n\s*align-items: stretch;/.test(b)) &&
+    (plain["pv-ws-item-s"] || []).some((b) => /min-width: 0;/.test(b) && /text-overflow: ellipsis;/.test(b)));
+  // every other button the scripts lay out as a column says how its lines stand
+  const onButtons = new Set();
+  for (const f of fs.readdirSync(path.join(ROOT, "workspace")).filter((f) => /\.js$/.test(f))) {
+    read("workspace/" + f).replace(/h\("button",\s*\{[^}]{0,400}?class:\s*"([^"]+)"/g, (m, c) => { c.split(/\s+/).forEach((x) => onButtons.add(x)); return m; });
+  }
+  const silent = [...onButtons].filter((c) => (plain[c] || []).some((b) => /flex-direction: column;/.test(b)) && !(plain[c] || []).some((b) => /align-items:/.test(b)));
+  ok("6. no button laid out as a column leaves the width of its lines to the browser", silent.length === 0, silent.join(" "));
+}
 
 wordJob.then(() => {
   for (const n of notes) console.log("Note: " + n);
