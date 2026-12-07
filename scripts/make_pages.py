@@ -388,6 +388,12 @@ def country_in_sentence(label):
     return "the " + label if label in THE_COUNTRIES else label
 
 
+def actor_in_sentence(a):
+    """The actor's own name as a sentence takes it: "Donald Trump", "the Sweden
+    Democrats". The same lists as in actor_short_name, without the short form."""
+    return ("the " + a["name"]) if a["id"] in THE_PARTIES else a["name"]
+
+
 def actor_short_name(a):
     """The actor as people name it: a leader without the party ("Nayib Bukele",
     not "Nayib Bukele, with Nuevas Ideas"); a party with its common short form
@@ -422,14 +428,22 @@ def actor_search(a, has_items):
     return name, asked + " " + and_list(parts, comma=True) + "."
 
 
+# Where no actor is followed in a country, the page is called "Populism in ..."
+# only if the Library holds at least this many works on it (6 December 2026).
+# Below that the page holds too little research for the name to promise a page
+# on populism there.
+WORKS_FOR_NAME = 10
+
+
 def country_search(label, here, has_items, works):
     """The name in search results and the line under it, for a country's page.
     Each part only where the page holds it. A country with no actor followed
-    and no work in the Library is not called "Populism in ...": the name must
-    not claim more than the page holds. Such a page keeps its present line."""
+    and fewer than WORKS_FOR_NAME works in the Library is not called "Populism
+    in ...": the name must not claim more than the page holds. Such a page keeps
+    its present line."""
     leaders = sum(1 for a in here if a["kind"] == "leader")
     parties = sum(1 for a in here if a["kind"] != "leader")
-    if not here and not works:
+    if not here and works < WORKS_FOR_NAME:
         lead = ("The " + label) if label in THE_COUNTRIES else label
         return lead + " in PopuliVerse Monitor", ""
     place = "Populism in " + country_in_sentence(label)
@@ -624,7 +638,7 @@ def main():
             lib = "[Works that name %s](../library/index.html?search=%s)" % (
                 a["library_search"], urllib.parse.quote('"%s"' % a["library_search"].replace('"', ""), safe=""))
         else:
-            lib = "[Research on parties in %s](../library/index.html?topic=parties&country=%s)" % (land, a["country"])
+            lib = "[Research on parties in %s](../library/index.html?topic=parties&country=%s)" % (country_in_sentence(land), a["country"])
         body = [
             "::: {.pv-label}",
             "[%s](../countries/%s.qmd) · %s" % (land, a["country"], source),
@@ -651,7 +665,7 @@ def main():
             body += ["- [%s in Populists in Power](../data/in-power.html#%s)" % (land, iso_of[a["country"]])]
         search_name, search_line = actor_search(a, bool(mine))
         search_names.append(search_name)
-        files[a["id"] + ".qmd"] = page(a["name"], "What PopuliVerse Monitor reported on %s." % a["name"], body,
+        files[a["id"] + ".qmd"] = page(a["name"], "What PopuliVerse Monitor reported on %s." % actor_in_sentence(a), body,
                                        pagetitle=search_name, description_meta=search_line)
         listing.append("- [%s](%s.qmd), %s. %d %s." % (a["name"], a["id"], land, len(mine), "item" if len(mine) == 1 else "items"))
     search_names.append("Populist Leaders and Parties Around the World: Actors in the Monitor")
@@ -686,12 +700,12 @@ def main():
             "",
             "## In the Library",
             "",
-            ("[%d %s on %s](../library/index.html?country=%s)" % (n, "work" if n == 1 else "works", country[c], c))
-            if n else "The Library holds no work on %s yet." % country[c],
+            ("[%d %s on %s](../library/index.html?country=%s)" % (n, "work" if n == 1 else "works", country_in_sentence(country[c]), c))
+            if n else "The Library holds no work on %s yet." % country_in_sentence(country[c]),
         ]
         search_name, search_line = country_search(country[c], here, bool(mine), n)
         search_names.append(search_name)
-        files[c + ".qmd"] = page(country[c], "What PopuliVerse Monitor reported on %s." % country[c], body,
+        files[c + ".qmd"] = page(country[c], "What PopuliVerse Monitor reported on %s." % country_in_sentence(country[c]), body,
                                  pagetitle=search_name, description_meta=search_line)
         listing.append("- [%s](%s.qmd). %d %s." % (country[c], c, len(mine), "item" if len(mine) == 1 else "items"))
     search_names.append("Populism by Country: Where Populists Are Active and in Power")

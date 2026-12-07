@@ -871,7 +871,7 @@
       if (items.length) {
         items.sort(function (a, b) { return b.date.localeCompare(a.date); });
         mk.push(el("ul", { class: "pv-dp-list" }, items.slice(0, 10).map(function (it) {
-          return el("li", {}, [it.date.length === 7 ? PV.month(it.date) : PV.date(it.date), " · ", it.type, " · ", el("a", { href: "../monitor/" + it.folder + "/index.html#item-" + it.n, text: it.title }), " (" + it.issue + ", item " + it.n + ")"]);
+          return el("li", {}, [it.date.length === 7 ? PV.month(it.date) : PV.date(it.date), " · ", it.type, " · ", el("a", { href: "../monitor/" + it.folder + "/#item-" + it.n, text: it.title }), " (" + it.issue + ", item " + it.n + ")"]);
         })));
         var tag = P.places[iso] ? P.places[iso][6] : "";
         if (tag) mk.push(el("p", {}, [el("a", { href: "../countries/" + tag + ".html", text: "All " + items.length + " items on " + name(iso) })]));

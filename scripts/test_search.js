@@ -636,7 +636,7 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
   const pages = fs.readFileSync(path.join(ROOT, "scripts", "make_pages.py"), "utf8");
   [
     ["who-counts.js draws a link only where it is not in the file",
-      /var search = librarySearch\(r\);\s*if \(!EMPTY \|\| !EMPTY\[search\]\) \{\s*kids\.push\(el\("p", \{\}, \[el\("a", \{ href: "\.\.\/library\/index\.html\?search=" \+ encodeURIComponent\(search\)/, wcPage],
+      /var search = librarySearch\(r\);\s*if \(!EMPTY \|\| !EMPTY\[search\]\) \{\s*kids\.push\(el\("p", \{\}, \[el\("a", \{ href: "\.\.\/library\/(?:index\.html)?\?search=" \+ encodeURIComponent\(search\)/, wcPage],
     ["who-counts.js reads the file, and without it draws every link",
       /PV\.load\(app\.getAttribute\("data-links"\)\)\.catch\(function \(\) \{ return null; \}\)/, wcPage],
     ["who-counts.qmd names the file", /data-links="library-links\.json"/, wcQmd],

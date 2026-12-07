@@ -147,7 +147,8 @@ def write_robots():
 
 
 # A link: the start of an <a> tag up to its address, the address, the closing quote.
-A_HREF = re.compile(r'(<a\b[^>]*?\bhref=")([^"]*)(")', re.I)
+# The attribute is href itself, after a space: "data-href" and "xlink:href" are not.
+A_HREF = re.compile(r'(<a\b[^>]*?\shref=")([^"]*)(")', re.I)
 # A script, which is left as it is: anything in it is code, not a link.
 SCRIPT_TAG = re.compile(r"<script\b.*?</script\s*>", re.S | re.I)
 # An address with a scheme of its own ("https:", "mailto:", "tel:" ...).

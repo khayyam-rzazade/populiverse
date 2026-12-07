@@ -76,7 +76,7 @@
       e.lands = it.iso.map(function (i) { return LAND[i] ? LAND[i].name : i; });
       e.regs = it.iso.map(function (i) { return LAND[i] ? LAND[i].reg : ""; });
       e.names = it.actors.map(function (a) { return ACT[a] ? ACT[a].name : a; });
-      e.link = "../monitor/" + it.folder + "/index.html#item-" + it.n;
+      e.link = "../monitor/" + it.folder + "/#item-" + it.n;
       e.find = PV.fold([e.title, e.s, e.type, e.f].concat(e.lands, e.names, e.regs.map(function (r) { return REG[r] || ""; })).join(" "));
       return e;
     });

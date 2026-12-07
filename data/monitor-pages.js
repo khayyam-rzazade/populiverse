@@ -66,7 +66,7 @@
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
   function heading(it) { return (it.k === "entry" ? "Also this month: " : "") + it.title; }
   function when(d) { return d.length === 7 ? PV.month(d) : PV.date(d); }
-  function itemLink(it) { return "../monitor/" + it.folder + "/index.html#item-" + it.n; }
+  function itemLink(it) { return "../monitor/" + it.folder + "/#item-" + it.n; }
   function cut(s, n) { return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
 
   function prepare() {
@@ -749,7 +749,7 @@
           return el("div", { class: "pv-ma-ds" }, [el("a", { href: "../actors/" + a.id + ".html", text: a.name }), a.power ? powerPill(a.power) : null]);
         }) : [el("p", { class: "pv-ma-dim", text: "No actor on the Monitor's list." })]))
       ].concat(inMonitor(c.its)).concat([
-        el("p", { class: "pv-ma-links" }, [el("a", { href: "../data/in-power.html#" + c.iso, text: "In Populists in Power" }), c.works ? el("a", { href: "../library/index.html?country=" + c.tag, text: plural(c.works, "work", "works") + " in the Library" }) : el("span", { class: "pv-ma-dim", text: "No work in the Library yet" })])
+        el("p", { class: "pv-ma-links" }, [el("a", { href: "../data/in-power.html#" + c.iso, text: "In Populists in Power" }), c.works ? el("a", { href: "../library/?country=" + c.tag, text: plural(c.works, "work", "works") + " in the Library" }) : el("span", { class: "pv-ma-dim", text: "No work in the Library yet" })])
       ]));
     }
 
@@ -849,7 +849,7 @@
       items.length ? tool("Download the " + plural(items.length, "item", "items") + " (CSV)", function () { itemsCsv("populiverse-monitor-" + (a ? a.id : c.tag) + ".csv", items); }) : null,
       tool("Copy the citation", function (b) { PV.copy(PV.citation(name + " in PopuliVerse Monitor", url), b); }),
       tool("Copy the link", function (b) { PV.copy(url, b); }),
-      el("a", { class: "pv-lib-link", href: "index.html", text: a ? "All actors" : "All countries" })
+      el("a", { class: "pv-lib-link", href: "./", text: a ? "All actors" : "All countries" })
     ]);
     kids.push(oneTools);
     if (items.length && PV.getThis) {

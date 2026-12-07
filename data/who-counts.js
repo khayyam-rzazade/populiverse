@@ -1104,7 +1104,7 @@
     // the small file of the build, every link is drawn, as before.
     var search = librarySearch(r);
     if (!EMPTY || !EMPTY[search]) {
-      kids.push(el("p", {}, [el("a", { href: "../library/index.html?search=" + encodeURIComponent(search), text: "Works in the Library that name " + q })]));
+      kids.push(el("p", {}, [el("a", { href: "../library/?search=" + encodeURIComponent(search), text: "Works in the Library that name " + q })]));
     }
     var dl = el("button", { type: "button", class: "pv-lib-link", text: "Download this row (CSV)" });
     dl.addEventListener("click", function () {
