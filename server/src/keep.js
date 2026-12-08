@@ -277,7 +277,9 @@ export const keep = {
       args.push(project);
     }
     if (status) {
-      sql += " AND k.status = ?";
+      // A work never given a status is To Read, here as in the reading bar
+      // (the Fable check of 7 December 2026: To Read showed nothing).
+      sql += " AND COALESCE(k.status, 'to-read') = ?";
       args.push(status);
     }
     if (tag) {
@@ -325,10 +327,26 @@ export const keep = {
       .all();
     (byKind || []).forEach((r) => { if (IS_KIND.has(r.kind)) counts[r.kind] = r.n; });
 
-    const { results: reading } = await env.DB.prepare(
-      "SELECT COALESCE(status, 'to-read') AS s, COUNT(*) AS n FROM kept WHERE user_id = ? AND kind = 'work'" + inside + " GROUP BY s"
-    )
-      .bind(who.userId, ...inArgs)
+    // The reading bar also follows the search and the tag, so that its parts
+    // count the works the list shows (the full check of 7 December 2026: "2 of
+    // 3 works" stood over "All 3"). The reading status itself is the bar's own
+    // filter, so it is not applied here.
+    let readSql = "SELECT COALESCE(status, 'to-read') AS s, COUNT(*) AS n FROM kept WHERE user_id = ? AND kind = 'work'" + inside;
+    const readArgs = [who.userId, ...inArgs];
+    if (tag) {
+      readSql += " AND EXISTS (SELECT 1 FROM tag t WHERE t.kept_id = kept.id AND t.user_id = kept.user_id AND t.name = ?)";
+      readArgs.push(tag);
+    }
+    if (q) {
+      const pattern = like(q);
+      readSql +=
+        " AND (kept.title LIKE ? ESCAPE '\\' OR kept.extra LIKE ? ESCAPE '\\'" +
+        " OR EXISTS (SELECT 1 FROM note n WHERE n.kept_id = kept.id AND n.user_id = kept.user_id AND n.body LIKE ? ESCAPE '\\')" +
+        " OR EXISTS (SELECT 1 FROM tag t2 WHERE t2.kept_id = kept.id AND t2.user_id = kept.user_id AND t2.name LIKE ? ESCAPE '\\'))";
+      readArgs.push(pattern, pattern, pattern, pattern);
+    }
+    const { results: reading } = await env.DB.prepare(readSql + " GROUP BY s")
+      .bind(...readArgs)
       .all();
     const bar = { "to-read": 0, reading: 0, read: 0 };
     (reading || []).forEach((r) => { if (bar[r.s] !== undefined) bar[r.s] = r.n; });

@@ -18,6 +18,9 @@
 /countries/
 /data/monitor.json
 /data/events.csv
+# and "What Is Populism?" with its six reviews, from the texts in data/reviews/
+/data/what-is-populism.qmd
+/data/populism-in-*.qmd
 # and the small file of names of The Box Asks (scripts/make_names.py)
 /library/names.json
 # and the links of Who Counts as Populist? that find no work (scripts/make_links.py)

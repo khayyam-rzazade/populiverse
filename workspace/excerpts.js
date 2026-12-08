@@ -116,6 +116,22 @@
 
   // ------------------------------------------------------------ one codebook
 
+  // A question asked inside the page, as everywhere else in the Workspace (the
+  // full check of 7 December 2026: Excerpts used the browser's own pop-up).
+  // The control steps aside while it is asked; Keep It puts it back. The
+  // keyboard stands on Keep It, so that Enter held a moment too long keeps
+  // the passage (the Fable check of 7 December 2026).
+  function askHere(el, words, yes, then, keep) {
+    var row = el.parentNode;
+    if (!row) return;
+    var keepIt = h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { if (q.parentNode) row.replaceChild(el, q); if (keep) keep(); el.focus(); } }, "Keep It");
+    var q = h("span", { class: "pv-ws-ask" }, words + " ",
+      h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () { if (q.parentNode) row.replaceChild(el, q); then(); } }, yes), " \u00b7 ",
+      keepIt);
+    row.replaceChild(q, el);
+    keepIt.focus();
+  }
+
   function draw(me, body, d, project, state) {
     var S = { view: ["code", "table"].indexOf(state.v) >= 0 ? state.v : "work", work: null, editing: null };
     var book = { codes: d.codes || [], excerpts: d.excerpts || [] };
@@ -124,8 +140,16 @@
     var bookId = d.codebook.id;
     // After a change to the codes, their section stays open, so that the
     // next code can be added at once.
+    // A redraw keeps the reader where they were on the page (the full check
+    // of 7 December 2026: the views and the codes jumped back to the top).
     var reload = function (codesOpen) {
-      api("/api/codebooks/" + encodeURIComponent(bookId)).then(function (r) { if (r.ok) { d = r.data; draw(me, body, d, project, { v: S.view, codes: !!codesOpen }); } });
+      api("/api/codebooks/" + encodeURIComponent(bookId)).then(function (r) {
+        if (!r.ok) return;
+        var y = window.scrollY;
+        d = r.data;
+        draw(me, body, d, project, { v: S.view, codes: !!codesOpen });
+        window.scrollTo(0, y);
+      });
     };
     try { history.replaceState(null, "", PAGES.tools + "?tool=excerpts&b=" + encodeURIComponent(bookId) + (S.view !== "work" ? "&v=" + S.view : "")); } catch (e) { /* ignore */ }
 
@@ -283,12 +307,13 @@
           h("option", { value: "", text: "Merge into…" }), others.map(function (x) { return h("option", { value: x.id, text: x.name }); })) : null;
         if (into) into.addEventListener("change", function () {
           if (!into.value) return;
-          var target = codeBy[into.value];
-          if (!window.confirm("Merge “" + c.name + "” into “" + target.name + "”? Its " + count(c.n, "passage", "passages") + " will carry “" + target.name + "”, and “" + c.name + "” goes.")) { into.value = ""; return; }
-          api("/api/codes/" + encodeURIComponent(c.id) + "/merge", { method: "POST", body: { into: into.value } }).then(function (r) {
-            if (!r.ok) { said.textContent = errorOf(r, "The codes could not be merged."); return; }
-            reload(true);
-          });
+          var target = codeBy[into.value], intoId = into.value;
+          askHere(into, "Merge “" + c.name + "” into “" + target.name + "”? Its " + count(c.n, "passage", "passages") + " will carry “" + target.name + "”, and “" + c.name + "” goes.", "Yes, Merge", function () {
+            api("/api/codes/" + encodeURIComponent(c.id) + "/merge", { method: "POST", body: { into: intoId } }).then(function (r) {
+              if (!r.ok) { into.value = ""; said.textContent = errorOf(r, "The codes could not be merged."); return; }
+              reload(true);
+            });
+          }, function () { into.value = ""; });
         });
         add(li,
           h("div", { class: "pv-ex-code-top" }, chip(c), h("span", { class: "pv-ws-small", text: count(c.n, "passage", "passages") })),
@@ -296,12 +321,13 @@
           h("p", { class: "pv-ws-tool-row" },
             h("button", { class: "pv-ws-btn is-s", type: "button", onclick: edit }, "Change"),
             into,
-            h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () {
+            h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function (ev) {
               var words = c.n ? count(c.n, "passage carries", "passages carry") + " “" + c.name + "”. They stay, without it. Delete the code?" : "Delete the code “" + c.name + "”?";
-              if (!window.confirm(words)) return;
-              api("/api/codes/" + encodeURIComponent(c.id), { method: "DELETE" }).then(function (r) {
-                if (!r.ok) { said.textContent = errorOf(r, "The code could not be deleted."); return; }
-                reload(true);
+              askHere(ev.currentTarget, words, "Yes, Delete", function () {
+                api("/api/codes/" + encodeURIComponent(c.id), { method: "DELETE" }).then(function (r) {
+                  if (!r.ok) { said.textContent = errorOf(r, "The code could not be deleted."); return; }
+                  reload(true);
+                });
               });
             } }, "Delete"),
             said));
@@ -335,7 +361,7 @@
       var tabs = h("p", { class: "pv-ex-tabs", role: "group", "aria-label": "View" });
       [["work", "By Work"], ["code", "By Code"], ["table", "Count Table"]].forEach(function (v) {
         add(tabs, h("button", { class: "pv-ws-seg" + (S.view === v[0] ? " is-on" : ""), type: "button", "aria-pressed": S.view === v[0] ? "true" : "false",
-          onclick: function () { S.view = v[0]; draw(me, body, d, project, { v: v[0] }); } }, v[1]));
+          onclick: function () { var y = window.scrollY; S.view = v[0]; draw(me, body, d, project, { v: v[0] }); window.scrollTo(0, y); } }, v[1]));
       });
       add(sec, tabs);
       if (!book.excerpts.length) {
@@ -361,11 +387,12 @@
             e.codes.map(function (id) { return codeBy[id] ? chip(codeBy[id]) : null; })),
           h("p", { class: "pv-ws-tool-row" },
             h("button", { class: "pv-ws-btn is-s", type: "button", onclick: edit }, "Change"),
-            h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function () {
-              if (!window.confirm("Delete this passage?")) return;
-              api("/api/excerpts/" + encodeURIComponent(e.id), { method: "DELETE" }).then(function (r) {
-                if (!r.ok) { said.textContent = errorOf(r, "It could not be deleted."); return; }
-                reload();
+            h("button", { class: "pv-ws-btn is-s", type: "button", onclick: function (ev) {
+              askHere(ev.currentTarget, "Delete this passage?", "Yes, Delete", function () {
+                api("/api/excerpts/" + encodeURIComponent(e.id), { method: "DELETE" }).then(function (r) {
+                  if (!r.ok) { said.textContent = errorOf(r, "It could not be deleted."); return; }
+                  reload();
+                });
               });
             } }, "Delete"), said));
       }
@@ -505,10 +532,11 @@
         var words = book.excerpts.length
           ? "Delete every code and all " + count(book.excerpts.length, "passage", "passages") + " of this project? This cannot be undone."
           : "Delete the codes of this project?";
-        if (!window.confirm(words)) return;
-        api("/api/codebooks/" + encodeURIComponent(bookId), { method: "DELETE" }).then(function (r) {
-          if (!r.ok) { said.textContent = errorOf(r, "It could not be deleted."); return; }
-          location.href = PAGES.tools + "?tool=excerpts";
+        askHere(b, words, "Yes, Delete", function () {
+          api("/api/codebooks/" + encodeURIComponent(bookId), { method: "DELETE" }).then(function (r) {
+            if (!r.ok) { said.textContent = errorOf(r, "It could not be deleted."); return; }
+            location.href = PAGES.tools + "?tool=excerpts";
+          });
         });
       } }, "Delete These Excerpts");
       return h("span", null, b, said);

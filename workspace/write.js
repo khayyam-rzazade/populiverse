@@ -117,7 +117,7 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         return (d && d.works ? d.works : []).map(function (w) {
-          return { id: w[0], byline: w[1], year: w[2], citation: w[3], url: w[4] || "", find: fold(w[3]) };
+          return { id: w[0], byline: w[1], year: w[2], citation: w[3], url: w[4] || "", find: fold(w[3]), by: fold(w[1]) };
         });
       }, function () { return []; });
     return libraryFile;
@@ -594,10 +594,22 @@
     var fromLibrary = !find
       ? Promise.resolve({ group: "Library", note: "Type a few letters of an author or a title." })
       : library().then(function (all) {
-          var hits = [];
-          for (var i = 0; i < all.length && hits.length < 6; i++) {
-            if (all[i].find.indexOf(find) >= 0) hits.push(all[i]);
+          // Best first (the full check of 7 December 2026: "@Mudde" showed
+          // works by others before Mudde's own, and "@Bru" works with
+          // "February"): an author's name that begins with the letters, then
+          // an author's name with a word that begins with them, then a word
+          // of the reference that begins with them, then anything else.
+          var esc = find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          var wordStart = new RegExp("(^|[^a-z0-9])" + esc);
+          var ranked = [];
+          for (var i = 0; i < all.length; i++) {
+            var w = all[i];
+            if (w.find.indexOf(find) < 0) continue;
+            var rank = w.by.indexOf(find) === 0 ? 0 : wordStart.test(w.by) ? 1 : wordStart.test(w.find) ? 2 : 3;
+            ranked.push([rank, i, w]);
           }
+          ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+          var hits = ranked.slice(0, 6).map(function (r) { return r[2]; });
           // Nothing found: the list says so once (Fable's second run, point g).
           if (!hits.length) return null;
           return {

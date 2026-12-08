@@ -22,6 +22,11 @@ It also writes two data files:
   data/events.csv                the whole events dataset, one row per item, for
                                  "Events in Monitor" (data/events.qmd)
 
+It also writes "What Is Populism?" and the six reviews of the research on each
+region, from the texts in data/reviews/ (see "What Is Populism?" below):
+
+  data/what-is-populism.qmd, data/populism-in-<region>.qmd
+
 At its end it runs scripts/make_links.py, which writes data/library-links.json,
 the links of Who Counts as Populist? that find no work in the Library, and
 scripts/make_names.py, which writes library/names.json, the small file of
@@ -268,11 +273,12 @@ def item_line(it):
     return "- %s · %s · %s *(%s, item %d)*" % (when(it["date"], it["date_end"]), it["type"], what, it["issue"], it["n"])
 
 
-def page(title, description, body, wide=False, pagetitle="", description_meta=""):
+def page(title, description, body, wide=False, pagetitle="", description_meta="", note_line=""):
     """A page. title and description are what a reader sees: the heading, the
     line under it and the share card. pagetitle and description_meta are what a
     search engine reads: the name in the browser tab and in search results, and
-    the line shown under that name (findability, Stage 2)."""
+    the line shown under that name (findability, Stage 2). note_line is a small
+    line above "Found an error?", such as "Reviewed December 2026"."""
     return "\n".join([
         "---",
         "title: " + yaml_text(title),
@@ -287,7 +293,8 @@ def page(title, description, body, wide=False, pagetitle="", description_meta=""
         "",
         MARK,
         "",
-    ] + body + ["", "::: {.pv-page-report}", "Found an error? Write to " + EDITOR + ".", ":::", ""])
+    ] + body + ["", "::: {.pv-page-report}"] + ([note_line, ""] if note_line else []) + [
+        "Found an error? Write to " + EDITOR + ".", ":::", ""])
 
 
 def items_part(items):
@@ -597,6 +604,269 @@ def write_events_csv(items, by_id, country, iso_of):
     write_data("events.csv", out.getvalue())
 
 
+# ---------------------------------------------------------------- What Is Populism?
+#
+# "What Is Populism?", first in the Data menu, and one short review of the
+# research on each of the six regions (claude/what-is-populism-plan.md). The
+# texts are written by hand: data/reviews/, one file per page, with its
+# heading, the line under it, its name in search results and its address at
+# the top. Everything else is written here at every build: the definitions of
+# the six approaches, read from library/taxonomy.yml; every number, counted
+# from the Library; "Start with", by one rule; the link to each work named; the
+# countries of the region that have a page; the other reviews; how to cite.
+
+REVIEWS = os.path.join(ROOT, "data", "reviews")
+NOT_A_DEFINITION = {"measurement", "other"}  # approach tags that are not one of the six
+# A space that does not break, so that on a phone a number stays on the line of
+# the word after it ("927 works"), and the dot between two countries ends a
+# line and never starts one.
+NBSP = "\u00a0"
+
+
+def text_file(path):
+    """A file of data/reviews/: the lines up to the first empty line name the
+    page ("heading: ..."), the rest is its text. Lines starting with # are notes."""
+    lines = read(path).split("\n")
+    head, i = {}, 0
+    while i < len(lines) and lines[i].strip():
+        if not lines[i].startswith("#") and ":" in lines[i]:
+            key, _, value = lines[i].partition(":")
+            head[key.strip().lower()] = value.strip()
+        i += 1
+    return head, "\n".join(lines[i:]).strip()
+
+
+def region_reviews(region):
+    """The heading and address of each region's review, read from its file in
+    data/reviews/, for the line under "In the Library" on each country page. A
+    file that is missing or cannot be read gives no line; the country pages
+    are written all the same."""
+    out = {}
+    for r in region:
+        path = os.path.join(REVIEWS, r + ".md")
+        try:
+            head = text_file(path)[0] if os.path.exists(path) else {}
+        except Exception:
+            head = {}
+        if head.get("heading") and head.get("address"):
+            out[r] = head
+    return out
+
+
+def library_entries():
+    """The works of the Library, from library/library-list.json, the file the Library page reads."""
+    import json
+    with open(os.path.join(ROOT, "library", "library-list.json"), encoding="utf-8") as f:
+        return json.load(f).get("entries", [])
+
+
+def fold(s):
+    """Small letters, accents off, look-alike marks levelled, as the Library's
+    search box reads a word (library/search.js, fold)."""
+    s = unicodedata.normalize("NFD", (s or "").lower())
+    s = re.sub("[̀-ͯ]", "", s)
+    s = s.replace("ı", "i").replace("ß", "ss").replace("ø", "o").replace("ł", "l")
+    s = re.sub("[­​-‍⁠﻿]", "", s)
+    s = re.sub("[ﬀ-ﬆ]", lambda m: unicodedata.normalize("NFKC", m.group(0)), s)
+    s = re.sub("[‘’‛ʼ´]", "'", s)
+    s = re.sub("[‐-―−﹘﹣－]", "-", s)
+    return s.replace("&", " and ")
+
+
+def name_words(s):
+    """The words of a name, as author:"..." reads them (library/search.js, nameWords)."""
+    return [w for w in re.split(r"[\s-]+", re.sub(r"[,.]", " ", s)) if w]
+
+
+def approach_definitions():
+    """The six approaches of library/taxonomy.yml, in its order: tag, label, the
+    definition without the names in brackets, and the names."""
+    text = read(os.path.join(ROOT, "library", "taxonomy.yml"))
+    out = []
+    for m in re.finditer(r'- tag:\s*"approach:([^"]+)"\s*\n\s*label:\s*"([^"]+)"\s*\n\s*definition:\s*"([^"]+)"', text):
+        if m.group(1) in NOT_A_DEFINITION:
+            continue
+        brackets = re.findall(r"\s*\(([^()]+)\)", m.group(3))
+        if len(brackets) != 1:
+            note("NOTE: the definition of approach:%s holds %d brackets, 1 expected." % (m.group(1), len(brackets)))
+        names = brackets[0] if brackets else ""
+        sentence = re.sub(r"\s*\(" + re.escape(names) + r"\)", "", m.group(3), count=1) if names else m.group(3)
+        out.append({"tag": "approach:" + m.group(1), "id": m.group(1), "label": m.group(2),
+                    "sentence": sentence, "names": names})
+    return out
+
+
+class Works:
+    """The Library's works, for the counts and the links of these pages."""
+
+    def __init__(self, entries):
+        self.list = entries
+        self.by_id = {e["id"]: e for e in entries}
+        for e in entries:
+            e["_persons"] = [name_words(fold(p.get("given", ""))) + name_words(fold(p.get("family", "")))
+                             for p in (e.get("authors") or []) + (e.get("editors") or [])]
+            e["_title"] = fold(e.get("title"))
+
+    def count(self, **tags):
+        """How many works carry every tag given: count(region="europe", country="canada")."""
+        return sum(1 for e in self.list if all(k + ":" + v in (e.get(k) or []) for k, v in tags.items()))
+
+    def surnames(self, e):
+        """The surnames a link names: one or two people as the work has them, the first of three or more."""
+        people = e.get("authors") or e.get("editors") or []
+        return [n for n in ((p.get("family") or "").replace('"', "").strip()
+                            for p in (people if len(people) <= 2 else people[:1])) if n]
+
+    def search(self, e):
+        """The search that shows this one work in the Library: author:"..." for
+        its surnames and year:, and title: with a word of its title where these
+        show more than one work. None where nothing shows it alone."""
+        names = self.surnames(e)
+        typed = [name_words(fold(n)) for n in names]
+
+        def person(p, words):
+            return all(p.count(w) >= words.count(w) for w in words)
+
+        hits = [w for w in self.list if w.get("year") == e.get("year") and
+                all(any(person(p, t) for p in w["_persons"]) for t in typed)]
+        terms = ['author:"%s"' % n for n in names] + ["year:%d" % e["year"]]
+        if [w["id"] for w in hits] == [e["id"]]:
+            return " ".join(terms)
+        # Of the words of its title that leave this work alone, the one fewest
+        # titles of the Library hold ("unites", not "what"); on a tie, the first.
+        words = [x for x in dict.fromkeys(re.findall(r"[^\W\d_]{4,}", e["_title"]))
+                 if [w["id"] for w in hits if x in w["_title"]] == [e["id"]]]
+        if not words:
+            return None
+        rare = min(words, key=lambda x: (sum(1 for w in self.list if x in w["_title"]), words.index(x)))
+        return " ".join(terms + ["title:" + rare])
+
+
+def nice(n):
+    return "{:,}".format(n)
+
+
+def populism_pages(country, region_of, region, places, written):
+    """Writes "What Is Populism?" and the six reviews into data/. Gives back
+    their names in search results, for the report."""
+    import datetime
+    works = Works(library_entries())
+    year = datetime.date.today().year
+    reviews = []  # (region id, head, text), in the order of the taxonomy
+    for r in region:
+        path = os.path.join(REVIEWS, r + ".md")
+        if os.path.exists(path):
+            head, text = text_file(path)
+            reviews.append((r, head, text))
+    address = {r: head["address"] for r, head, _ in reviews}
+    links = {"works": 0, "missing": []}
+
+    def library_link(query):
+        return "../library/index.html?" + query
+
+    def resolve(text, r=None):
+        """The links and numbers of a text: work:ID, library:QUERY, page:REGION,
+        {works}, {works:COUNTRY}."""
+        def link(m):
+            words, kind, value = m.group(1), m.group(2), m.group(3)
+            if kind == "library":
+                return "[%s](%s)" % (words, library_link(value))
+            if kind == "page":
+                return "[%s](%s.qmd)" % (words, address[value])
+            e = works.by_id.get(value)
+            if not e:
+                links["missing"].append(value)
+                return words
+            search = works.search(e)
+            if not search:
+                links["missing"].append(value + " (shows more than one work)")
+                return words
+            # the words of the link and the record should agree: year and surname
+            if str(e["year"]) not in words or not any(fold(n) in fold(words) for n in works.surnames(e)[:1]):
+                note("NOTE: \"%s\" links to %s, %s %s." % (words, value, e.get("byline"), e.get("year")))
+            links["works"] += 1
+            return "[%s](%s)" % (words, library_link("search=" + urllib.parse.quote(search, safe="")))
+
+        text = re.sub(r"\[([^\]]+)\]\((work|library|page):([^)\s]+)\)", link, text)
+        if r:
+            text = re.sub(r"(\{works(?::[a-z-]+)?\}) ", r"\1" + NBSP, text)
+            text = text.replace("{works}", nice(works.count(region=r)))
+            text = re.sub(r"\{works:([a-z-]+)\}",
+                          lambda m: nice(works.count(region=r, country=m.group(1))) if m.group(1) in country
+                          else m.group(0), text)
+        return text
+
+    def cite(heading, addr):
+        end = "" if heading.endswith("?") else "."
+        return ["## How to Cite This Page {#cite}", "",
+                'Rzazade, Khayyam, ed. %d. "%s%s" PopuliVerse. https://populiverse.com/data/%s.html.' % (year, heading, end, addr)]
+
+    def most_are_on(r, text):
+        """The countries a review names first should still be the ones with the
+        most works. Said in the report only; the text is the editor's."""
+        m = re.search(r"Most are on (.+?)\.", text)
+        if not m:
+            return
+        label_to = {v: k for k, v in country.items()}
+        named = [label_to.get(re.sub(r"^the ", "", x.strip())) for x in re.split(r",\s*|\s+and\s+", m.group(1))]
+        counts = sorted((works.count(region=r, country=c) for c in country if region_of.get(c) == r), reverse=True)
+        if None in named or not counts:
+            note("NOTE: the review of %s names a country the taxonomy does not know." % r)
+            return
+        least = min(works.count(region=r, country=c) for c in named)
+        if least < counts[len(named) - 1]:
+            note("NOTE: the review of %s names %s first; by the Library's counts today they are not the %d with the most works."
+                 % (r, m.group(1), len(named)))
+
+    files, names = {}, []
+
+    # ---- the six reviews
+    for r, head, text in reviews:
+        most_are_on(r, text)
+        body = ["::: {.pv-prose}", resolve(text, r), ""]
+        mine = [c for c in places if region_of.get(c) == r]
+        if mine:
+            body += ["## In PopuliVerse Monitor", "",
+                     (NBSP + "· ").join("[%s](../countries/%s.qmd)" % (country[c], c) for c in sorted(mine, key=lambda c: country[c])), ""]
+        body += ["## Other Regions", ""]
+        body += ["- [%s](%s.qmd)" % (h["heading"], h["address"]) for o, h, _ in reviews if o != r]
+        body += [""] + cite(head["heading"], head["address"]) + [":::"]
+        files[head["address"] + ".qmd"] = page(head["heading"], head["under the heading"], body,
+                                               pagetitle=head["name in search"],
+                                               note_line=("Reviewed " + head["reviewed"]) if head.get("reviewed") else "")
+        names.append(head["name in search"])
+
+    # ---- What Is Populism?
+    head, text = text_file(os.path.join(REVIEWS, "what-is-populism.md"))
+    six = []
+    for a in approach_definitions():
+        scholar = re.split(r",|\s+and\s+", a["names"])[0].strip()
+        # "Start with": the earliest work in the Library by the scholar the
+        # taxonomy names first, that carries the approach's tag. None where the
+        # Library holds no such work.
+        theirs = [e for e in works.list if a["tag"] in (e.get("approach") or []) and e.get("type") != "type:book-review"
+                  and any(fold(p.get("family")) == fold(scholar) for p in e.get("authors") or [])]
+        line = "- **%s.** %s %s." % (a["label"], a["sentence"], a["names"])
+        if theirs:
+            first = min(theirs, key=lambda e: (e["year"], e.get("date") or "", e["id"]))
+            line += " Start with [%s %d](work:%s)." % (first["byline"], first["year"], first["id"])
+        n = works.count(approach=a["id"])
+        line += " [%s%s%s](library:approach=%s) name it." % (nice(n), NBSP, "work" if n == 1 else "works", a["id"])
+        six.append(line)
+    text = text.replace("{approaches}", "\n".join(six))
+    text = text.replace("{regions}", "\n".join(
+        ("- [%s](%s.qmd)" + NBSP + "· %s" + NBSP + "works") % (h["heading"], h["address"], nice(works.count(region=r))) for r, h, _ in reviews))
+    body = ["::: {.pv-prose}", resolve(text), ""] + cite(head["heading"], head["address"]) + [":::"]
+    files[head["address"] + ".qmd"] = page(head["heading"], head["under the heading"], body, pagetitle=head["name in search"])
+    names.insert(0, head["name in search"])
+
+    write_all(written, os.path.join(ROOT, "data"), files)
+    if links["missing"]:
+        note("NOTE: works named that have no link: " + ", ".join(links["missing"]))
+    note("What Is Populism? and %d reviews, with %d links to a work." % (len(reviews), links["works"]))
+    return names
+
+
 def main():
     country, region_of, region = taxonomy_names()
     actors = rows(os.path.join(ROOT, "monitor", "actors.csv"))
@@ -683,6 +953,7 @@ def main():
     # ---- the countries
     files = {}
     listing = []
+    review_of = region_reviews(region)
     places = sorted({c for it in items for c in it["countries"] if c in country} |
                     {a["country"] for a in actors if a["country"] in country}, key=lambda c: country[c])
     for c in places:
@@ -703,6 +974,11 @@ def main():
             ("[%d %s on %s](../library/index.html?country=%s)" % (n, "work" if n == 1 else "works", country_in_sentence(country[c]), c))
             if n else "The Library holds no work on %s yet." % country_in_sentence(country[c]),
         ]
+        h = review_of.get(region_of.get(c, ""))
+        if h:
+            # "A short review of the research on populism in Latin America"
+            body += ["", "[A short review of the research on %s](../data/%s.qmd)"
+                     % (h["heading"][:1].lower() + h["heading"][1:], h["address"])]
         search_name, search_line = country_search(country[c], here, bool(mine), n)
         search_names.append(search_name)
         files[c + ".qmd"] = page(country[c], "What PopuliVerse Monitor reported on %s." % country_in_sentence(country[c]), body,
@@ -717,6 +993,19 @@ def main():
     ] + app("countries", world=True) + ["## All Countries, A to Z {#all}", ""] + listing, wide=True,
         pagetitle=search_names[-1])
     write_all(written, os.path.join(ROOT, "countries"), files)
+
+    # ---- What Is Populism? and the six reviews. Whatever goes wrong there, the
+    # rest is still written, and the pages of the last build stay. Where there
+    # are none (GitHub builds from a clean copy), the build stops: GitHub then
+    # keeps the live site as it was and sends its email, and no link of the
+    # Data menu leads nowhere.
+    try:
+        search_names += populism_pages(country, region_of, region, places, written)
+        remove_old(os.path.join(ROOT, "data"), written)
+    except Exception as e:
+        note("What Is Populism? and the six reviews could not be written: %s" % e)
+        if not os.path.exists(os.path.join(ROOT, "data", "what-is-populism.qmd")):
+            sys.exit("make_pages: no page of an earlier build to keep, so the build stops here.")
 
     remove_old(os.path.join(ROOT, "actors"), written)
     remove_old(os.path.join(ROOT, "countries"), written)

@@ -73,6 +73,11 @@
     "null": "Not covered by the datasets"
   };
   var ORDER = { "null": -2, "0": -1, "-1": 0, "1": 1, "2": 2, "3": 3 };
+  // The countries whose name takes "the" in a sentence ("the United States"),
+  // the same list as in scripts/make_pages.py.
+  var THE_LANDS = { "United States": 1, "United Kingdom": 1, "Philippines": 1, "Czech Republic": 1, "Netherlands": 1,
+    "United Arab Emirates": 1, "Dominican Republic": 1, "Central African Republic": 1, "Gambia": 1, "Bahamas": 1,
+    "Maldives": 1, "Marshall Islands": 1, "Solomon Islands": 1, "Comoros": 1, "Seychelles": 1, "Holy See": 1 };
   var POWER_NOW = { leads: "Leads the government", partner: "In the government, as a partner", supports: "Supports the government from outside" };
   var DATASETS = { pl: "The PopuList", gd: "Global Populism Database", gs: "Global Party Survey", vp: "V-Party" };
   var MARKS = { agree: "The datasets agree", differ: "The datasets differ", one: "One dataset only" };
@@ -96,15 +101,20 @@
   // Across a whole period: the strongest place reached, the years at each
   // place, and whether any year at all is covered.
   function placeOver(P, iso, from, to) {
-    var best = null, covered = 0, years = {};
+    var best = null, covered = 0, years = {}, last = null;
     for (var y = from; y <= to; y++) {
       var v = placeIn(P, iso, y);
       if (v === null) continue;
       covered++;
+      last = y;
       years[String(v)] = (years[String(v)] || 0) + 1;
       best = stronger(best, v);
     }
-    return { best: best, covered: covered, years: years };
+    // `last`: the last year of the period the datasets cover. Where it falls
+    // before the end of the period, the page says so, so that a place in the
+    // period and the Monitor's today are never read as a contradiction (the
+    // full check of 7 December 2026: Chile, Indonesia).
+    return { best: best, covered: covered, years: years, last: last };
   }
 
   // The years of The PopuList 4.0 and of the Global Party Survey 2019, as
@@ -630,8 +640,13 @@
         if (/^[123]$/.test(S.place) && String(over.best) !== S.place) return;
       }
       var why = [];
+      var upto = covered && over.last < to ? over.last : null;
       if (S.region) why.push(REGIONS[S.region]);
-      why.push(covered ? PLACES[String(over.best)] + " at some time between " + from + " and " + to
+      // The year the datasets reach stands under the place, so the "why" ends
+      // at that year. Where no populist was in government, "in any year": "at
+      // some time" would say the opposite (the Fable check of 7 December 2026).
+      why.push(covered ? PLACES[String(over.best)] + (over.best === 0 ? " in any year between " : " at some time between ")
+          + from + " and " + (upto || to)
         : "No dataset covers " + place[0] + " between " + from + " and " + to);
       if (S.monitor === "yes") why.push("On the Monitor's list");
       if (S.power === "yes") why.push(inPower.map(function (a) { return a.name + ", " + POWER_NOW[a.power].toLowerCase(); }).join("; "));
@@ -643,6 +658,7 @@
         region: REGIONS[place[2]] || place[2],
         covered: covered,
         place: covered ? PLACES[String(over.best)] : PLACES["null"],
+        upto: upto,
         years: over.years,
         monitor: monCountry || actors.length ? "Yes" : "No",
         now: inPower.length ? inPower.map(function (a) { return a.name + " (" + POWER_NOW[a.power].toLowerCase() + ")"; }).join("; ") : "",
@@ -763,7 +779,9 @@
       found.rows.slice(0, n).forEach(function (r) {
         var name = r.page ? h("a", { href: r.page, text: r.name }) : h("span", { text: r.name });
         var cells = S.cases === "countries"
-          ? [name, h("span", { text: r.region }), h("span", { text: r.place }), h("span", { text: r.monitor }),
+          ? [name, h("span", { text: r.region }),
+             h("span", null, r.place, r.upto ? h("span", { class: "pv-ws-small pv-ws-upto", text: "The datasets reach " + r.upto + "." }) : null),
+             h("span", { text: r.monitor }),
              h("span", { text: r.now || "No" }), h("span", { text: r.why })]
           : [name, h("span", { text: r.country }), h("span", { text: r.what }), h("span", { text: r.datasets }),
              h("span", { text: r.verdict }), h("span", { text: r.agree }), h("span", { text: r.span }),
@@ -835,6 +853,22 @@
           + " could not be judged, because no dataset covers " + (found.notCovered === 1 ? "it" : "them")
           + " for these years, so " + (found.notCovered === 1 ? "it is listed apart" : "they are listed apart")
         : found.matched ? ", and every one of them is covered by at least one dataset for these years" : "") + ".");
+    // Countries whose datasets end before the period does are judged on the
+    // years the datasets cover, and the statement says so (the full check of
+    // 7 December 2026).
+    // It names how many and how early, and leaves "today" to the criteria,
+    // which name the Monitor's issue where today is asked for (the Fable check
+    // of 7 December 2026).
+    var shortRows = S.cases === "countries" ? found.rows.filter(function (r) { return r.judged && r.upto; }) : [];
+    var short = shortRows.length;
+    var judged = S.cases === "countries" ? found.rows.filter(function (r) { return r.judged; }).length : 0;
+    if (short) {
+      var ends = shortRows.map(function (r) { return r.upto; });
+      var early = Math.min.apply(null, ends), late = Math.max.apply(null, ends);
+      bits.push("For " + (short === judged ? (judged === 1 ? "this case" : "all " + judged) : short + " of the " + judged)
+        + " the datasets end before " + S.to + ", " + (early === late ? "in " + early : "between " + early + " and " + late)
+        + ", and " + (short === 1 ? "it is" : "each is") + " judged on the years its datasets cover.");
+    }
     bits.push("PopuliVerse settles no disagreement between the datasets, and not covered never means none.");
     return bits.join(" ");
   }
@@ -1295,6 +1329,13 @@
     var from = Number(S.from), to = Number(S.to);
     var iso = s.iso || (s.kind === "country" ? s.ref : "");
     var actor = s.kind === "actor" ? d.actorBy[s.ref] : null;
+    // The country, by name: the years in government below are its years, in
+    // an actor's file too.
+    var land = (actor && actor.c) || (d.mon.places[iso] || [])[0] || (d.power.places[iso] || [])[0] || s.name;
+    if (THE_LANDS[land]) land = "the " + land;
+    // A country's file always has the line "In power today"; an actor's only
+    // where the actor holds a place today.
+    var todaySaid = !actor || !!actor.power;
     var wrap = h("article", { class: "pv-ws-casefile" });
     var said = says();
     var blocks = [];
@@ -1345,13 +1386,34 @@
     says1.forEach(function (pair) { blocks.push({ text: pair[0] + ": " + pair[1] }); });
 
     // ---- the place in government, year by year
-    var yearRows = [];
+    var yearRows = [], firstY = null, lastY = null, inPeriod = 0;
     if (iso && d.power.countries[iso]) {
       for (var y = from; y <= to; y++) {
         var v = placeIn(d.power, iso, y);
+        if (v !== null) inPeriod++;
         yearRows.push([String(y), v === null ? PLACES["null"] : PLACES[String(v)]]);
       }
+      // The first and the last year the datasets cover are read over all the
+      // years the pickers offer, not over the period picked: with 2005 to
+      // 2010 picked, the datasets still cover Brazil from 1999 to 2022 (the
+      // Fable check before the push, 7 December 2026).
+      for (var y2 = 1990; y2 <= NOW_YEAR; y2++) {
+        if (placeIn(d.power, iso, y2) !== null) { if (firstY === null) firstY = y2; lastY = y2; }
+      }
     }
+    // Where the datasets reach, said in words, so that "not covered" in the
+    // last years and the Monitor's today above are not read as a contradiction
+    // (the full check of 7 December 2026: Turkey). The years are the
+    // country's, also in an actor's file; "the first ... the last" stays true
+    // where years are missing between; and "the place today, above" is said
+    // only where that line stands (the Fable check of 7 December 2026).
+    var yearsSaid = (inPeriod ? "" : "No dataset covers " + land + " in these years. ")
+      + (firstY === null ? ""
+        : firstY === lastY
+          ? "The datasets cover " + land + " in " + firstY + " only. "
+          : "The first year the datasets cover " + land + " is " + firstY + ", the last " + lastY + ". ")
+      + (lastY !== null && lastY < to && todaySaid ? "The place today, above, is the Monitor's, from its last issue. " : "")
+      + "Every year is the state on 1 July, as Populists in Power reads it. Not covered never means none.";
     if (yearRows.length) {
       add(wrap, section("The Place in Government, Year by Year", [
         h("div", { class: "pv-ws-table-wrap" },
@@ -1360,13 +1422,13 @@
             h("tbody", null, yearRows.map(function (r) {
               return h("tr", null, h("td", { "data-label": "Year", text: r[0] }), h("td", { "data-label": "The place", text: r[1] }));
             })))),
-        h("p", { class: "pv-ws-small", text: "Every year is the state on 1 July, as Populists in Power reads it. Not covered never means none." })
+        h("p", { class: "pv-ws-small", text: yearsSaid })
       ]));
       blocks.push({ heading: "The Place in Government, Year by Year", level: 2 });
       blocks.push({ table: { head: ["Year", "The place of populists in government"], rows: yearRows } });
-      blocks.push({ small: "Every year is the state on 1 July, as Populists in Power reads it. Not covered never means none." });
+      blocks.push({ small: yearsSaid });
     } else {
-      var none = "Populists in Power does not cover " + s.name + ". Not covered never means none.";
+      var none = "Populists in Power does not cover " + land + ". Not covered never means none.";
       add(wrap, section("The Place in Government, Year by Year", h("p", { text: none })));
       blocks.push({ heading: "The Place in Government, Year by Year", level: 2 });
       blocks.push({ text: none });
@@ -1511,6 +1573,13 @@
     return h("p", { class: "pv-ws-tool-row" },
       TOOLS.some(function (t) { return t.id === "screen"; })
         ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=screen&p=" + encodeURIComponent(projectId), text: "Screen" }) : null,
+      // The Review Flow Figure and the Research Log, on this project's
+      // screening, so that the panel holds every tool it counts (the full
+      // check of 7 December 2026).
+      TOOLS.some(function (t) { return t.id === "flow"; })
+        ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=flow&p=" + encodeURIComponent(projectId), text: "Review Flow Figure" }) : null,
+      TOOLS.some(function (t) { return t.id === "log"; })
+        ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=log&p=" + encodeURIComponent(projectId), text: "Research Log" }) : null,
       // Bring Your Own Library (batch 8, Part C), opening on this project.
       TOOLS.some(function (t) { return t.id === "bring"; })
         ? h("a", { class: "pv-ws-btn", href: PAGES.tools + "?tool=bring&p=" + encodeURIComponent(projectId), text: "Bring Your Own Library" }) : null,

@@ -22,6 +22,9 @@
 //   the tick; the BibTeX without anything but the reference; the Word file
 //   made with the site's own copy of docx, its text escaped.
 // Part 5. The pages: each place of Get This, and each page, loads what it needs.
+// Part 7. The full check of the live Workspace (7 December 2026): each mend
+//         with a check that fails without it. The server's one (the reading
+//         bar follows the search) is in server/test/full-check.test.js.
 // Part 6. The Workspace's look: two errors the editor saw in Safari on
 //         6 December 2026, each with a check that fails without its mend. A
 //         passage marked in an abstract had the name of the round dot of a
@@ -440,6 +443,61 @@ ok("5. the Privacy page has its sentences, with no colon, semicolon or dash", li
   }
   const silent = [...onButtons].filter((c) => (plain[c] || []).some((b) => /flex-direction: column;/.test(b)) && !(plain[c] || []).some((b) => /align-items:/.test(b)));
   ok("6. no button laid out as a column leaves the width of its lines to the browser", silent.length === 0, silent.join(" "));
+}
+
+// ------------------------------------------------- Part 7: the full check
+// (the live Workspace, checked as a reader would on 7 December 2026)
+{
+  const css = read("edition.scss");
+  const wsJs = read("workspace/workspace.js");
+  const toolsJs = read("workspace/tools.js");
+  const screenJs = read("workspace/screen.js");
+  const exJs = read("workspace/excerpts.js");
+  const bringJs = read("workspace/bring.js");
+  const writeJs = read("workspace/write.js");
+  const keepJs = read("keep.js");
+  const colour = (name) => ((css.match(new RegExp("^\\$" + name + ":\\s*(#[0-9A-Fa-f]{6});", "m")) || [])[1] || "").toUpperCase();
+  // (a) The two colours of the keys, the reading bar, the cites, the errors
+  // and the buttons that delete were made white with the covers on 3 December.
+  ok("7. the Monitor's and the Commentary's colours are not white, and the covers have colours of their own",
+    !["", "#FFFFFF"].includes(colour("pv-monitor")) && !["", "#FFFFFF"].includes(colour("pv-commentary")) &&
+    /\.pv-cover-monitor \{\n\s*background: \$pv-cover-monitor;/.test(css) && /\.pv-cover-commentary \{\n\s*background: \$pv-cover-commentary;/.test(css),
+    colour("pv-monitor") + " " + colour("pv-commentary"));
+  // (b) A project's panel opens every tool of its screening.
+  ok("7. a project opens the Review Flow Figure and the Research Log",
+    /\?tool=flow&p=" \+ encodeURIComponent\(projectId\)/.test(toolsJs) && /\?tool=log&p=" \+ encodeURIComponent\(projectId\)/.test(toolsJs));
+  ok("7. a tool opened from a project finds the project's screening, or says it has none",
+    /if \(state\.p\) \{\n\s*var hit = \(r\.data\.own \|\| \[\]\)\.filter\(function \(s\) \{ return s\.project_id === state\.p; \}\)\[0\];/.test(screenJs) &&
+    screenJs.includes("This project has no screening yet. A screening starts in Screen."));
+  // (c) The Research Log keeps the reader's place when a note is added.
+  const addNote = (screenJs.match(/\/notes", \{ method: "POST"[\s\S]{0,900}?\}, "Add the Note"\)/) || [""])[0];
+  ok("7. adding a note to the Research Log draws the log again in place, with no reload",
+    addNote && !/location\.reload\(\);\n\s*\}\);\n\s*\} \}, "Add the Note"/.test(addNote) && /window\.scrollTo\(0, y\)/.test(addNote));
+  ok("7. 'Pick a reason to exclude first' stands beside the box too",
+    /id: "pv-scr-reason-said", role: "status"/.test(screenJs) && /near\.textContent = said\.textContent/.test(screenJs));
+  ok("7. a methods paragraph mid-screening says how many are decided so far", /decided so far, /.test(screenJs));
+  // (d) Excerpts asks on the page, never in a box of the browser.
+  ok("7. Excerpts asks no question with window.confirm", !/\bconfirm\(/.test(exJs) && (exJs.match(/askHere\(/g) || []).length >= 5);
+  // (e) Bring Your Own Library marks what is saved already.
+  ok("7. Bring asks which works of the In the Library view are on the shelf", /\/api\/keep\/mine/.test(bringJs) && /"On your shelf/.test(bringJs));
+  // (f) The @ of Write puts an author's own works first.
+  ok("7. the @ ranks an author's name that begins with the letters first",
+    /by: fold\(w\[1\]\)/.test(writeJs) && /w\.by\.indexOf\(find\) === 0 \? 0/.test(writeJs) && /ranked\.sort\(/.test(writeJs));
+  // (g) The shelf: a chart saved without an address still opens; the BibTeX
+  // button says what it did under the row; the guest's lines follow.
+  ok("7. a chart saved without an address opens its Data page", /function chartAddress\(ref\)/.test(wsJs) && /t\.kind === "chart" \? chartAddress\(t\.ref\)/.test(wsJs));
+  ok("7. a chart saved from now on keeps its address", /data-keep-url"\) \|\| \(t\.kind === "chart" \? location\.href\.split\("#"\)\[0\]/.test(keepJs));
+  ok("7. what the BibTeX button says stands on a line of its own", /bibtexButton\(bibSaid\)/.test(wsJs) && /\.pv-ws-shelf-said \{/.test(css));
+  ok("7. the guest's line at the top follows the Notebook's count", /class: "pv-ws-guest-n"/.test(wsJs) && /querySelector\("\.pv-ws-guest-n"\)/.test(wsJs));
+  ok("7. a note on a work names the work once, and its page by the short name",
+    /function noteWhere\(n\)/.test(wsJs) && /"Note on " \+ \(n\.kind === "work" && n\.extra \? n\.extra/.test(wsJs));
+  // (h) The case tools say where the datasets end: under the place in the
+  // table, and in the Case File by the country's first and last year (the
+  // Fable check of 7 December 2026; what the pages do is tried in the browser
+  // test of that round, claude/before-push-round-browser-test.py).
+  ok("7. the case tools say where the datasets end", /"The datasets reach "/.test(toolsJs) && /"The first year the datasets cover " \+ land/.test(toolsJs) && !/the last year the datasets cover"/.test(toolsJs));
+  // (i) No dot before what follows an open box in a Monitor item's row.
+  ok("7. an open box in an item's row takes the dot from what follows", /\.pv-item-tags > details\[open\] \+ details::before,/.test(css));
 }
 
 wordJob.then(() => {

@@ -9,8 +9,13 @@ $pv-paper:      #FCFCFB;  // page background: near-white, not cream
 $pv-ink:        #111111;  // text and the strong rules
 $pv-muted:      #4A4A4A;  // secondary text
 $pv-hairline:   #D9D9D6;  // thin dividing lines
-$pv-monitor:    #FFFFFF;  // Monitor cover: white, with a thin black frame
-$pv-commentary: #FFFFFF;  // Commentary cover: white too
+$pv-monitor:    #4A5F66;  // the Monitor's colour: slate (keys, the reading bar, cites)
+$pv-commentary: #6B5060;  // the Commentary's colour: plum-grey (errors, a button that deletes)
+// The covers are white since issue 2026/3, with a thin black frame. They have
+// colours of their own, so that the two above keep their colour everywhere
+// else (the full check of the Workspace, 7 December 2026).
+$pv-cover-monitor:    #FFFFFF;
+$pv-cover-commentary: #FFFFFF;
 
 // The six regions of the Monitor, each with its colour (the same as in
 // _templates/issue.typ): on the cover and at the heading of the region's section
@@ -964,11 +969,11 @@ footer.footer .nav-footer::before {
 }
 
 .pv-cover-monitor {
-  background: $pv-monitor;
+  background: $pv-cover-monitor;
 }
 
 .pv-cover-commentary {
-  background: $pv-commentary;
+  background: $pv-cover-commentary;
 }
 
 .pv-cover > p {
@@ -2008,6 +2013,13 @@ main.content .pv-issue-facts dd {
 }
 
 .pv-item-tags > details[open]::before {
+  content: none;
+}
+
+// What follows an open box starts a line of its own, so it has no dot before
+// it (the full check of 7 December 2026: "· Report an Error").
+.pv-item-tags > details[open] + details::before,
+.pv-item-tags > details[open] + .pv-keep::before {
   content: none;
 }
 
@@ -4922,6 +4934,19 @@ $pv-marked: #DCE3E5;   // a passage marked in an abstract
   margin: 0;
 }
 
+// What Copy BibTeX of These Works says, on its own line under the row, so
+// that the buttons never move (the full check of 7 December 2026). The line
+// keeps its room when it is empty, so that nothing under it moves either, and
+// stands on the left, under its button (the Fable check of 7 December 2026).
+.pv-ws-shelf-said {
+  margin: 0.5rem 0 0;
+  text-align: left;
+}
+
+.pv-ws-shelf-said:empty::before {
+  content: "\a0";
+}
+
 // ---- the reading bar, which is also the filter
 
 .pv-ws-reading {
@@ -6614,6 +6639,13 @@ main.content .pv-ws-cf-dl dt {
   .pv-ws-table-wrap {
     overflow-x: visible;
   }
+}
+
+// Where the datasets end before the period does, one quiet line under the
+// place (the full check of 7 December 2026).
+.pv-ws-upto {
+  display: block;
+  margin-top: 0.125rem;
 }
 
 // A case that no dataset can judge for the years asked for stands under the
@@ -8505,6 +8537,17 @@ body.pv-ws .pv-ws-scr-nav kbd {
 
 .pv-ws-scr-reason {
   margin: 0 0 0.5rem;
+}
+
+// "Pick a reason to exclude first." beside the box (the full check of
+// 7 December 2026). It moves under the box whole when a phone has no room.
+.pv-ws-scr-reason-said {
+  display: inline-block;
+  margin: 0.25rem 0 0 0.75rem;
+}
+
+.pv-ws-scr-reason-said:empty {
+  display: none;
 }
 
 .pv-ws-scr-nav {

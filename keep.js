@@ -145,7 +145,9 @@
       ref: t.ref,
       title: el.getAttribute("data-keep-title") || "",
       extra: el.getAttribute("data-keep-extra") || "",
-      url: el.getAttribute("data-keep-url") || "",
+      // A chart keeps the address of its page and view, so that the shelf
+      // can open it again (the full check of 7 December 2026).
+      url: el.getAttribute("data-keep-url") || (t.kind === "chart" ? location.href.split("#")[0] : ""),
       year: el.getAttribute("data-keep-year") || "",
       country: el.getAttribute("data-keep-country") || "",
       // The reference the site itself gives for the thing, and its BibTeX

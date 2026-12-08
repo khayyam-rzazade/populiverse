@@ -7,11 +7,15 @@ description: "The data pages of PopuliVerse: who counts as populist, populists i
 google-scholar: false
 citation: false
 # The folder /data/ itself had no page, so its address answered with an error
-# (the live check before the trial, point 5). This page lists the five pages of
-# the Data menu, each in the words of its own description.
+# (the live check before the trial, point 5). This page lists the pages of
+# the Data menu, each in the words of its own description. "What Is Populism?"
+# also leads to its six reviews of the regions.
 ---
 
 ::: {.pv-prose}
+**[What Is Populism?](what-is-populism.qmd)**\
+Six ways research defines populism, side by side, and short reviews of the research on six regions.
+
 **[Who Counts as Populist?](who-counts.qmd)**\
 What four research datasets say about who is populist, party by party and leader by leader, each in its own words.
 

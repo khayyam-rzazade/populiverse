@@ -100,9 +100,14 @@ website:
           - text: "Field Interviews"
             href: interviews/field/index.qmd
       # The data pages, and the pages of the actors and countries in the
-      # Monitor (written at every build; see scripts/make_pages.py)
+      # Monitor (written at every build; see scripts/make_pages.py).
+      # "What Is Populism?" is written at every build too, from
+      # data/reviews/. Its six reviews of the regions are reached from it and
+      # from the Data page, not from this menu, which takes one level only.
       - text: "Data"
         menu:
+          - text: "What Is Populism?"
+            href: data/what-is-populism.qmd
           - text: "Who Counts as Populist?"
             href: data/who-counts.qmd
           - text: "Populists in Power"

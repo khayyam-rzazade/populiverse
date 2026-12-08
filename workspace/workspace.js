@@ -940,7 +940,8 @@
       ? "As a guest you keep " + me.pages + " of " + LIMIT_PAGES + " pages."
       : "As a guest you keep " + (me.kept || 0) + " of " + (me.keptLimit || 0) + " things.";
     return h("div", { class: "pv-ws-guest" },
-      h("p", null, "Your work can be opened from this browser only, and is lost if you sign out, clear the browser or change device. " + count),
+      h("p", null, "Your work can be opened from this browser only, and is lost if you sign out, clear the browser or change device. ",
+        h("span", { class: "pv-ws-guest-n", text: count })),
       h("button", { class: "pv-ws-btn is-room", type: "button", onclick: function () {
         var slot = document.getElementById("ws-guest-signup");
         clear(slot);
@@ -1039,6 +1040,14 @@
       });
       count.textContent = state.q ? state.pages.length + (state.pages.length === 1 ? " page found" : " pages found")
         : state.pages.length + (state.pages.length === 1 ? " page" : " pages") + (me.guest ? " of " + state.limit + " a guest can keep" : "");
+      // The guest's line at the top follows at once when a page is made or
+      // deleted (the full check of 7 December 2026: it said 1 while the list
+      // said 2). Only the whole list is counted, never a search or a project.
+      if (me.guest && !state.q && !state.project) {
+        me.pages = state.pages.length;
+        var top = document.querySelector(".pv-ws-guest-n");
+        if (top) top.textContent = "As a guest you keep " + me.pages + " of " + LIMIT_PAGES + " pages.";
+      }
     }
 
     function blank() {
@@ -1256,7 +1265,7 @@
       blocks.push(notes, section("Your Work", [
         h("p", { text: "As a guest you keep " + (me.kept || 0) + (me.kept === 1 ? " thing" : " things") + " on your shelf, "
           + (me.notes || 0) + (me.notes === 1 ? " note" : " notes") + " and " + me.pages + (me.pages === 1 ? " page" : " pages")
-          + " in this browser. Sign up to keep them for good." }),
+          + " in this browser, with your projects, drafts and the work of your tools. Sign up to keep it all for good." }),
         downloadButton()
       ]),
       findItSection(),
@@ -1642,8 +1651,12 @@
         ? shown + " of " + n + " " + many
         : plural(n, one, many) + " on your shelf" });
       var tools = h("p", { class: "pv-ws-shelf-tools" });
+      // What the BibTeX button says stands on its own line under the row, so
+      // that no button moves while it works (the full check of 7 December 2026).
+      var bibSaid = null;
       if (state.kind === "work" && n) {
-        add(tools, bibtexButton());
+        bibSaid = h("p", { class: "pv-ws-small pv-ws-shelf-said", "aria-live": "polite" });
+        add(tools, bibtexButton(bibSaid));
         if (window.PVWriteTools) {
           add(tools, h("button", { class: "pv-ws-btn", type: "button", onclick: function (e) {
             window.PVWriteTools.annotated(e.currentTarget, state.project || null);
@@ -1655,6 +1668,7 @@
       // every page of it, from the CSV beside the script.
       if (n && window.PVGet) add(tools, window.PVGet.button(shelfSpec, { className: "pv-ws-btn", after: headRow }));
       add(ui.head, headRow);
+      if (bibSaid) add(ui.head, bibSaid);
       if (state.kind === "work" && n) add(ui.head, readingBar(d.reading || {}));
     }
 
@@ -1724,11 +1738,10 @@
       });
     }
 
-    function bibtexButton() {
-      var note = h("span", { class: "pv-ws-small", "aria-live": "polite" });
+    function bibtexButton(note) {
       var btn = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
         btn.disabled = true;
-        note.textContent = " Fetching the Library's references…";
+        note.textContent = "Fetching the Library's references…";
         api("/api/keep?kind=work&from=0&order=author").then(function (r) {
           // Every work of the shelf, page by page, then the Library's own BibTeX.
           var all = (r.data.things || []).slice();
@@ -1752,13 +1765,13 @@
                 else missing++;
               });
               btn.disabled = false;
-              if (!out.length) { note.textContent = " The Library's references could not be fetched. Please try again."; return; }
+              if (!out.length) { note.textContent = "The Library's references could not be fetched. Please try again."; return; }
               copyText(out.join("\n"), btn, "Copy BibTeX of These Works", "Copied " + plural(out.length, "reference", "references"));
-              note.textContent = missing ? " " + missing + " of these works has no BibTeX in the Library just now." : "";
+              note.textContent = missing ? missing + " of these works has no BibTeX in the Library just now." : "";
             });
-        }, function () { btn.disabled = false; note.textContent = " The Library's references could not be fetched."; });
+        }, function () { btn.disabled = false; note.textContent = "The Library's references could not be fetched."; });
       } }, "Copy BibTeX of These Works");
-      return h("span", null, btn, note);
+      return btn;
     }
 
     function drawList(d, data) {
@@ -1822,12 +1835,21 @@
     return projectsAsked;
   }
 
+  // A chart saved before charts kept their address: its page and view are in
+  // its name ("in-power#map?year=2019"), for the three Data pages that have a
+  // page of their own (the full check of 7 December 2026).
+  function chartAddress(ref) {
+    var m = /^(who-counts|in-power|events)#[^?]*(?:\?(.*))?$/.exec(String(ref || ""));
+    return m ? BASE + "../data/" + m[1] + ".html" + (m[2] ? "?" + m[2] : "") : "";
+  }
+
   function thingRow(t, data, reload, addto) {
     var li = h("li", { class: "pv-ws-thing" });
     var head = [];
     if (t.kind !== "work") head.push(h("p", { class: "pv-ws-kind-label" }, mark(t.kind), kindLabel(t.kind)));
-    var title = t.url
-      ? h("a", { href: t.url, text: t.title || t.ref })
+    var href = t.url || (t.kind === "chart" ? chartAddress(t.ref) : "");
+    var title = href
+      ? h("a", { href: href, text: t.title || t.ref })
       : h("span", { text: t.title || t.ref });
     head.push(h("p", { class: t.kind === "work" ? "pv-ws-cite" : "pv-ws-thing-t" }, t.kind === "work" ? mark("work") : null, title));
     var below = crossLinks(t, data);
@@ -2374,14 +2396,23 @@
     }
   }
 
+  // What a note is on, in one line. A work's reference already holds its
+  // authors and year, so its short name is not added after it; for the other
+  // kinds the short line follows, with one full stop between (the full check
+  // of 7 December 2026: no more "…0135-1.. Chryssogelos 2010").
+  function noteWhere(n) {
+    var t = String(n.title || n.ref || "");
+    if (n.kind === "work" || !n.extra) return t;
+    return /[.!?]$/.test(t) ? t + " " + n.extra : t + ". " + n.extra;
+  }
+
   function noteRow(n, data, reload) {
     var li = h("li", { class: "pv-ws-note-item" });
     add(li, h("p", { class: "pv-ws-kind-label" }, mark(n.kind), "On " + (n.kind === "actor" ? "an " : "a ") + kindLabel(n.kind)));
-    var where = [n.title || n.ref];
-    if (n.extra) where.push(n.extra);
+    var where = noteWhere(n);
     add(li, h("p", { class: "pv-ws-note-src" }, n.url
-      ? h("a", { href: n.url, text: where.join(". ") })
-      : h("span", { text: where.join(". ") })));
+      ? h("a", { href: n.url, text: where })
+      : h("span", { text: where })));
     var words = h("p", { class: "pv-ws-note-words", text: n.body });
     add(li, words);
     var meta = h("p", { class: "pv-ws-note-meta" }, h("span", { text: when(n.note_changed) }));
@@ -2418,7 +2449,7 @@
       var label = button.textContent;
       button.disabled = true;
       button.textContent = "Sending…";
-      var where = [n.title || n.ref, n.extra].filter(Boolean).join(". ");
+      var where = noteWhere(n);
       var page = {
         ops: [
           { insert: n.body },
@@ -2430,7 +2461,9 @@
       api("/api/pages", {
         method: "POST",
         body: {
-          title: "Note on " + cut(n.title || n.ref, 120),
+          // A work's page is named by its short name, "Note on Brighi and
+          // Giusti 2023", not by the whole reference.
+          title: "Note on " + (n.kind === "work" && n.extra ? n.extra : cut(n.title || n.ref, 120)),
           body: JSON.stringify(page),
           words: n.body + "\nMy note on " + where
         }

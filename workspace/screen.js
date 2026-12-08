@@ -415,7 +415,10 @@
         h("button", { type: "button", class: "pv-ws-btn is-s", onclick: function () { S.at = nextOpen(S.at); drawCard(); } }, "Next Undecided"),
         undo);
       add(cardBox, card, buttons,
-        reasonPick ? h("p", { class: "pv-ws-scr-reason" }, h("label", { for: "pv-scr-reason", class: "visually-hidden", text: "Reason" }), reasonPick)
+        reasonPick ? h("p", { class: "pv-ws-scr-reason" }, h("label", { for: "pv-scr-reason", class: "visually-hidden", text: "Reason" }), reasonPick,
+          // Said here too, beside the box, where the reader is (the full check
+          // of 7 December 2026: the line at the top of the card was out of sight).
+          h("span", { class: "pv-ws-small pv-ws-scr-reason-said", id: "pv-scr-reason-said", role: "status", "aria-live": "polite" }))
           : S.round === "ft" ? h("p", { class: "pv-ws-small", text: owner
             ? "To exclude a full text you need a reason. Write your reasons under Criteria and Reasons."
             : d.owner.name + " has written no reasons to exclude yet." }) : null,
@@ -439,6 +442,8 @@
         reason = pick ? pick.value : "";
         if (S.round === "ft" && !reason) {
           said.textContent = (d.screening.reasons || []).length ? "Pick a reason to exclude first." : "Write your reasons first, under Criteria and Reasons.";
+          var near = document.getElementById("pv-scr-reason-said");
+          if (near) near.textContent = said.textContent;
           if (pick) pick.focus();
           return;
         }
@@ -954,6 +959,13 @@
     if (!decidedTa) {
       out.push((c.duplicates ? "After " + count(c.duplicates, "duplicate was", "duplicates were") + " removed, " : "") + count(c.screened, "record is", "records are")
         + " to be screened by title and abstract" + (two ? " by two screeners, independently" : "") + ".");
+    } else if (decidedTa < c.screened) {
+      // Not every record is decided yet: the paragraph says how many went to
+      // screening and how many are decided so far, so that no number reads as
+      // the end (the full check of 7 December 2026).
+      out.push((c.duplicates ? "After " + count(c.duplicates, "duplicate was", "duplicates were") + " removed, " : "") + count(c.screened, "record went", "records went")
+        + " to screening by title and abstract" + (two ? " by two screeners, independently" : "") + ". Of the " + thousands(decidedTa) + " decided so far, "
+        + (c.excluded ? thousands(c.excluded) + " " + (c.excluded === 1 ? "was" : "were") : "none was") + " excluded.");
     } else {
       out.push((c.duplicates ? "After " + count(c.duplicates, "duplicate was", "duplicates were") + " removed, " : "") + count(c.screened, "record was", "records were")
         + " screened by title and abstract" + (two ? " by two screeners, independently" : "") + ", and "
@@ -988,6 +1000,16 @@
     if (!state.s) {
       api("/api/screens").then(function (r) {
         if (!r.ok) return trouble(body, r);
+        // Opened from a project (the full check of 7 December 2026): the
+        // project's own screening, or a word that it has none yet.
+        if (state.p) {
+          var hit = (r.data.own || []).filter(function (s) { return s.project_id === state.p; })[0];
+          if (hit) { state.s = hit.id; ownScreening(me, state, tool, name, lede, then); return; }
+          clear(body);
+          add(body, message("This project has no screening yet. A screening starts in Screen.", null),
+            h("p", null, h("a", { class: "pv-ws-btn is-main", href: PAGES.tools + "?tool=screen&p=" + encodeURIComponent(state.p), text: "Open Screen" })));
+          return;
+        }
         chooser(me, body, tool, { own: r.data.own });
       });
       return;
@@ -1229,7 +1251,14 @@
       api("/api/screens/" + encodeURIComponent(d.screening.id) + "/notes", { method: "POST", body: { text: note.value } }).then(function (r) {
         saveNote.disabled = false;
         if (!r.ok) { said.textContent = r.data.error || "The note could not be saved."; return; }
-        location.reload();
+        // The log is drawn again in place, and the reader stays where they
+        // were (the full check of 7 December 2026: a reload jumped to the top).
+        var y = window.scrollY;
+        api("/api/screens/" + encodeURIComponent(d.screening.id) + "/log").then(function (r2) {
+          if (!r2.ok) { location.reload(); return; }
+          drawLog(me, body, d, r2.data);
+          window.scrollTo(0, y);
+        });
       });
     } }, "Add the Note");
 

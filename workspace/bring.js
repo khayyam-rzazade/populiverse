@@ -162,10 +162,27 @@
       return;
     }
     var ul = h("ul", { class: "pv-ws-bring-list" });
+    var hooks = {};
     list.slice(0, S.shown).forEach(function (x) {
-      add(ul, S.view === "in" ? inRow(x, projects, S) : S.view === "out" ? outRow(x, me, body, d, suggested, S) : maybeRow(x, me, body, S));
+      add(ul, S.view === "in" ? inRow(x, projects, S, hooks) : S.view === "out" ? outRow(x, me, body, d, suggested, S) : maybeRow(x, me, body, S));
     });
     add(panel, ul);
+    // Which of these works are already on the shelf, and in which project, so
+    // that Save does not stand beside a work that is saved (the full check of
+    // 7 December 2026). One question for every 300 rows, as the Library's own
+    // page asks it, and every row of a work marked, also where a work stands
+    // twice in the reader's file (the Fable check of 7 December 2026).
+    if (S.view === "in") {
+      var refs = Object.keys(hooks).map(function (ref) { return { kind: "work", ref: ref }; });
+      for (var i = 0; i < refs.length; i += 300) {
+        api("/api/keep/mine", { method: "POST", body: { refs: refs.slice(i, i + 300) } }).then(function (r) {
+          if (!r.ok) return;
+          (r.data.things || []).forEach(function (t) {
+            (hooks[t.ref] || []).forEach(function (mark) { mark(t); });
+          });
+        });
+      }
+    }
     if (list.length > S.shown) {
       add(panel, h("button", { type: "button", class: "pv-ws-btn pv-ws-showmore", onclick: function () {
         S.shown += PAGE;
@@ -246,14 +263,15 @@
 
   var HOW = { doi: "Same DOI", title: "Same title, year and first author", yours: "You said it is the same" };
 
-  function inRow(x, projects, S) {
+  function inRow(x, projects, S, hooks) {
     var e = x.e;
     var said = h("span", { class: "pv-ws-small", role: "status", "aria-live": "polite" });
     var save = h("button", { type: "button", class: "pv-ws-btn is-s", onclick: function () {
       save.disabled = true;
       keep(e).then(function (r) {
+        if (r.ok) { save.textContent = "Saved"; said.textContent = "On your shelf."; return; }
         save.disabled = false;
-        said.textContent = r.ok ? "On your shelf." : r.data.error || "It could not be saved.";
+        said.textContent = r.data.error || "It could not be saved.";
       });
     } }, "Save");
     // Saved first, then put in the project, as the shelf does it.
@@ -266,6 +284,7 @@
         control.disabled = false;
         var title = (projects.filter(function (p) { return p.id === pid; })[0] || {}).title || "the project";
         said.textContent = r.ok ? "Added to " + title + "." : r.data.error || "It could not be added.";
+        if (r.ok) { save.textContent = "Saved"; save.disabled = true; }
         if (control.tagName === "SELECT") control.value = "";
       });
     }
@@ -280,6 +299,17 @@
         projects.map(function (p) { return h("option", { value: p.id, text: p.title }); }));
       pick.addEventListener("change", function () { if (pick.value) addTo(pick.value, pick); });
     }
+    // A work already on the shelf says so, and in which projects it stands.
+    if (hooks) (hooks[String(e.id)] = hooks[String(e.id)] || []).push(function (t) {
+      save.textContent = "Saved";
+      save.disabled = true;
+      var inIt = (t.projects || []).map(function (p) { return p.title || "a project"; });
+      if (here && pick && (t.projects || []).some(function (p) { return p.id === here.id; })) {
+        pick.textContent = "In This Project";
+        pick.disabled = true;
+      }
+      said.textContent = "On your shelf" + (inIt.length ? ", in " + inIt.join(", ") : "") + ".";
+    });
     return h("li", { class: "pv-ws-bring-item" },
       h("p", { class: "pv-ws-bring-ref" }, citeEl(e.citation || e.title, e.title)),
       h("p", { class: "pv-ws-bring-row" }, h("span", { class: "pv-ws-bring-how", text: HOW[x.how] || "" }), save, pick, said));
