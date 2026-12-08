@@ -16,6 +16,9 @@
   var TITLE = "Events in Monitor";
   var URL = SITE + "data/events.html";
   var STEP = 20;
+  // The one name of the CSV of the view: the page's own button and Get This
+  // give their file this name, so that the scripts find either.
+  var CSV_NAME = "populiverse-monitor-events-selection.csv";
 
   // The 14 event types of the Monitor in their six families, and "Other".
   // The same table stands on the Monitor's page "How the Items Are Tagged".
@@ -550,7 +553,7 @@
   function csv() {
     var rows = csvRows();
     rows.push([], [filterLine()], [stamp() + " The whole dataset: " + SITE + "data/events.csv"], [PV.citation(TITLE, URL)]);
-    PV.save.csv("populiverse-monitor-events-selection.csv", rows);
+    PV.save.csv(CSV_NAME, rows);
   }
 
   // Get This in R, Python or Stata (batch 8b, F1): the items of the view.
@@ -558,7 +561,7 @@
     var rows = csvRows();
     return {
       what: TITLE + ", the items of the view.", count: rows.length - 1, unit: ["item", "items"],
-      file: "populiverse-monitor-events", head: rows[0], rows: rows.slice(1),
+      file: "populiverse-monitor-events", csvName: CSV_NAME, head: rows[0], rows: rows.slice(1),
       lines: [filterLine(), stamp() + " The whole dataset: " + SITE + "data/events.csv", "The view: " + window.location.href.split("#")[0]],
       cite: PV.citation(TITLE, URL)
     };

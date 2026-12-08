@@ -282,9 +282,12 @@
 
   // Get This in R, Python or Stata (batch 8b, F1), for a list of the Monitor's
   // pages: the rows of its CSV, with the lines of its foot as the script's own
-  // words. `rows` holds the head first.
+  // words. `rows` holds the head first. `file` is the name of the page's own
+  // CSV without ".csv", so Get This gives its file the same name and the
+  // scripts find either (the check of the Data and About sections, 8 December
+  // 2026).
   function getSpec(what, unit, file, rows, lines, cite) {
-    return { what: what, count: rows.length - 1, unit: unit, file: file, head: rows[0], rows: rows.slice(1),
+    return { what: what, count: rows.length - 1, unit: unit, file: file, csvName: file + ".csv", head: rows[0], rows: rows.slice(1),
       lines: lines.concat(["The view: " + window.location.href.split("#")[0]]), cite: cite };
   }
 

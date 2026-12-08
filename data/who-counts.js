@@ -583,8 +583,12 @@
 
   function csvList() { return S.view === "compare" ? wide.filter(function (r) { return r.k === "party"; }) : list; }
 
+  // The one name of the list's CSV: the page's own button and Get This give
+  // their file this name, so that the scripts find either.
+  function csvName() { return "populiverse-who-counts-" + D.built + ".csv"; }
+
   function downloadCsv() {
-    PV.save.csv("populiverse-who-counts-" + D.built + ".csv", [CSV_HEAD].concat(csvList().map(rowCsv)).concat(csvFoot()));
+    PV.save.csv(csvName(), [CSV_HEAD].concat(csvList().map(rowCsv)).concat(csvFoot()));
   }
 
   // Get This in R, Python or Stata (batch 8b, F1): the rows of the CSV above,
@@ -594,7 +598,7 @@
     var foot = csvFoot();
     return {
       what: PAGE_TITLE + ", the list as the page shows it.", count: rows.length, unit: ["party or leader", "parties and leaders"],
-      file: "populiverse-who-counts", head: CSV_HEAD, rows: rows.map(rowCsv),
+      file: "populiverse-who-counts", csvName: csvName(), head: CSV_HEAD, rows: rows.map(rowCsv),
       lines: [foot[1][0], foot[2][0], foot[3][0], "The data as built on " + D.built + ". The view: " + window.location.href.split("#")[0]],
       cite: PV.citation(PAGE_TITLE, PAGE_URL)
     };

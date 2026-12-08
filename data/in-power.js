@@ -18,7 +18,10 @@
   var NOW = 2026;
 
   var P = null, MON = null, WORLD = null;
-  var S = { year: "2019", lens: "either" };
+  // The page opens on Now, the Monitor's latest issue. An address without a
+  // year is Now; any other year stands in the address (the check of the Data
+  // and About sections, 8 December 2026; it opened on 2019 before).
+  var S = { year: String(NOW), lens: "either" };
   var ui = {}, timer = null;
   var NOWSTATE = {}, NOWWHO = {};
 
@@ -328,7 +331,7 @@
     // counts in the map's saved reference (batch 5, E2). Set before the
     // address changes, since keep.js reads it when the address does.
     PV.keepCounts(ui.tools, isNow() ? ["year"] : ["year", "lens"]);
-    PV.state.set({ year: S.year === "2019" ? "" : S.year, lens: S.lens === "either" ? "" : S.lens });
+    PV.state.set({ year: isNow() ? "" : S.year, lens: S.lens === "either" ? "" : S.lens });
     var y = +S.year;
     ui.yearLabel.innerHTML = y === NOW
       ? "<strong>Now</strong> <span>as reported by PopuliVerse Monitor " + PV.esc(MON ? MON.issue : "") + "</span>"
@@ -758,10 +761,14 @@
   var CSV_NOTE = "Every year is the state on 1 July. Every verdict is the dataset's own. A borderline case is a party that The PopuList calls borderline populist in that year. The Global Populism Database's words for a term's average are those of its paper; a term counts as populist from 0.5. A leader counts only where he or she heads the government. The rows of now show only the actors on the Monitor's list; an actor is on the list because a dataset or a study classed it at some time, so now is not a new grading. Not covered never means none.";
   var CSV_SOURCES = "Sources and licences: https://populiverse.com/data/sources.txt. The list of links made by PopuliVerse: https://populiverse.com/data/links.csv.";
 
+  // The one name of the CSV: the page's own button and Get This give their
+  // file this name, so that the scripts find either.
+  function csvName() { return "populiverse-in-power-" + P.built + ".csv"; }
+
   function downloadCsv() {
     var rows = tableRows();
     rows.push([], [CSV_NOTE], [CSV_SOURCES], [PV.citation(PAGE_TITLE, PAGE_URL)]);
-    PV.save.csv("populiverse-in-power-" + P.built + ".csv", rows);
+    PV.save.csv(csvName(), rows);
   }
 
   // Get This in R, Python or Stata (batch 8b, F1): the rows of the CSV, every
@@ -770,7 +777,7 @@
     var rows = tableRows();
     return {
       what: PAGE_TITLE + ", every country and year, the data behind the map and the chart.", count: rows.length - 1, unit: ["row", "rows"],
-      file: "populiverse-in-power", head: rows[0], rows: rows.slice(1),
+      file: "populiverse-in-power", csvName: csvName(), head: rows[0], rows: rows.slice(1),
       lines: [CSV_NOTE, CSV_SOURCES, "The data as built on " + P.built + "."],
       cite: PV.citation(PAGE_TITLE, PAGE_URL)
     };

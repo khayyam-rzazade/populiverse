@@ -7,9 +7,11 @@ description: "How you may reuse what PopuliVerse publishes, and what the Library
 # always shows it.
 ---
 
-Last updated: 13 October 2026
+Last updated: 8 December 2026
 
 PopuliVerse Monitor and PopuliVerse Commentary are published under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0).
+
+So is [Events in Monitor](../data/events.qmd), the dataset of every item of the Monitor.
 
 ::: {.pv-iv-when-open}
 PopuliVerse Talks and Field Interviews are published under the same licence. The author of a Field Interview keeps the copyright in it.
@@ -28,6 +30,8 @@ Give appropriate credit, link to the licence, and say if you changed anything. T
 **Commentary under CC BY-ND.** A Commentary author may ask for the [CC BY-ND 4.0 licence](https://creativecommons.org/licenses/by-nd/4.0/) instead. Such a piece can be shared but not adapted, and it says so on its page.
 
 **The Library.** Citations and abstracts are shown as published and belong to their authors and publishers. PopuliVerse links to papers and does not host them.
+
+**The research datasets on the Data pages.** The verdicts and scores on [Who Counts as Populist?](../data/who-counts.qmd), [Populists in Power](../data/in-power.qmd) and the pages of the Monitor's actors and countries come from research datasets. Each keeps its own licence, named under "Sources and Licences" on those two pages and in [one list](../data/sources.txt). Most are CC0. The PopuList has no open licence, so cite it as its authors ask. V-Party is treated as CC BY-SA 4.0, so a file or a picture that carries its scores carries that licence too. Every picture saved from a Data page names its licence.
 
 Commentary authors keep the copyright in their pieces.
 

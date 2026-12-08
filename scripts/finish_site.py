@@ -59,6 +59,18 @@
    sitemap are left alone. This runs after points 1 and 5 and after the marking
    of "Workspace" in the masthead, which look for "index.html" in links.
 
+7. A list of issues that has no issue yet. Quarto starts a small script on
+   every such list (list.js, for sorting and paging), and that script stops
+   with an error in the reader's browser when the list is empty: "The list
+   needs to have at least one item on init". Today that is the Commentary list
+   on Home and on the Commentary page, before the first issue. Nothing shows,
+   but the browser's console reports it. So an empty list is given one empty
+   row that is never shown (the mark "hidden"), and the script starts on it
+   without an error. Taking the list away from the script instead is not
+   enough: on a page whose only list it is, Quarto's script then fails each
+   time the reader follows a link inside the page. A list with one issue or
+   more is not touched, so nothing has to change when the first issue comes.
+
 Nothing else in _site is touched. If a file is missing the script says so and
 lets the build carry on: none of these changes is worth failing a deploy over.
 """
@@ -169,6 +181,34 @@ def short_address(href):
     else:
         return href
     return path + rest
+
+
+# A list of issues as Quarto writes it, with nothing inside (point 7). Only
+# the opening and closing of the list, with nothing but spaces between them.
+EMPTY_LIST = re.compile(r'(<div class="list quarto-listing-[^"]*">)\s*(</div>)')
+# The one row it is given: empty, and never shown.
+EMPTY_ROW = '<div class="pv-list-empty" hidden></div>'
+
+
+def quiet_empty_lists():
+    """An empty list of issues gets one row that is never shown (point 7)."""
+    root = os.path.abspath(OUT)
+    pages = lists = 0
+    for folder, _dirs, files in os.walk(root):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            page = os.path.join(folder, name)
+            with open(page, encoding="utf-8") as f:
+                html = f.read()
+            new, n = EMPTY_LIST.subn(lambda m: m.group(1) + EMPTY_ROW + m.group(2), html)
+            if n:
+                with open(page, "w", encoding="utf-8") as f:
+                    f.write(new)
+                pages += 1
+                lists += n
+    print("finish_site: %d empty list(s) of issues, in %d page(s), given a row that is never shown."
+          % (lists, pages))
 
 
 def short_links():
@@ -459,6 +499,10 @@ if __name__ == "__main__":
         short_links()
     except Exception as err:  # a build is not worth failing over this
         print("finish_site: the links could not be given their short address (%s)." % err)
+    try:
+        quiet_empty_lists()
+    except Exception as err:  # a build is not worth failing over this
+        print("finish_site: the empty lists could not be given their row (%s)." % err)
     try:
         write_library_cite()
     except Exception as err:  # a build is not worth failing over this

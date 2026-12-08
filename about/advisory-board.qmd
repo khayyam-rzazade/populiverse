@@ -59,7 +59,7 @@ and put it in its alphabetical place.
 :::
 
 ::: {.pv-member}
-[[Christian]{.pv-member-first} [Lequesne]{.pv-member-last}](https://www.sciencespo.fr/ceri/en/directory/lequesne-christian/)
+[[Christian]{.pv-member-first} [Lequesne]{.pv-member-last}](https://www.sciencespo.fr/international-short-programmes/en/directory/lequesne-christian/)
 
 ::: {.pv-member-posts}
 [Sciences Po]{.pv-member-place}

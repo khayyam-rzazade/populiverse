@@ -172,8 +172,8 @@ Around the World
 ::: {.pv-cover .pv-cover-commentary}
 [PopuliVerse]{.pv-cover-series}
 [Commentary]{.pv-cover-title}
-[2026/1]{.pv-cover-number}
-[December 2026]{.pv-cover-date}
+[2027/1]{.pv-cover-number}
+[January 2027]{.pv-cover-date}
 :::
 
 ::: {.pv-periodical-body}
@@ -185,7 +185,7 @@ Short pieces in which scholars comment on populism and populist actors, reviewed
 :::
 
 ::: {.pv-pending}
-The first issue, 2026/1, is planned for December 2026.
+The first issue, 2027/1, is planned for January 2027.
 :::
 
 [All issues, and how to write for Commentary](commentary/index.qmd)

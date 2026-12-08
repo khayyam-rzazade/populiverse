@@ -20,6 +20,13 @@
  * R uses base R, and jsonlite for the Library's file. Python uses pandas and
  * Python's own library. Stata uses import delimited, count and display.
  *
+ * A Data page names its own CSV (spec.csvName): the CSV here and the scripts
+ * then take that name, so the file of the page's own button and the file of
+ * this box are one name, and the scripts read either. The page's own file
+ * carries notes at its foot and a mark at its start for spreadsheets (a BOM),
+ * so there the scripts read only the rows of the view and pass over the mark
+ * (the check of the Data and About sections, 8 December 2026).
+ *
  * Nothing from a reader or from the data stands in a script outside a comment,
  * and every comment is one line: no line break, and in Stata nothing that
  * opens or joins a comment. The only strings are the Library's ids, checked
@@ -42,6 +49,13 @@
   function longDay(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
     return m ? Number(m[3]) + " " + MONTHS[Number(m[2]) - 1] + " " + m[1] : String(iso || "");
+  }
+
+  // The name of the page's own CSV, where the page gives one: plain small
+  // letters, digits and dashes, then ".csv". Anything else is not used.
+  function ownCsv(spec) {
+    var n = String(spec.csvName || "");
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*\.csv$/.test(n) && n.length <= 104 ? n : "";
   }
 
   // A file name of plain letters, digits and dashes.
@@ -118,13 +132,22 @@
 
   function scripts(spec) {
     var day = /^\d{4}-\d{2}-\d{2}$/.test(String(spec.day || "")) ? spec.day : today();
-    var base = slug(spec.file || spec.what) + "-" + day;
+    var own = ownCsv(spec);
+    var base = own ? own.slice(0, -4) : slug(spec.file || spec.what) + "-" + day;
     var csvName = base + ".csv";
     var head = headLines(spec, day);
     var unitMany = units(spec)[1];
     // The count stands in a string of the script: a whole number, whatever
     // the page gives (Fable's check of 8b, M4).
     var shown = thousands(whole(spec.count));
+    // With the page's own CSV, the scripts read this many rows and no more.
+    var upTo = own ? whole(spec.count) : 0;
+    var ownLine = "It reads the " + thousands(upTo) + " " + (upTo === 1 ? units(spec)[0] : unitMany) +
+      " of the view. The page's own CSV has the same name, and the notes at its foot are not read." +
+      // One name for every view of a page: a file of another view, saved earlier
+      // in the same folder, would be read in its place, and the count below
+      // would not tell (the Fable check of 8 December 2026).
+      " Keep only this view's file in the folder. A file of the same name from another view would be read instead.";
     var ids = null;
     if (spec.library) ids = spec.library === "all" ? "all" : spec.library.filter(function (x) { return ID.test(String(x)); });
 
@@ -151,9 +174,15 @@
       );
     } else {
       r.push("#");
-      r = r.concat(wrapped("Base R. Put this script and " + csvName + " in one folder, and run it there.", "# ", oneLine), [""]);
-      r.push('rows <- read.csv("' + csvName + '", encoding = "UTF-8", check.names = FALSE)', "",
-        'cat(nrow(rows), "' + unitMany + '. The page showed ' + shown + '.\\n")');
+      r = r.concat(wrapped("Base R. Put this script and " + csvName + " in one folder, and run it there.", "# ", oneLine));
+      if (own) r = r.concat(wrapped(ownLine, "# ", oneLine));
+      r.push("");
+      r.push('rows <- read.csv("' + csvName + '", encoding = "UTF-8", check.names = FALSE' + (own ? ", nrows = " + upTo : "") + ")");
+      // Where R does not read the file as UTF-8 by itself (a computer set to
+      // another language), the spreadsheet mark stays on the first column's
+      // name. The line below takes it off, byte by byte, in any setting.
+      if (own) r.push('names(rows)[1] <- sub("^\\xef\\xbb\\xbf", "", names(rows)[1], useBytes = TRUE)');
+      r.push("", 'cat(nrow(rows), "' + unitMany + '. The page showed ' + shown + '.\\n")');
     }
 
     // Python
@@ -177,16 +206,23 @@
       );
     } else {
       py.push("#");
-      py = py.concat(wrapped("pandas. Put this script and " + csvName + " in one folder, and run it there.", "# ", oneLine), [""]);
-      py.push("import pandas as pd", "", 'rows = pd.read_csv("' + csvName + '", encoding="utf-8")', "",
+      py = py.concat(wrapped("pandas. Put this script and " + csvName + " in one folder, and run it there.", "# ", oneLine));
+      if (own) py = py.concat(wrapped(ownLine, "# ", oneLine));
+      py.push("");
+      py.push("import pandas as pd", "", own
+        ? 'rows = pd.read_csv("' + csvName + '", encoding="utf-8-sig", nrows=' + upTo + ')'
+        : 'rows = pd.read_csv("' + csvName + '", encoding="utf-8")', "",
         'print(len(rows), "' + unitMany + '. The page showed ' + shown + '.")');
     }
 
     // Stata
     var st = [].concat.apply([], head.map(function (l) { return wrapped(l, "* ", stataLine); }));
     st.push("*");
-    st = st.concat(wrapped("Put this do-file and " + csvName + " in one folder, and run it there.", "* ", stataLine), [""]);
+    st = st.concat(wrapped("Put this do-file and " + csvName + " in one folder, and run it there.", "* ", stataLine));
+    if (own) st = st.concat(wrapped(ownLine, "* ", stataLine));
+    st.push("");
     st.push('import delimited using "' + csvName + '", clear varnames(1) encoding("utf-8") bindquotes(strict)');
+    if (own) st.push("drop if _n > " + upTo);
     st.push("count", 'display "The page showed ' + shown + ' ' + unitMany + '."');
 
     return {
@@ -199,7 +235,7 @@
     };
   }
 
-  var api = { scripts: scripts, csvText: csvText, csvCell: csvCell, slug: slug, oneLine: oneLine, stataLine: stataLine, LIBRARY_FILE: LIBRARY_FILE };
+  var api = { scripts: scripts, csvText: csvText, csvCell: csvCell, slug: slug, ownCsv: ownCsv, oneLine: oneLine, stataLine: stataLine, LIBRARY_FILE: LIBRARY_FILE };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
 
   // ------------------------------------------------------------ the panel
