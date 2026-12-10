@@ -36,6 +36,19 @@ $pv-regions: (
 $pv-workspace:  #5A6B50;  // Workspace board: moss. Bronze #6B5F4A is the warm one
 $pv-ws-tint:    #F1F3EE;  // the board the six tools sit on
 
+// The colour of each section (the colour round, 8 December 2026). Six are on
+// the site already: the colours of the Workspace's rooms and of the Interviews,
+// which keep their own names further down. Brick is the one new colour. Each
+// stands at 5.8 to 1 or more against the paper, so words can take it. The rules
+// that use them are in the block "The colour round" at the end of this file.
+$pv-sec-library:    #765A33;  // umber, the colour of the Shelf
+$pv-sec-monitor:    #3E5B74;  // slate blue, the colour of the Notebook
+$pv-sec-commentary: #8A4636;  // brick, the one new colour
+$pv-sec-talks:      #76465F;  // plum, PopuliVerse Talks
+$pv-sec-field:      #33605F;  // teal, Field Interviews
+$pv-sec-data:       #55507E;  // indigo, the colour of Tools
+$pv-sec-workspace:  #56694C;  // moss, the colour of the Workspace's Home
+
 // One colour for each kind of thing in the Workspace (the tidy-up of 17
 // November 2026, Part D), taken from the charts of the Data pages. Only ever a
 // small mark beside the word, never the colour of text.
@@ -9649,4 +9662,1007 @@ $pv-code-colours: (moss: #5A6B50, plum: #5E1A37, slate: #4A5F66, sand: #C9B48A, 
     max-width: none;
     width: 100%;
   }
+}
+
+
+// ===========================================================================
+// The colour round (8 December 2026, claude/colour-round-plan.md)
+//
+// The name and the text stay black. Each section of the site has one colour
+// (the colours are named at the top of this file), Home shows them all, and
+// each section lives in its own. Three rules hold everywhere:
+//   1. A colour always means something: a section, a region, a kind of tag.
+//   2. The word always stands beside the colour.
+//   3. Coloured words can be read: a lighter colour (a region's) is only ever
+//      a mark beside a word, never the colour of words.
+// The Workspace and the Interviews keep their own look inside. Their pages
+// take only the rule under the menu and the band above the footer.
+// ===========================================================================
+
+// ---- which section a page belongs to
+//
+// A page says it by the marks on its body. Most come from the settings files
+// (monitor/_metadata.yml, commentary/_metadata.yml, data/_metadata.yml) or
+// from scripts/make_pages.py. Some pages had a mark of their own already, and
+// it is read as it is: the Library's, an issue's, the Workspace's and the
+// Interviews'. Home, About and the pages of no section have none.
+
+$pv-sections: (
+  library: $pv-sec-library,
+  monitor: $pv-sec-monitor,
+  commentary: $pv-sec-commentary,
+  talks: $pv-sec-talks,
+  field: $pv-sec-field,
+  data: $pv-sec-data,
+  workspace: $pv-sec-workspace,
+);
+
+// The marks a page of each section may carry, besides "pv-sec-<name>".
+$pv-sec-own-marks: (
+  library: "body.pv-library, body.pv-search-rules",
+  monitor: "body.pv-issue",
+  commentary: "",
+  talks: "body.pv-iv-talks, body.pv-talk",
+  field: "body.pv-iv-field, body.pv-field",
+  data: "",
+  workspace: "body.pv-ws",
+);
+
+// Pages that take the colour inside (headings, links, buttons): every section
+// but the Workspace's own pages and the Interviews.
+$pv-inside: "body.pv-sec-library, body.pv-library, body.pv-search-rules, body.pv-sec-monitor, body.pv-issue, body.pv-sec-commentary, body.pv-sec-data, body.pv-sec-workspace";
+// Pages that keep their own look inside and take only the masthead and the footer.
+$pv-own-look: "body.pv-ws, body.pv-iv-talks, body.pv-iv-field, body.pv-interview";
+// The front of the Interviews has no mark of its own: it is known by its
+// banner of two colours. Kept in a rule of its own, since a browser that does
+// not know :has() would drop every selector written beside it.
+$pv-iv-front: "body:has(.pv-iv-banner-both)";
+
+// The three shades every part of the colour round reads: the colour, its tint
+// (one part in ten on the paper), a middle shade for thin rules, and a deeper
+// shade for a button under the pointer. A page of no section is black, and its
+// button turns grey under the pointer, as before.
+body {
+  --sec: #{$pv-ink};
+  --sec-tint: #F1F1EF;
+  --sec-mid: #B5B5B1;
+  --sec-deep: #{$pv-muted};
+}
+
+@each $name, $colour in $pv-sections {
+  $own: map-get($pv-sec-own-marks, $name);
+  $marks: ".pv-sec-#{$name}";
+  @if $own != "" {
+    $marks: "#{$marks}, #{$own}";
+  }
+  #{$marks} {
+    --sec: #{$colour};
+    --sec-tint: #{mix($colour, $pv-paper, 10%)};
+    --sec-mid: #{mix($colour, $pv-paper, 40%)};
+    --sec-deep: #{mix($colour, #000000, 82%)};
+  }
+}
+
+#{$pv-iv-front} {
+  --sec: #{$pv-sec-talks};
+  --sec-tint: #{mix($pv-sec-talks, $pv-paper, 10%)};
+  --sec-mid: #{mix($pv-sec-talks, $pv-paper, 40%)};
+  --sec-deep: #{mix($pv-sec-talks, #000000, 82%)};
+}
+
+// The six regions of the Monitor: each region's colour, as a mark only.
+@each $name, $colour in $pv-regions {
+  .pv-reg-#{$name} {
+    --reg: #{$colour};
+  }
+}
+
+// The band of all the sections, in the order of the menu. Five colours while
+// the Interviews are closed; six from the day the menu has "Interviews"
+// (scripts/finish_site.py takes the word out of the menu while the section is
+// closed, so nothing has to change on the day it opens).
+body {
+  --pv-band: linear-gradient(90deg,
+    #{$pv-sec-library} 0 20%, #{$pv-sec-monitor} 20% 40%, #{$pv-sec-commentary} 40% 60%,
+    #{$pv-sec-data} 60% 80%, #{$pv-sec-workspace} 80% 100%);
+}
+
+body:has(#nav-menu-interviews) {
+  --pv-band: linear-gradient(90deg,
+    #{$pv-sec-library} 0 16.666%, #{$pv-sec-monitor} 16.666% 33.333%, #{$pv-sec-commentary} 33.333% 50%,
+    #{$pv-sec-talks} 50% 66.666%, #{$pv-sec-data} 66.666% 83.333%, #{$pv-sec-workspace} 83.333% 100%);
+}
+
+// The drawings, in the hand of the Workspace's own: thin lines, drawn once
+// here and coloured by the stylesheet (a mask), so that the pages hold words only.
+$pv-art: (
+  book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13c9-4 17-3 24 1c7-4 15-5 24-1v26c-9-4-17-3-24 1c-7-4-15-5-24-1z'/%3E%3Cpath d='M32 14v26'/%3E%3Cpath d='M14 20c5-1.5 9-1.5 13 0M14 26c5-1.5 9-1.5 13 0M37 20c4-1.5 8-1.5 13 0M37 26c4-1.5 8-1.5 13 0'/%3E%3C/svg%3E"),
+  page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='15' y='5' width='34' height='38' rx='1'/%3E%3Cpath d='M21 12h22M21 19h22M21 25h22M21 31h14M21 37h18'/%3E%3C/svg%3E"),
+  pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 41h44'/%3E%3Cpath d='M21 34l3-9L41 8l6 6-17 17z'/%3E%3Cpath d='M38 11l6 6'/%3E%3C/svg%3E"),
+  speech: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 8h30v20H23l-7 6v-6H9z'/%3E%3Cpath d='M43 17h12v18h-4v5l-6-5H31v-3'/%3E%3Cpath d='M15 15h18M15 21h12'/%3E%3C/svg%3E"),
+  chart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 41h40M12 41V7'/%3E%3Cpath d='M21 41V29M30 41V17M39 41V24M48 41V12'/%3E%3C/svg%3E"),
+  notebook: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='17' y='5' width='32' height='38' rx='1'/%3E%3Cpath d='M13 11h7M13 19h7M13 27h7M13 35h7M26 15h17M26 22h17M26 29h11'/%3E%3C/svg%3E"),
+  table: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='11' y='7' width='42' height='34' rx='1'/%3E%3Cpath d='M11 16h42M11 24.5h42M11 33h42M26 7v34'/%3E%3C/svg%3E"),
+  globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='24' r='18'/%3E%3Cellipse cx='32' cy='24' rx='8' ry='18'/%3E%3Cpath d='M14 24h36M17 15h30M17 33h30'/%3E%3C/svg%3E"),
+  person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='15' r='8'/%3E%3Cpath d='M16 43c0-11 7-17 16-17s16 6 16 17'/%3E%3C/svg%3E"),
+  pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 43c-8-10-13-16-13-23a13 13 0 0 1 26 0c0 7-5 13-13 23z'/%3E%3Ccircle cx='32' cy='20' r='4.5'/%3E%3C/svg%3E")
+);
+
+@each $name, $drawing in $pv-art {
+  .pv-art-#{$name} {
+    --art: #{$drawing};
+  }
+}
+
+// The drawing of each section's front page, in its band.
+body.pv-library { --art: #{map-get($pv-art, book)}; }
+body.pv-sec-monitor { --art: #{map-get($pv-art, page)}; }
+body.pv-sec-commentary { --art: #{map-get($pv-art, pen)}; }
+body.pv-sec-data { --art: #{map-get($pv-art, chart)}; }
+
+// ---- 1. the masthead: the rule under the menu, and the words of the menu
+//
+// On a wide screen the rule under the menu is the colour of the section, or
+// the band of all the sections on a page of no section. The double rule above
+// the menu stays. On a phone the one rule under the name takes the colour.
+
+@include media-breakpoint-up(lg) {
+  #quarto-header .navbar-nav.me-auto {
+    border-bottom: 4px solid transparent;
+    background: var(--pv-band) left bottom / 100% 4px no-repeat border-box;
+  }
+
+  #{$pv-inside}, #{$pv-own-look} {
+    #quarto-header .navbar-nav.me-auto {
+      border-bottom-color: var(--sec);
+    }
+  }
+
+  #{$pv-iv-front} {
+    #quarto-header .navbar-nav.me-auto {
+      border-bottom-color: var(--sec);
+    }
+  }
+}
+
+@include media-breakpoint-down(lg) {
+  #quarto-header .navbar-container::after {
+    height: 4px;
+    border-top: 0;
+    background: var(--pv-band);
+  }
+
+  #{$pv-inside}, #{$pv-own-look} {
+    #quarto-header .navbar-container::after {
+      background: var(--sec);
+    }
+  }
+
+  #{$pv-iv-front} {
+    #quarto-header .navbar-container::after {
+      background: var(--sec);
+    }
+  }
+}
+
+// Each word of the menu shows its section's colour under the pointer. The
+// words of no section (About, Newsletter) turn grey, as before. A word that
+// opens a list (Data, About, Interviews) carries "#" as its address, so it is
+// found by its own name; the others by where they lead.
+#quarto-header .navbar-nav .nav-link {
+  --menu: #{$pv-ink};
+  --menu-hover: #{$pv-muted};
+  --menu-line: transparent;
+}
+
+$pv-menu-words: (
+  library: '.nav-link:not(.dropdown-toggle)[href*="library/"]',
+  monitor: '.nav-link:not(.dropdown-toggle)[href*="monitor/"]',
+  commentary: '.nav-link:not(.dropdown-toggle)[href*="commentary/"]',
+  talks: "#nav-menu-interviews",
+  data: "#nav-menu-data",
+  workspace: '.nav-link:not(.dropdown-toggle)[href*="workspace/"]',
+);
+
+@each $name, $word in $pv-menu-words {
+  #quarto-header #{$word} {
+    --menu: #{map-get($pv-sections, $name)};
+    --menu-hover: #{map-get($pv-sections, $name)};
+    --menu-line: #{map-get($pv-sections, $name)};
+  }
+}
+
+#quarto-header .navbar-nav .nav-link:hover {
+  color: var(--menu-hover);
+}
+
+#quarto-header .navbar-nav .nav-link .menu-text {
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.5em;
+  transition: text-decoration-color 0.12s ease;
+}
+
+#quarto-header .navbar-nav .nav-link:hover .menu-text {
+  text-decoration-color: var(--menu-line);
+}
+
+// The page you are on
+#quarto-header .navbar-nav .nav-link.active .menu-text {
+  color: var(--menu);
+  text-decoration: underline 2px var(--menu);
+  text-underline-offset: 0.5em;
+}
+
+// Inside a section its word keeps the colour, on every page of the section.
+$pv-word-of-pages: (
+  library: (map-get($pv-menu-words, library), "body.pv-library, body.pv-search-rules, body.pv-sec-library"),
+  monitor: (map-get($pv-menu-words, monitor), "body.pv-sec-monitor, body.pv-issue"),
+  commentary: (map-get($pv-menu-words, commentary), "body.pv-sec-commentary"),
+  talks: (map-get($pv-menu-words, talks), "body.pv-iv-talks, body.pv-talk, body.pv-iv-field, body.pv-field, body.pv-sec-talks, body.pv-sec-field"),
+  data: (map-get($pv-menu-words, data), "body.pv-sec-data"),
+  workspace: (map-get($pv-menu-words, workspace), "body.pv-ws, body.pv-sec-workspace"),
+);
+
+@each $name, $pair in $pv-word-of-pages {
+  #{nth($pair, 2)} {
+    #quarto-header #{nth($pair, 1)} .menu-text {
+      color: var(--sec);
+      text-decoration: underline 2px var(--sec);
+      text-underline-offset: 0.5em;
+    }
+  }
+}
+
+#{$pv-iv-front} {
+  #quarto-header #nav-menu-interviews .menu-text {
+    color: var(--sec);
+    text-decoration: underline 2px var(--sec);
+    text-underline-offset: 0.5em;
+  }
+}
+
+// The lines of a list that opens from the menu: under the pointer each takes
+// the tint of the section it leads to, with a bar of its colour at its left.
+// About leads to no section and stays grey.
+#quarto-header .dropdown-menu {
+  --dd: #{$pv-ink};
+  --dd-tint: #F1F1EF;
+}
+
+#quarto-header .dropdown-menu[aria-labelledby="nav-menu-data"] {
+  --dd: #{$pv-sec-data};
+  --dd-tint: #{mix($pv-sec-data, $pv-paper, 10%)};
+}
+
+#quarto-header .dropdown-menu[aria-labelledby="nav-menu-interviews"] .dropdown-item[href*="talks/"] {
+  --dd: #{$pv-sec-talks};
+  --dd-tint: #{mix($pv-sec-talks, $pv-paper, 10%)};
+}
+
+#quarto-header .dropdown-menu[aria-labelledby="nav-menu-interviews"] .dropdown-item[href*="field/"] {
+  --dd: #{$pv-sec-field};
+  --dd-tint: #{mix($pv-sec-field, $pv-paper, 10%)};
+}
+
+#quarto-header .dropdown-item:hover,
+#quarto-header .dropdown-item:focus {
+  background: var(--dd-tint);
+  color: $pv-ink;
+  box-shadow: inset 3px 0 0 var(--dd);
+}
+
+// ---- 2. the head of a page
+//
+// The front page of a section (it carries "pv-front"): the line under the
+// title becomes a band of the section's colour, with the section's drawing in
+// it. The words are the page's own line (its "description"); nothing new is written.
+body.pv-front #title-block-header.quarto-title-block.default .description {
+  position: relative;
+  margin: 1rem 0 0;
+  padding: 1.5rem 9rem 1.5rem 1.75rem;
+  background: var(--sec);
+  color: $pv-paper;
+  font-style: normal;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+body.pv-front #title-block-header .description::after {
+  content: "";
+  position: absolute;
+  right: 1.75rem;
+  top: 50%;
+  width: 5.5rem;
+  height: 4.125rem;
+  transform: translateY(-50%);
+  background: $pv-paper;
+  opacity: 0.9;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+}
+
+@include media-breakpoint-down(sm) {
+  body.pv-front #title-block-header.quarto-title-block.default .description {
+    padding: 1.125rem;
+    font-size: 1.0625rem;
+  }
+
+  body.pv-front #title-block-header .description::after {
+    display: none;
+  }
+}
+
+// Every other page of a section: a short bar of the colour above its title.
+// On a review of a region the bar takes the region's colour.
+#{$pv-inside} {
+  &:not(.pv-front) #title-block-header .quarto-title::before {
+    content: "";
+    display: block;
+    width: 3.5rem;
+    height: 5px;
+    margin-bottom: 0.875rem;
+    background: var(--reg, var(--sec));
+  }
+}
+
+// ---- 3. headings, links, buttons
+//
+// Headings of a page take the colour, with a thin rule under them. An issue
+// of the Monitor keeps its own headings (the regions' bars).
+#{$pv-inside} {
+  &:not(.pv-issue) main.content h2 {
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--sec-mid);
+    color: var(--sec);
+  }
+}
+
+// A link keeps black words. Inside a section the line under it is in the
+// section's colour, and the word takes the colour under the pointer. Written
+// with :where(), so that every rule a part of the site already has for its own
+// links still wins.
+:where(#{$pv-inside}) :where(main.content) a {
+  text-decoration-color: var(--sec-mid);
+}
+
+:where(#{$pv-inside}) :where(main.content) a:hover {
+  color: var(--sec);
+  text-decoration-color: var(--sec);
+}
+
+// The main button is filled with the colour of its section (black on a page
+// of no section, as before). The Workspace and the Interviews keep their own.
+:where(body:not(.pv-ws):not(.pv-iv-talks):not(.pv-iv-field):not(.pv-interview)) .pv-button {
+  background: var(--sec);
+}
+
+:where(body:not(.pv-ws):not(.pv-iv-talks):not(.pv-iv-field):not(.pv-interview)) .pv-button:hover,
+:where(body:not(.pv-ws):not(.pv-iv-talks):not(.pv-iv-field):not(.pv-interview)) .pv-button:focus {
+  background: var(--sec-deep);
+  border-color: var(--sec-deep);
+  color: $pv-paper;
+}
+
+// The two buttons with a frame of their own: the frame takes the colour, and
+// under the pointer the button turns to the paper with words in the colour.
+:where(body:not(.pv-ws):not(.pv-iv-talks):not(.pv-iv-field):not(.pv-interview)) .pv-button:is(.pv-button-lead, .pv-button-big) {
+  border-color: var(--sec);
+}
+
+:where(body:not(.pv-ws):not(.pv-iv-talks):not(.pv-iv-field):not(.pv-interview)) .pv-button:is(.pv-button-lead, .pv-button-big):is(:hover, :focus) {
+  background: $pv-paper;
+  border-color: var(--sec);
+  color: var(--sec);
+}
+
+// A box that is set apart: the note that the first issue is planned, and "How
+// to cite" at the top of the Library and the Monitor.
+#{$pv-inside}, .pv-home .pv-part {
+  .pv-pending {
+    background: var(--sec-tint);
+    border: 0;
+    color: $pv-ink;
+  }
+}
+
+#{$pv-inside} {
+  .pv-cite-top {
+    border-top-color: var(--sec-mid);
+    border-bottom-color: var(--sec-mid);
+  }
+
+  .pv-cite-label {
+    color: var(--sec);
+  }
+}
+
+// ---- 4. doors
+//
+// On Home one door for each section, on Data one for each page. The row lays
+// out however many doors it holds: five on Home today, six once the menu has
+// Interviews (the door of the Interviews stands in a part marked
+// "pv-iv-when-open", which the live site leaves out while the section is closed).
+
+.pv-doors {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 3rem;
+}
+
+.pv-doors > .pv-iv-when-open {
+  display: contents;
+}
+
+.pv-doors-home {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: 2.25rem;
+}
+
+@include media-breakpoint-only(lg) {
+  .pv-doors-home:has(> :nth-child(6)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@include media-breakpoint-up(xl) {
+  .pv-doors-home:has(> :nth-child(6)) {
+    gap: 0.75rem;
+  }
+
+  main.content .pv-doors-home:has(> :nth-child(6)) a.pv-door {
+    padding: 1.125rem 1rem 1rem;
+  }
+
+  main.content .pv-doors-home:has(> :nth-child(6)) .pv-door .pv-door-name {
+    font-size: 1.125rem;
+  }
+
+  main.content .pv-doors-home:has(> :nth-child(6)) .pv-door .pv-door-go {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+.pv-doors-data {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@include media-breakpoint-down(lg) {
+  .pv-doors-home {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pv-doors-home > .pv-door:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .pv-doors-data {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  .pv-doors {
+    gap: 0.75rem;
+  }
+
+  .pv-doors-data {
+    grid-template-columns: 1fr;
+  }
+
+  main.content .pv-doors-home .pv-door .pv-door-name {
+    font-size: 1.125rem;
+  }
+
+  main.content .pv-doors-home .pv-door .pv-door-line {
+    font-size: 0.8125rem;
+  }
+
+  main.content .pv-doors-home .pv-door .pv-door-go {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+// Narrow doors (the Fable check, 10 December 2026). The longest name,
+// "Commentary", and the longest line that leads in must fit inside their door
+// at every width. Five doors in one row are narrow between 992 and 1199
+// pixels, so there the name, the line that leads in and the padding are
+// smaller. Six doors stand three and three at those widths and keep the full size.
+@include media-breakpoint-only(lg) {
+  main.content .pv-doors-home a.pv-door {
+    padding: 1.125rem 0.875rem 1rem;
+  }
+
+  main.content .pv-doors-home .pv-door .pv-door-name {
+    font-size: 1.125rem;
+  }
+
+  main.content .pv-doors-home .pv-door .pv-door-go {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+
+  main.content .pv-doors-home:has(> :nth-child(6)) a.pv-door {
+    padding: 1.25rem 1.125rem 1.125rem;
+  }
+
+  main.content .pv-doors-home:has(> :nth-child(6)) .pv-door .pv-door-name {
+    font-size: 1.375rem;
+  }
+
+  main.content .pv-doors-home:has(> :nth-child(6)) .pv-door .pv-door-go {
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+// A phone narrower than 390 pixels: a little less padding and a smaller name.
+// Narrower than 360, the doors stand one to a row.
+@media (max-width: 389.98px) {
+  main.content .pv-doors-home a.pv-door {
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+
+  main.content .pv-doors-home .pv-door .pv-door-name {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .pv-doors-home {
+    grid-template-columns: 1fr;
+  }
+}
+
+main.content a.pv-door {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.25rem 1.125rem 1.125rem;
+  background: var(--sec-tint);
+  border-top: 5px solid var(--sec);
+  color: $pv-ink;
+  text-decoration: none;
+  text-align: left;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+main.content a.pv-door p {
+  max-width: none;
+  margin: 0;
+}
+
+.pv-door .pv-art {
+  display: block;
+  flex: none;
+  width: 4rem;
+  height: 3rem;
+  margin-bottom: 0.875rem;
+  background: var(--sec);
+  -webkit-mask: var(--art) left center / contain no-repeat;
+  mask: var(--art) left center / contain no-repeat;
+  transition: background-color 0.14s ease;
+}
+
+main.content .pv-door .pv-door-name {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--sec);
+  transition: color 0.14s ease;
+}
+
+main.content .pv-door .pv-door-line {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+main.content .pv-door .pv-door-go {
+  margin-top: auto;
+  padding-top: 0.875rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sec);
+  transition: color 0.14s ease;
+}
+
+// The arrow is tied to the last word by a space that does not break, so it
+// never stands alone on a line of its own.
+.pv-door-go::after {
+  content: "\00a0\2192";
+}
+
+main.content a.pv-door:hover,
+main.content a.pv-door:focus-visible {
+  background: var(--sec);
+  color: $pv-paper;
+}
+
+main.content a.pv-door:focus-visible {
+  outline: 3px solid $pv-ink;
+  outline-offset: 3px;
+}
+
+a.pv-door:hover .pv-art,
+a.pv-door:focus-visible .pv-art {
+  background: $pv-paper;
+}
+
+main.content a.pv-door:hover :is(.pv-door-name, .pv-door-go),
+main.content a.pv-door:focus-visible :is(.pv-door-name, .pv-door-go) {
+  color: $pv-paper;
+}
+
+// ---- 5. Home
+//
+// Under the headline the row of doors. Below, each part of the page opens with
+// a thick rule in its section's colour, and its heading, labels and button take it.
+
+.pv-home .pv-hero {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.pv-home .pv-section.pv-part {
+  padding-top: 3rem;
+  border-top: 5px solid var(--sec);
+}
+
+// The Interviews part keeps its own two doors and colours; it takes only the
+// rule above it and the colour of its heading.
+.pv-home .pv-section.pv-iv-home {
+  padding-top: 3rem;
+  border-top: 5px solid $pv-sec-talks;
+}
+
+.pv-home main.content .pv-iv-home > .pv-section-intro > h2 {
+  color: $pv-sec-talks;
+}
+
+.pv-home main.content .pv-part h2,
+.pv-home .pv-part .pv-axis h3,
+.pv-home .pv-part .pv-label,
+.pv-home .pv-part .pv-figures :is(strong, b) {
+  color: var(--sec);
+}
+
+.pv-home .pv-part .pv-axis li:hover {
+  background: var(--sec-tint);
+}
+
+// A button is left out: it keeps its own words under the pointer, the paper's
+// colour on the deeper shade. With this rule its words took the section's
+// colour on that shade and could not be read (the Fable check, 10 December 2026).
+.pv-home .pv-part a:not(.pv-button):hover,
+.pv-home .pv-part .pv-axis li a:focus-visible {
+  color: var(--sec);
+  text-decoration-color: var(--sec);
+}
+
+// The six regions of the Monitor, each with its colour beside its name.
+.pv-home .pv-regions li {
+  position: relative;
+  padding-left: 1.375rem;
+}
+
+.pv-regions .pv-reg-mark::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: -0.375rem;
+  background: var(--reg);
+}
+
+// ---- 6. the Library
+//
+// The search on a tinted band, the number of works in the colour, a colour for
+// each kind of tag (the same on the filters and under a work), the tags as
+// chips and the small actions as buttons. Inside the Library only: the same
+// classes stand on the Monitor and the Data pages, which keep their look.
+
+.pv-library .pv-lib-bar {
+  margin: 0 0 1.5rem;
+  padding: 1.125rem 1.25rem 1rem;
+  background: var(--sec-tint);
+  border-top: 4px solid var(--sec);
+  border-bottom: 0;
+}
+
+.pv-library .pv-lib-bar :is(input, select) {
+  background-color: #FFFFFF;
+  border-color: var(--sec-mid);
+}
+
+.pv-library .pv-lib-bar :is(input, select):focus {
+  border-color: var(--sec);
+}
+
+.pv-library .pv-lib-bar label {
+  color: var(--sec);
+  font-style: normal;
+}
+
+.pv-library .pv-lib-count {
+  color: var(--sec);
+  font-size: 1.375rem;
+  font-style: normal;
+}
+
+// A colour for each kind of tag. The name of the kind always stands beside
+// it, so the colour is never the only thing that tells the kinds apart.
+$pv-tag-kinds: (
+  approach: $pv-sec-talks,
+  topic: $pv-sec-monitor,
+  region: $pv-sec-field,
+  country: $pv-sec-workspace,
+  method: $pv-sec-commentary,
+);
+
+.pv-library :is(.pv-lib-group, .pv-lib-taggroup) {
+  --kind: #6B6964;
+  --kind-chip: #{mix(#6B6964, $pv-paper, 12%)};
+  --kind-chip-over: #{mix(#6B6964, $pv-paper, 26%)};
+}
+
+@each $kind, $colour in $pv-tag-kinds {
+  .pv-library .pv-lib-group[data-group="#{$kind}"],
+  .pv-library .pv-lib-taggroup.is-#{$kind} {
+    --kind: #{$colour};
+    --kind-chip: #{mix($colour, $pv-paper, 12%)};
+    --kind-chip-over: #{mix($colour, $pv-paper, 26%)};
+  }
+}
+
+.pv-library .pv-lib-group > summary {
+  color: var(--kind);
+}
+
+.pv-library .pv-lib-group > summary > span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.5rem;
+  background: var(--kind);
+}
+
+.pv-library .pv-lib-group input[type="checkbox"] {
+  accent-color: var(--kind);
+}
+
+.pv-library .pv-lib-option:has(input:checked) .pv-lib-optname {
+  color: var(--kind);
+  font-weight: 700;
+}
+
+.pv-library .pv-lib-tagkey {
+  margin-right: 0.5rem;
+  color: var(--kind);
+  font-style: normal;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pv-library .pv-lib-taggroup {
+  margin-right: 0.625rem;
+  font-size: 0;
+}
+
+.pv-library .pv-lib-taggroup > .pv-lib-tag {
+  font-size: 0.8125rem;
+}
+
+.pv-library .pv-lib-tag {
+  margin: 0 0.25rem 0.25rem 0;
+  padding: 0.0625rem 0.5rem;
+  background: var(--kind-chip);
+  border: 0;
+  color: $pv-ink;
+  text-decoration: none;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.pv-library .pv-lib-tag:hover {
+  background: var(--kind-chip-over);
+  color: $pv-ink;
+}
+
+// A tag that is switched on reads as pressed: filled with its colour.
+.pv-library .pv-lib-tag[aria-pressed="true"] {
+  background: var(--kind);
+  color: $pv-paper;
+}
+
+.pv-library .pv-lib-oa {
+  background: var(--sec);
+  border-color: var(--sec);
+  color: $pv-paper;
+}
+
+// The small actions read as buttons: Abstract and Copy BibTeX under a work,
+// the downloads above the list. Save and Note stand in the same row for a
+// reader who is signed in, and match them.
+.pv-library :is(.pv-lib-entry, .pv-lib-tools, .pv-lib-meta, .pv-lib-status) .pv-lib-link,
+.pv-library .pv-lib-entry .pv-keep-b {
+  min-height: 0;
+  margin-right: 0.375rem;
+  padding: 0.1875rem 0.625rem;
+  background: #FFFFFF;
+  border: 1px solid #B5B5B1;
+  color: $pv-ink;
+  text-decoration: none;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.pv-library .pv-lib-entry .pv-keep {
+  gap: 0;
+}
+
+// When the small actions wrap onto a second row, the rows do not touch.
+.pv-library :is(.pv-lib-tools, .pv-lib-actions) {
+  row-gap: 0.375rem;
+}
+
+.pv-library :is(.pv-lib-entry, .pv-lib-tools, .pv-lib-meta, .pv-lib-status) .pv-lib-link:hover,
+.pv-library .pv-lib-entry .pv-keep-b:hover {
+  background: var(--sec-tint);
+  border-color: var(--sec);
+  color: $pv-ink;
+}
+
+.pv-library :is(.pv-lib-entry, .pv-lib-tools, .pv-lib-meta, .pv-lib-status) .pv-lib-link:disabled {
+  background: #FFFFFF;
+  border-color: $pv-hairline;
+  color: $pv-faint;
+}
+
+// ---- 7. the Monitor
+//
+// The list of issues has no rule of its own above it, since the heading has
+// one. A set-apart citation takes the tint.
+
+body.pv-sec-monitor .pv-issue-list {
+  border-top: 0;
+}
+
+body.pv-sec-monitor main.content a.pv-issue-card:hover {
+  background: var(--sec-tint);
+}
+
+body.pv-sec-monitor .pv-issue-card-more {
+  color: var(--sec);
+}
+
+body:is(.pv-sec-monitor, .pv-issue) :is(.pv-cite-example, main.content blockquote) {
+  background: var(--sec-tint);
+  border-left-color: var(--sec);
+}
+
+// ---- 8. the Data pages
+//
+// The figures at the top and the chosen tab take the colour. The charts keep
+// their own colours.
+
+body.pv-sec-data .pv-wc-stats {
+  border-top: 4px solid var(--sec);
+}
+
+body.pv-sec-data .pv-wc-stat-n {
+  color: var(--sec);
+}
+
+body.pv-sec-data .pv-wc-tab.is-on {
+  border-bottom-color: var(--sec);
+  color: var(--sec);
+}
+
+// The six reviews of the regions are marked with the region's colour: the
+// bar above the title and the rule under the headings. The headings stay
+// black, since one of the six colours is too light for words.
+@each $name, $colour in $pv-regions {
+  body.pv-sec-data.pv-reg-#{$name} main.content h2 {
+    border-bottom: 2px solid var(--reg);
+    color: $pv-ink;
+  }
+}
+
+// A list of the reviews: each region's colour beside its name, in place of the bullet.
+main.content .pv-reglist ul {
+  list-style: none;
+}
+
+main.content .pv-reglist li {
+  position: relative;
+}
+
+.pv-reglist .pv-reg-mark::before {
+  content: "";
+  position: absolute;
+  left: -1.375rem;
+  top: 0.5em;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--reg);
+}
+
+// ---- 9. the footer: the band of all the sections closes every page
+
+footer.footer .nav-footer::before {
+  height: 5px;
+  border-top: 0;
+  background: var(--pv-band);
+}
+
+// ---- 10. print: a browser drops the colours behind words on paper, so the
+// words of a band turn black.
+@media print {
+  body.pv-front #title-block-header.quarto-title-block.default .description {
+    padding-left: 0;
+    background: none;
+    color: $pv-ink;
+  }
+
+  body.pv-front #title-block-header .description::after {
+    display: none;
+  }
+
+  // The same for the filled labels of the Library ("Open Access", "Book
+  // Review") and for a tag that is switched on: on paper they are framed, with
+  // black words (the Fable check, 10 December 2026).
+  .pv-library .pv-lib-oa,
+  .pv-library .pv-lib-tag[aria-pressed="true"] {
+    background: none;
+    color: $pv-ink;
+  }
+
+  .pv-library .pv-lib-oa {
+    border-color: $pv-ink;
+  }
+
+  .pv-library .pv-lib-tag[aria-pressed="true"] {
+    outline: 1px solid $pv-ink;
+    outline-offset: -1px;
+  }
+
+  // The rule under the name and the rule above the footer are drawn with a
+  // colour behind them, which paper drops. On paper they are the black double
+  // rule again, as before the colour round.
+  #quarto-header .navbar-container::after {
+    height: 0;
+    border-top: 3px double $pv-ink;
+    background: none !important;
+  }
+
+  // On paper wide enough for the full menu, a page of no section takes a black
+  // rule under the menu; a page of a section keeps its colour, since a line
+  // (a border) is printed.
+  #quarto-header .navbar-nav.me-auto {
+    border-bottom-color: $pv-ink;
+    background: none !important;
+  }
+
+  footer.footer .nav-footer::before {
+    height: 0;
+    border-top: 3px double $pv-ink;
+    background: none !important;
+  }
+}
+
+// "How to Search" under the search box stands on the band's tint, so it takes
+// the grey of the hints beside it, which reads on the tint.
+.pv-library .pv-lib-bar .pv-lib-howto > summary {
+  color: $pv-muted;
 }

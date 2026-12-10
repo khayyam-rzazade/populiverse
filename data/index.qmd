@@ -6,28 +6,49 @@ pagetitle: "Populism Data and Datasets: Who Counts, Who Governs, What Happened"
 description: "The data pages of PopuliVerse: who counts as populist, populists in power, and the actors, countries and events of PopuliVerse Monitor."
 google-scholar: false
 citation: false
+# The marks of the page: a page of Data, and the front page of the section
+# (the line under the title stands in a band of Data's colour).
+body-classes: pv-sec-data pv-front
 # The folder /data/ itself had no page, so its address answered with an error
 # (the live check before the trial, point 5). This page lists the pages of
 # the Data menu, each in the words of its own description. "What Is Populism?"
 # also leads to its six reviews of the regions.
 ---
 
-::: {.pv-prose}
-**[What Is Populism?](what-is-populism.qmd)**\
-Six ways research defines populism, side by side, and short reviews of the research on six regions.
+<!-- The six pages, each as a door: its drawing (drawn in edition.scss), its
+     name and the words of its own description. -->
 
-**[Who Counts as Populist?](who-counts.qmd)**\
-What four research datasets say about who is populist, party by party and leader by leader, each in its own words.
-
-**[Populists in Power](in-power.qmd)**\
-Where populists govern and since when, from 1990 to today, from research datasets and Populi*Verse* Monitor.
-
-**[Actors in Monitor](../actors/index.qmd)**\
-The populist actors in Populi*Verse* Monitor: why each is on the list, what the datasets say and what the Monitor reported.
-
-**[Countries in Monitor](../countries/index.qmd)**\
-The countries in Populi*Verse* Monitor: the actors followed in each, who holds power today and what the Monitor reported.
-
-**[Events in Monitor](events.qmd)**\
-Every item of Populi*Verse* Monitor as a dataset. Filter the items, see them by month or by kind of news, download them and cite them.
-:::
+```{=html}
+<div class="pv-doors pv-doors-data">
+<a class="pv-door" href="what-is-populism.html">
+<span class="pv-art pv-art-book" aria-hidden="true"></span>
+<p class="pv-door-name">What Is Populism?</p>
+<p class="pv-door-line">Six ways research defines populism, side by side, and short reviews of the research on six regions.</p>
+</a>
+<a class="pv-door" href="who-counts.html">
+<span class="pv-art pv-art-table" aria-hidden="true"></span>
+<p class="pv-door-name">Who Counts as Populist?</p>
+<p class="pv-door-line">What four research datasets say about who is populist, party by party and leader by leader, each in its own words.</p>
+</a>
+<a class="pv-door" href="in-power.html">
+<span class="pv-art pv-art-globe" aria-hidden="true"></span>
+<p class="pv-door-name">Populists in Power</p>
+<p class="pv-door-line">Where populists govern and since when, from 1990 to today, from research datasets and Populi<em>Verse</em> Monitor.</p>
+</a>
+<a class="pv-door" href="../actors/index.html">
+<span class="pv-art pv-art-person" aria-hidden="true"></span>
+<p class="pv-door-name">Actors in Monitor</p>
+<p class="pv-door-line">The populist actors in Populi<em>Verse</em> Monitor: why each is on the list, what the datasets say and what the Monitor reported.</p>
+</a>
+<a class="pv-door" href="../countries/index.html">
+<span class="pv-art pv-art-pin" aria-hidden="true"></span>
+<p class="pv-door-name">Countries in Monitor</p>
+<p class="pv-door-line">The countries in Populi<em>Verse</em> Monitor: the actors followed in each, who holds power today and what the Monitor reported.</p>
+</a>
+<a class="pv-door" href="events.html">
+<span class="pv-art pv-art-chart" aria-hidden="true"></span>
+<p class="pv-door-name">Events in Monitor</p>
+<p class="pv-door-line">Every item of Populi<em>Verse</em> Monitor as a dataset. Filter the items, see them by month or by kind of news, download them and cite them.</p>
+</a>
+</div>
+```

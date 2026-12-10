@@ -1,0 +1,6 @@
+# Settings shared by every page in the Data folder.
+#
+# The mark of the section: every page here is a page of Data and takes Data's
+# colour (edition.scss, "The colour round"). A page that has a "body-classes"
+# line of its own keeps only its own, so such a page names pv-sec-data there too.
+body-classes: pv-sec-data

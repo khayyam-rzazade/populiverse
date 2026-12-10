@@ -8,7 +8,7 @@ description: "What four research datasets say about who is populist, party by pa
 # the card when the page is shared.
 description-meta: "A list of populist parties and leaders, as four research datasets see them. What they say about who is populist, party by party and leader by leader, each in its own words."
 page-layout: full
-body-classes: pv-data
+body-classes: pv-data pv-sec-data
 google-scholar: false
 citation: false
 # The files the page needs next to it on the site. who-counts.json and

@@ -273,12 +273,15 @@ def item_line(it):
     return "- %s · %s · %s *(%s, item %d)*" % (when(it["date"], it["date_end"]), it["type"], what, it["issue"], it["n"])
 
 
-def page(title, description, body, wide=False, pagetitle="", description_meta="", note_line=""):
+def page(title, description, body, wide=False, pagetitle="", description_meta="", note_line="", region=""):
     """A page. title and description are what a reader sees: the heading, the
     line under it and the share card. pagetitle and description_meta are what a
     search engine reads: the name in the browser tab and in search results, and
     the line shown under that name (findability, Stage 2). note_line is a small
-    line above "Found an error?", such as "Reviewed December 2026"."""
+    line above "Found an error?", such as "Reviewed December 2026". Every page
+    written here is a page of Data and carries its mark, pv-sec-data, which gives
+    it Data's colour; a review of a region also carries its region's mark,
+    pv-reg-<region> (the colour round, edition.scss)."""
     return "\n".join([
         "---",
         "title: " + yaml_text(title),
@@ -288,7 +291,9 @@ def page(title, description, body, wide=False, pagetitle="", description_meta=""
         "google-scholar: false",
         "citation: false",
         "toc: false",
-    ] + (["page-layout: full", "body-classes: pv-data"] if wide else []) + [
+    ] + (["page-layout: full"] if wide else []) + [
+        "body-classes: " + " ".join((["pv-data"] if wide else []) + ["pv-sec-data"] + (["pv-reg-" + region] if region else [])),
+    ] + [
         "---",
         "",
         MARK,
@@ -746,6 +751,13 @@ def nice(n):
     return "{:,}".format(n)
 
 
+def region_key(head):
+    """The region of a review, as its address names it: "populism-in-europe"
+    gives "europe". The colour round marks a review and every link to it with
+    the region, so that the region's colour stands beside its name."""
+    return head["address"].replace("populism-in-", "", 1)
+
+
 def populism_pages(country, region_of, region, places, written):
     """Writes "What Is Populism?" and the six reviews into data/. Gives back
     their names in search results, for the report."""
@@ -828,12 +840,13 @@ def populism_pages(country, region_of, region, places, written):
         if mine:
             body += ["## In PopuliVerse Monitor", "",
                      (NBSP + "· ").join("[%s](../countries/%s.qmd)" % (country[c], c) for c in sorted(mine, key=lambda c: country[c])), ""]
-        body += ["## Other Regions", ""]
-        body += ["- [%s](%s.qmd)" % (h["heading"], h["address"]) for o, h, _ in reviews if o != r]
-        body += [""] + cite(head["heading"], head["address"]) + [":::"]
+        body += ["## Other Regions", "", "::: {.pv-reglist}"]
+        body += ["- [%s](%s.qmd){.pv-reg-mark .pv-reg-%s}" % (h["heading"], h["address"], region_key(h)) for o, h, _ in reviews if o != r]
+        body += [":::", ""] + cite(head["heading"], head["address"]) + [":::"]
         files[head["address"] + ".qmd"] = page(head["heading"], head["under the heading"], body,
                                                pagetitle=head["name in search"],
-                                               note_line=("Reviewed " + head["reviewed"]) if head.get("reviewed") else "")
+                                               note_line=("Reviewed " + head["reviewed"]) if head.get("reviewed") else "",
+                                               region=region_key(head))
         names.append(head["name in search"])
 
     # ---- What Is Populism?
@@ -854,8 +867,9 @@ def populism_pages(country, region_of, region, places, written):
         line += " [%s%s%s](library:approach=%s) name it." % (nice(n), NBSP, "work" if n == 1 else "works", a["id"])
         six.append(line)
     text = text.replace("{approaches}", "\n".join(six))
-    text = text.replace("{regions}", "\n".join(
-        ("- [%s](%s.qmd)" + NBSP + "· %s" + NBSP + "works") % (h["heading"], h["address"], nice(works.count(region=r))) for r, h, _ in reviews))
+    text = text.replace("{regions}", "\n".join(["::: {.pv-reglist}"] + [
+        ("- [%s](%s.qmd){.pv-reg-mark .pv-reg-%s}" + NBSP + "· %s" + NBSP + "works")
+        % (h["heading"], h["address"], region_key(h), nice(works.count(region=r))) for r, h, _ in reviews] + [":::"]))
     body = ["::: {.pv-prose}", resolve(text), ""] + cite(head["heading"], head["address"]) + [":::"]
     files[head["address"] + ".qmd"] = page(head["heading"], head["under the heading"], body, pagetitle=head["name in search"])
     names.insert(0, head["name in search"])

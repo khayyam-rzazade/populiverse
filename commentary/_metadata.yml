@@ -8,3 +8,6 @@ citation:
   container-title: "PopuliVerse Commentary"
 license: "CC BY"
 toc: false
+# The mark of the section: every piece takes Commentary's colour
+# (edition.scss, "The colour round").
+body-classes: pv-sec-commentary

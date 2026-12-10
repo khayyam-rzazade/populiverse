@@ -2,7 +2,7 @@
 title: "Find It at My Library"
 description: "How to open every work of the Library at your own university library."
 page-layout: article
-body-classes: pv-data
+body-classes: pv-data pv-sec-workspace
 google-scholar: false
 citation: false
 image: "/populiverse-card.png"

@@ -2,7 +2,7 @@
 title: "Excerpts"
 description: "How to keep short passages of the works you read, with their page, and code them with codes of your own."
 page-layout: article
-body-classes: pv-data
+body-classes: pv-data pv-sec-workspace
 google-scholar: false
 citation: false
 image: "/populiverse-card.png"

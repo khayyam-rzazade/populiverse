@@ -2,7 +2,7 @@
 title: "Get This in R, Python or Stata"
 description: "How to load what you see on PopuliVerse into R, Python or Stata."
 page-layout: article
-body-classes: pv-data
+body-classes: pv-data pv-sec-workspace
 google-scholar: false
 citation: false
 image: "/populiverse-card.png"

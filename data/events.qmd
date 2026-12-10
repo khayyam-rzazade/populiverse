@@ -3,7 +3,7 @@ title: "Events in Monitor"
 pagetitle: "Populism Events Dataset: Every Item of PopuliVerse Monitor"
 description: "Every item of PopuliVerse Monitor as a dataset. Filter the items, see them by month or by kind of news, download them and cite them."
 page-layout: full
-body-classes: pv-data
+body-classes: pv-data pv-sec-data
 google-scholar: false
 citation: false
 # monitor.json and events.csv are written by scripts/make_pages.py at every

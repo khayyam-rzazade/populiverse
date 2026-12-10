@@ -8,6 +8,9 @@ description: "Short commentary on populism, written by scholars."
 google-scholar: false
 citation: false
 toc: true
+# The marks of the page: a page of Commentary, and the front page of the
+# section (the line under the title stands in a band of Commentary's colour).
+body-classes: pv-sec-commentary pv-front
 listing:
   id: pieces
   contents: "*/*.qmd"

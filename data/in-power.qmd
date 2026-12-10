@@ -7,7 +7,7 @@ description: "Where populists govern and since when, from 1990 to today, from re
 # the card when the page is shared.
 description-meta: "A populism map of the world. Where populists govern and since when, from 1990 to today, from research datasets and PopuliVerse Monitor."
 page-layout: full
-body-classes: pv-data
+body-classes: pv-data pv-sec-data
 google-scholar: false
 citation: false
 # in-power.json and sources.txt are written by scripts/make_data.py; monitor.json

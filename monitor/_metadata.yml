@@ -19,3 +19,7 @@ date-format: iso
 toc: true
 toc-depth: 3
 toc-expand: true
+# The mark of the section: every page here is a page of the Monitor and takes
+# its colour (edition.scss, "The colour round"). An issue has a "body-classes"
+# line of its own (pv-issue), which the style sheet reads as the Monitor too.
+body-classes: pv-sec-monitor

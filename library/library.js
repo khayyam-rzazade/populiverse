@@ -595,9 +595,10 @@
     ["approach", "topic", "region", "country", "method"].forEach(function (k) {
       var list = e[k] || [];
       if (!list.length) return;
-      var group = el("span", { class: "pv-lib-taggroup" }, [el("span", { class: "pv-lib-tagkey", text: SHORT[k] })]);
-      list.forEach(function (t, i) {
-        if (i) group.appendChild(document.createTextNode(", "));
+      // The group says its kind ("is-topic" and so on), which gives the tags
+      // their colour; the tags are chips, so no comma stands between them.
+      var group = el("span", { class: "pv-lib-taggroup is-" + k }, [el("span", { class: "pv-lib-tagkey", text: SHORT[k] })]);
+      list.forEach(function (t) {
         group.appendChild(el("button", {
           type: "button", class: "pv-lib-tag", text: nameOf(t), "data-tag": t,
           "aria-pressed": state.sel[k].has(t) ? "true" : "false",

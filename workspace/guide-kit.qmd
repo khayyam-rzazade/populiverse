@@ -2,7 +2,7 @@
 title: "Write-Up Kit"
 description: "How to make a Word file of what your project holds, and a folder ready to deposit at Zenodo."
 page-layout: article
-body-classes: pv-data
+body-classes: pv-data pv-sec-workspace
 google-scholar: false
 citation: false
 image: "/populiverse-card.png"

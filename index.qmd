@@ -69,14 +69,64 @@ listing:
 
 ::: {.pv-hero}
 Global in scope, academic in standard and readable by anyone.
-
-[Open the Library](library/index.qmd){.pv-button .pv-button-lead}
 :::
+
+<!-- ============================ The doors ============================ -->
+<!-- One door for each section, in the order of the menu. Each door: the
+     section's drawing (drawn in edition.scss), its name, one sentence, and
+     the line that leads in. The words can be changed here. The row lays
+     itself out for five doors or six. -->
+
+```{=html}
+<div class="pv-doors pv-doors-home">
+<a class="pv-door pv-sec-library" href="library/index.html">
+<span class="pv-art pv-art-book" aria-hidden="true"></span>
+<p class="pv-door-name">Library</p>
+<p class="pv-door-line">A database of research on populism, built for literature reviews.</p>
+<p class="pv-door-go">Open the Library</p>
+</a>
+<a class="pv-door pv-sec-monitor" href="monitor/index.html">
+<span class="pv-art pv-art-page" aria-hidden="true"></span>
+<p class="pv-door-name">Monitor</p>
+<p class="pv-door-line">A monthly digest of what populist actors did around the world.</p>
+<p class="pv-door-go">Read the Monitor</p>
+</a>
+<a class="pv-door pv-sec-commentary" href="commentary/index.html">
+<span class="pv-art pv-art-pen" aria-hidden="true"></span>
+<p class="pv-door-name">Commentary</p>
+<p class="pv-door-line">Short commentary by scholars, four times a year.</p>
+<p class="pv-door-go">Read Commentary</p>
+</a>
+<div class="pv-iv-when-open">
+<!-- This door stands inside a part marked "pv-iv-when-open", so the live site
+     leaves it out, with this note, while the section is closed. -->
+<a class="pv-door pv-sec-talks" href="interviews/index.html">
+<span class="pv-art pv-art-speech" aria-hidden="true"></span>
+<p class="pv-door-name">Interviews</p>
+<p class="pv-door-line">Two places to hear people speak about populism.</p>
+<p class="pv-door-go">Open Interviews</p>
+</a>
+</div>
+<a class="pv-door pv-sec-data" href="data/index.html">
+<span class="pv-art pv-art-chart" aria-hidden="true"></span>
+<p class="pv-door-name">Data</p>
+<p class="pv-door-line">Who counts as populist, populists in power, and the actors, countries and events of the Monitor.</p>
+<p class="pv-door-go">Open the Data</p>
+</a>
+<a class="pv-door pv-sec-workspace" href="workspace/index.html">
+<span class="pv-art pv-art-notebook" aria-hidden="true"></span>
+<p class="pv-door-name">Workspace</p>
+<p class="pv-door-line">Your own place on Populi<em>Verse</em>. Save what you read, add your notes and write.</p>
+<p class="pv-door-go">Open the Workspace</p>
+</a>
+</div>
+```
 
 <!-- ============================ The Library ============================ -->
 <!-- Each item of the two lists opens the Library with that filter switched on. -->
+<!-- Each part of Home carries the mark of its section (pv-sec-...), which gives it its colour. -->
 
-::: {.pv-section}
+::: {.pv-section .pv-part .pv-sec-library}
 
 ::: {.pv-section-intro}
 ## The Library
@@ -131,7 +181,7 @@ A database of research on populism, built for literature reviews. Filter it by a
 <!-- ============================ Monitor ============================ -->
 <!-- The cover is drawn by the site from the newest issue (the file monitor/cover.ejs). Nothing to change here. -->
 
-::: {.pv-section .pv-periodical}
+::: {.pv-section .pv-periodical .pv-part .pv-sec-monitor}
 
 ::: {#monitor-cover}
 :::
@@ -150,12 +200,14 @@ A monthly digest of what populist actors did around the world. The month in brie
 Around the World
 :::
 
-- Europe
-- North America
-- Latin America
-- Asia-Pacific
-- Middle East and North Africa
-- Sub-Saharan Africa
+<!-- Each region carries its mark, which sets the small square of its colour beside its name. -->
+
+- [Europe]{.pv-reg-mark .pv-reg-europe}
+- [North America]{.pv-reg-mark .pv-reg-north-america}
+- [Latin America]{.pv-reg-mark .pv-reg-latin-america}
+- [Asia-Pacific]{.pv-reg-mark .pv-reg-asia-pacific}
+- [Middle East and North Africa]{.pv-reg-mark .pv-reg-middle-east-and-north-africa}
+- [Sub-Saharan Africa]{.pv-reg-mark .pv-reg-sub-saharan-africa}
 
 :::
 
@@ -167,7 +219,7 @@ Around the World
 <!-- ============================ Commentary ============================ -->
 <!-- FIRST ISSUE: until then the cover is typed here by hand (the number and the month, two lines below). -->
 
-::: {.pv-section .pv-periodical}
+::: {.pv-section .pv-periodical .pv-part .pv-sec-commentary}
 
 ::: {.pv-cover .pv-cover-commentary}
 [PopuliVerse]{.pv-cover-series}
@@ -238,7 +290,7 @@ Scholars publish the interviews they did for their research. Each one has its ow
      opening, Part E). The fuller part on all the functions of the site comes
      at the end of the developments. -->
 
-::: {.pv-section}
+::: {.pv-section .pv-part .pv-sec-workspace}
 
 ::: {.pv-section-intro .pv-workspace-intro}
 ## The Workspace

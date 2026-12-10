@@ -9,7 +9,7 @@ description: "A database of research on populism, built for literature reviews."
 # the card when the page is shared.
 description-meta: "A free database of research on populism, built for literature reviews. More than 8,000 scholarly articles, books and book reviews, tagged by approach, topic and country, with BibTeX."
 page-layout: full
-body-classes: pv-library
+body-classes: pv-library pv-front
 # The files the page needs next to it on the site: the code that draws the list,
 # and the data. The nightly sync writes library.json, the complete file; from it
 # scripts/split_library.py makes the two lighter files that the page loads:

@@ -2,7 +2,7 @@
 title: "How to Use Your Workspace"
 description: "The Workspace of PopuliVerse in five steps, with pictures of the real screens."
 page-layout: full
-body-classes: pv-data
+body-classes: pv-data pv-sec-workspace
 google-scholar: false
 citation: false
 # The picture a shared link shows is the site's own card, as on every other

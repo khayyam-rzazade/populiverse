@@ -2,7 +2,7 @@
 title: "Bring Your Own Library"
 description: "How to bring your Zotero, EndNote or Mendeley library into the Workspace and see it beside the Library."
 page-layout: article
-body-classes: pv-data
+body-classes: pv-data pv-sec-workspace
 google-scholar: false
 citation: false
 image: "/populiverse-card.png"
