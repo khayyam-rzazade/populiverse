@@ -75,7 +75,9 @@ The button "Download what you see" above gives only the items that pass your fil
 
 ## How to Cite This Page {#cite}
 
-Rzazade, Khayyam, ed. 2026. "Events in Monitor." Populi*Verse*. https://populiverse.com/data/events.html.
+Rzazade, Khayyam, ed. 2026. "Events in Monitor." Populi*Verse*. Zenodo. <https://doi.org/10.5281/zenodo.25016549>.
+
+The DOI leads to the newest version on Zenodo, where every version is kept.
 
 Where you use one item, please cite its issue too. Each issue has its own DOI, and each item has a "Cite This Item" line. A picture saved from this page carries its sources and this citation.
 

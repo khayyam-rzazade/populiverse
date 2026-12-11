@@ -41,6 +41,9 @@ for (name in unique(cases$case)) {
                                      error = function(e) NA))
   alpha <- suppressWarnings(tryCatch(kripp.alpha(rbind(first, second), method = "nominal")$value,
                                      error = function(e) NA))
+  # With one verdict only, Krippendorff's alpha is 0 divided by 0 and has no
+  # value. The server shows none, as it should; irr gives 1 by its own rule.
+  if (length(levels) < 2) alpha <- NA
 
   if (!same(kappa, want_kappa)) {
     problems <- problems + 1

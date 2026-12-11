@@ -15,6 +15,9 @@
   var SITE = "https://populiverse.com/";
   var TITLE = "Events in Monitor";
   var URL = SITE + "data/events.html";
+  // The dataset is cited by its DOI at Zenodo, the DOI of all its versions, so
+  // the citation never has to change when a new issue adds a version.
+  var DOI = "https://doi.org/10.5281/zenodo.25016549";
   var STEP = 20;
   // The one name of the CSV of the view: the page's own button and Get This
   // give their file this name, so that the scripts find either.
@@ -162,6 +165,8 @@
     ui.tools = PV.keepChart(el("div", { class: "pv-wc-tools" }), "view", "Events in Monitor",
       // Everything in the address changes what is shown, except the order.
       Object.keys(DEF).filter(function (k) { return k !== "sort"; }));
+    // What is saved to the Workspace is cited as the page cites the dataset.
+    ui.tools.setAttribute("data-keep-cite", cite());
     host.appendChild(el("div", { class: "pv-wc-head" }, [ui.tabs, ui.count, ui.tools]));
     host.appendChild(legend());
     ui.view = el("div", { class: "pv-wc-view" });
@@ -279,7 +284,7 @@
     // offered (Fable's re-check of the trial fixes, point 3).
     PV.figureMaker(ui.tools, hasPicture ? figure : null);
     ui.tools.appendChild(tool("Copy the link to this view", function (b) { PV.copy(window.location.href, b); }));
-    ui.tools.appendChild(tool("Copy the citation", function (b) { PV.copy(PV.citation(TITLE, URL), b); }));
+    ui.tools.appendChild(tool("Copy the citation", function (b) { PV.copy(cite(), b); }));
     if (PV.getThis) PV.getThis(ui.tools, getSpec);
     draw();
   }
@@ -552,7 +557,7 @@
 
   function csv() {
     var rows = csvRows();
-    rows.push([], [filterLine()], [stamp() + " The whole dataset: " + SITE + "data/events.csv"], [PV.citation(TITLE, URL)]);
+    rows.push([], [filterLine()], [stamp() + " The whole dataset: " + SITE + "data/events.csv"], [cite()]);
     PV.save.csv(CSV_NAME, rows);
   }
 
@@ -563,9 +568,12 @@
       what: TITLE + ", the items of the view.", count: rows.length - 1, unit: ["item", "items"],
       file: "populiverse-monitor-events", csvName: CSV_NAME, head: rows[0], rows: rows.slice(1),
       lines: [filterLine(), stamp() + " The whole dataset: " + SITE + "data/events.csv", "The view: " + window.location.href.split("#")[0]],
-      cite: PV.citation(TITLE, URL)
+      cite: cite()
     };
   }
+
+  // The citation of the dataset, with today's date, as every Data page gives it.
+  function cite() { return PV.citation(TITLE, "Zenodo. " + DOI); }
 
   function figure() {
     var mode = S.view === "time";
@@ -579,7 +587,7 @@
         "An item can name more than one country and more than one actor."],
       sources: ["Source: PopuliVerse Monitor, issues to " + M.issue + " (populiverse.com/monitor). The date is the day of the action that gives the type.",
         "The whole dataset: " + SITE + "data/events.csv. Licence of this picture: CC BY 4.0."],
-      cite: PV.citation(TITLE, URL)
+      cite: cite()
     };
   }
 })();
