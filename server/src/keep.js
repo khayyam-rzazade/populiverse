@@ -337,25 +337,35 @@ export const keep = {
       readSql += " AND EXISTS (SELECT 1 FROM tag t WHERE t.kept_id = kept.id AND t.user_id = kept.user_id AND t.name = ?)";
       readArgs.push(tag);
     }
+    let found = "";
+    const foundArgs = [];
     if (q) {
       const pattern = like(q);
-      readSql +=
+      found =
         " AND (kept.title LIKE ? ESCAPE '\\' OR kept.extra LIKE ? ESCAPE '\\'" +
         " OR EXISTS (SELECT 1 FROM note n WHERE n.kept_id = kept.id AND n.user_id = kept.user_id AND n.body LIKE ? ESCAPE '\\')" +
         " OR EXISTS (SELECT 1 FROM tag t2 WHERE t2.kept_id = kept.id AND t2.user_id = kept.user_id AND t2.name LIKE ? ESCAPE '\\'))";
-      readArgs.push(pattern, pattern, pattern, pattern);
+      foundArgs.push(pattern, pattern, pattern, pattern);
     }
+    readSql += found;
+    readArgs.push(...foundArgs);
     const { results: reading } = await env.DB.prepare(readSql + " GROUP BY s")
       .bind(...readArgs)
       .all();
     const bar = { "to-read": 0, reading: 0, read: 0 };
     (reading || []).forEach((r) => { if (bar[r.s] !== undefined) bar[r.s] = r.n; });
 
+    // Your tags, each with the number of things the list shows once it is
+    // chosen: the Project filter, the reading status and the search are
+    // followed, the tag chosen now is not. A tag that leaves nothing comes with
+    // 0, so that the page can switch it off and not lose it (16 December 2026:
+    // filters that adjust to each other).
     const { results: tagRows } = await env.DB.prepare(
-      `SELECT t.name AS name, COUNT(*) AS n FROM tag t JOIN kept k ON k.id = t.kept_id
-        WHERE t.user_id = ? AND k.kind = ? GROUP BY t.name ORDER BY t.name`
+      "SELECT t.name AS name, SUM(CASE WHEN 1 = 1" + inside + (status ? " AND COALESCE(kept.status, 'to-read') = ?" : "") + found +
+        " THEN 1 ELSE 0 END) AS n FROM tag t JOIN kept ON kept.id = t.kept_id" +
+        " WHERE t.user_id = ? AND kept.kind = ? GROUP BY t.name ORDER BY t.name"
     )
-      .bind(who.userId, kind)
+      .bind(...inArgs, ...(status ? [status] : []), ...foundArgs, who.userId, kind)
       .all();
 
     return json({
@@ -569,11 +579,15 @@ export const keep = {
       sql += ` AND k.kind IN (${on.map(() => "?").join(", ")})`;
       args.push(...on);
     }
+    let found = "";
+    const foundArgs = [];
     if (q) {
       const pattern = like(q);
-      sql += " AND (n.body LIKE ? ESCAPE '\\' OR k.title LIKE ? ESCAPE '\\' OR k.extra LIKE ? ESCAPE '\\')";
-      args.push(pattern, pattern, pattern);
+      found = " AND (n.body LIKE ? ESCAPE '\\' OR k.title LIKE ? ESCAPE '\\' OR k.extra LIKE ? ESCAPE '\\')";
+      foundArgs.push(pattern, pattern, pattern);
     }
+    sql += found;
+    args.push(...foundArgs);
     sql +=
       order === "old"
         ? " ORDER BY n.updated_at"
@@ -586,15 +600,18 @@ export const keep = {
 
     const { results } = await env.DB.prepare(sql).bind(...args).all();
     const rows = results || [];
+    // The kinds, each with the number of notes the list shows once it is
+    // ticked: the Project filter and the search are followed, the ticks not.
     const { results: byKind } = await env.DB.prepare(
       `SELECT k.kind AS kind, COUNT(*) AS n FROM note n JOIN kept k ON k.id = n.kept_id
         WHERE n.user_id = ?` +
         (project
           ? " AND EXISTS (SELECT 1 FROM project_thing pt WHERE pt.kept_id = k.id AND pt.user_id = k.user_id AND pt.project_id = ?)"
           : "") +
+        found +
         " GROUP BY k.kind"
     )
-      .bind(who.userId, ...(project ? [project] : []))
+      .bind(who.userId, ...(project ? [project] : []), ...foundArgs)
       .all();
     const counts = {};
     KINDS.forEach((k) => { counts[k] = 0; });

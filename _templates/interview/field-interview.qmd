@@ -29,6 +29,8 @@ field-interview: "1"                        # the number of the interview
 interviewer: "[Name Surname]"
 interviewer-line: "[Position] at [University]"
 interviewer-orcid: ""                       # the ORCID iD, if they give one
+interviewer-cite: ""      # only if the surname has more than one word: the name as a
+                          # reference writes it, for example "de la Torre, Carlos"
 interviewee: "[Name, or the agreed description, for example: Party official, Italy]"
 interview-date: "[Month and year of the interview]"
 interview-place: "[City, Country]"

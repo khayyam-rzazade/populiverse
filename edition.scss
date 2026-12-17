@@ -4924,6 +4924,13 @@ $pv-marked: #DCE3E5;   // a passage marked in an abstract
   font-size: 0.8125rem;
 }
 
+// One that leaves nothing with the other filters, switched off as in the Library
+.pv-ws-opt.is-empty,
+.pv-ws-opt.is-empty .pv-ws-opt-c {
+  color: $pv-faint;
+  cursor: default;
+}
+
 .pv-ws-head-row {
   display: flex;
   flex-wrap: wrap;
@@ -7376,6 +7383,14 @@ body.pv-ws .pv-ws-seg.is-on {
   background: var(--ws-room-tint);
   border-color: var(--ws-room);
   font-weight: 700;
+}
+
+// A part of the reading bar with no work in it, switched off
+body.pv-ws .pv-ws-seg:disabled,
+body.pv-ws .pv-ws-seg:disabled:hover {
+  border-color: $pv-hairline;
+  color: $pv-faint;
+  cursor: default;
 }
 
 // The kinds of the shelf: each a toggle with its dot, the one shown drawn in
@@ -9993,7 +10008,8 @@ body.pv-front #title-block-header .description::after {
 }
 
 // Every other page of a section: a short bar of the colour above its title.
-// On a review of a region the bar takes the region's colour.
+// On a page of a region (its review, the pages of its countries and of its
+// actors) the bar takes the region's colour.
 #{$pv-inside} {
   &:not(.pv-front) #title-block-header .quarto-title::before {
     content: "";
@@ -10569,9 +10585,11 @@ body.pv-sec-data .pv-wc-tab.is-on {
   color: var(--sec);
 }
 
-// The six reviews of the regions are marked with the region's colour: the
-// bar above the title and the rule under the headings. The headings stay
-// black, since one of the six colours is too light for words.
+// The pages of a region are marked with the region's colour: its review, and
+// the page of each of its countries and actors in the Monitor (the marks are
+// written by scripts/make_pages.py). It is the bar above the title and the rule
+// under the headings. The headings stay black, since one of the six colours is
+// too light for words.
 @each $name, $colour in $pv-regions {
   body.pv-sec-data.pv-reg-#{$name} main.content h2 {
     border-bottom: 2px solid var(--reg);
@@ -10579,7 +10597,8 @@ body.pv-sec-data .pv-wc-tab.is-on {
   }
 }
 
-// A list of the reviews: each region's colour beside its name, in place of the bullet.
+// A list of the reviews, and the lists of all countries and all actors of the
+// Monitor: the region's colour beside each name, in place of the bullet.
 main.content .pv-reglist ul {
   list-style: none;
 }

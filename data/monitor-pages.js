@@ -296,7 +296,8 @@
       "A dot is one item, on the day of the action that gives its type. Licence of this picture: CC BY 4.0."];
   }
 
-  // The controls shared by the two lists: search, selects, the address of the view
+  // The controls shared by the two lists: search, selects, the address of the
+  // view. onChange is told which menu the reader has just used, if it was a menu.
   function Controls(defaults, onChange) {
     var S = Object.assign({}, defaults), st = PV.state.get(), f = {};
     Object.keys(S).forEach(function (k) { if (st[k] !== undefined) S[k] = st[k]; });
@@ -312,7 +313,7 @@
         var s = el("select", { id: "ma-" + key });
         opts.forEach(function (o) { s.appendChild(el("option", { value: o[0], text: o[1] })); });
         s.value = S[key];
-        s.addEventListener("change", function () { S[key] = s.value; onChange(); });
+        s.addEventListener("change", function () { S[key] = s.value; onChange(key); });
         f[key] = s;
         return el("div", { class: "pv-wc-field" }, [el("label", { for: "ma-" + key, class: "pv-wc-label", text: text }), s]);
       },
@@ -328,11 +329,15 @@
         Object.keys(S).forEach(function (k) { if (S[k] !== defaults[k]) keep[k] = S[k]; });
         PV.state.set(keep);
       },
-      words: function () { return PV.fold(S.q).trim().split(/\s+/).filter(Boolean); }
+      words: function () { return PV.fold(S.q).trim().split(/\s+/).filter(Boolean); },
+      // The menus adjust to each other (PV.menus, in pv-data.js)
+      menus: function (rules) { return PV.menus(S, f, rules); }
     };
   }
 
   function has(find, q) { for (var i = 0; i < q.length; i++) if (find.indexOf(q[i]) < 0) return false; return true; }
+  // The kinds of news of an actor's or a country's items in the period in view
+  function kinds(x) { return Object.keys(counts(x.its)); }
 
   // ============================================================ Actors in Monitor
 
@@ -356,6 +361,19 @@
       C.select("fam", "Kind of news", [["", "Any"]].concat(FAMS.map(function (k) { return [k, k]; }))),
       C.select("sort", "Order", [["items", "Most reported first"], ["name", "Name"], ["country", "Country, then name"], ["latest", "Latest item first"]])
     ]));
+    // Each menu holds only what still leaves an actor. A region leads its
+    // countries. Every actor stays in the list whatever the period, so the
+    // period is never narrowed; it leads the kinds of news, which are those of
+    // the items in the period.
+    var menus = C.menus({
+      period: { leads: ["fam"] },
+      kind: { of: function (a) { return [a.kind]; } },
+      region: { of: function (a) { return [a.reg]; }, leads: ["country"] },
+      country: { of: function (a) { return [a.iso]; } },
+      power: { of: function (a) { return a.power ? ["any", a.power] : ["none"]; } },
+      src: { of: function (a) { return [a.src]; } },
+      fam: { of: kinds }
+    });
     ui.tabs = el("div", { class: "pv-wc-tabs", role: "tablist" }, [["cards", "Cards"], ["table", "Table"], ["timeline", "Timeline"]].map(function (v) {
       var b = el("button", { type: "button", role: "tab", class: "pv-wc-tab", "data-view": v[0], text: v[1] });
       b.addEventListener("click", function () { S.view = v[0]; run(); });
@@ -382,20 +400,13 @@
       ], C.reset));
     }
 
-    function run() {
+    function run(changed) {
       applyPeriod(S.period);
       var q = C.words();
-      list = ACTORS.filter(function (a) {
-        if (S.kind && a.kind !== S.kind) return false;
-        if (S.region && a.reg !== S.region) return false;
-        if (S.country && a.iso !== S.country) return false;
-        if (S.power === "any" && !a.power) return false;
-        if (S.power === "none" && a.power) return false;
-        if ((S.power === "leads" || S.power === "partner") && a.power !== S.power) return false;
-        if (S.src && a.src !== S.src) return false;
-        if (S.fam && !counts(a.its)[S.fam]) return false;
-        return has(a.find, q);
-      });
+      var found = ACTORS.filter(function (a) { return has(a.find, q); });
+      menus.settle(changed, found);
+      menus.draw(found);
+      list = found.filter(menus.passes);
       var latest = function (a) { return a.its.length ? a.its[a.its.length - 1].date : ""; };
       list.sort({
         items: function (a, b) { return b.its.length - a.its.length || a.name.localeCompare(b.name); },
@@ -613,6 +624,13 @@
       C.select("fam", "Kind of news", [["", "Any"]].concat(FAMS.map(function (k) { return [k, k]; }))),
       C.select("sort", "Order", [["items", "Most reported first"], ["name", "Name"], ["latest", "Latest item first"], ["works", "Fewest works in the Library first"]])
     ]));
+    // Each menu holds only what still leaves a country, as on the list of actors
+    var menus = C.menus({
+      period: { leads: ["fam"] },
+      region: { of: function (c) { return [c.reg]; } },
+      power: { of: function (c) { return (c.actors.length ? ["listed"] : []).concat(c.power.length ? ["any"] : []); } },
+      fam: { of: kinds }
+    });
     ui.count = el("p", { class: "pv-wc-count", "aria-live": "polite" });
     host.appendChild(el("div", { class: "pv-wc-head" }, [ui.count]));
     host.appendChild(legend());
@@ -685,16 +703,13 @@
       mapChart(ui.map, Math.max(320, ui.map.clientWidth || 900), false);
     }
 
-    function run() {
+    function run(changed) {
       applyPeriod(S.period);
       var q = C.words();
-      list = PLACES.filter(function (c) {
-        if (S.region && c.reg !== S.region) return false;
-        if (S.power === "listed" && !c.actors.length) return false;
-        if (S.power === "any" && !c.power.length) return false;
-        if (S.fam && !counts(c.its)[S.fam]) return false;
-        return has(c.find, q);
-      });
+      var found = PLACES.filter(function (c) { return has(c.find, q); });
+      menus.settle(changed, found);
+      menus.draw(found);
+      list = found.filter(menus.passes);
       var latest = function (c) { return c.its.length ? c.its[c.its.length - 1].date : ""; };
       list.sort({
         items: function (a, b) { return b.its.length - a.its.length || a.name.localeCompare(b.name); },

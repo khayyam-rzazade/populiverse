@@ -493,8 +493,12 @@ if __name__ == "__main__":
     try:
         hide_interviews()
     except Exception as err:
+        # Here the build stops, so that GitHub never publishes a site with the
+        # closed section half in sight (the Fable check of 17 December 2026).
+        # The site that is live stays as it is until this is looked at.
         print("finish_site: THE INTERVIEWS SECTION COULD NOT BE HIDDEN (%s). "
-              "Do not push before this is looked at." % err)
+              "The build stops here and nothing is published: tell Claude." % err)
+        sys.exit(1)
     try:
         short_links()
     except Exception as err:  # a build is not worth failing over this

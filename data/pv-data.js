@@ -6,6 +6,7 @@
    PVData.state     reads and writes the address, so every view has a link
    PVData.panel     the side panel that opens on a click
    PVData.tip       the small box on hover
+   PVData.menus     the menus over a list, which adjust to each other
    PVData.save      downloads: a table (CSV), a text, a picture (SVG or PNG)
    PVData.figure    a chart made into a picture that can stand alone in an
                     article: title, the filters in use, legend, sources, citation
@@ -224,6 +225,85 @@
     tools.__pvFigure = make;
     tools.setAttribute("data-keep-figure", "");
     return tools;
+  };
+
+  // ------------------------------------------------------------ the menus over a list
+
+  // The menus over a list adjust to each other (the editor's word of 16
+  // December 2026: with Europe chosen, "Country" holds the countries of Europe).
+  // Each menu holds only the choices that still leave something in the list,
+  // given the search and what the other menus say. Events in Monitor, Actors in
+  // Monitor, Countries in Monitor and Who Counts as Populist? use it.
+  //
+  // S is the page's state, one value for each menu, "" where the menu says
+  // "All". `sels` holds the menus, as the page built them with every choice.
+  // `rules` says, for a menu named by its key in S:
+  //   of      of(row): the values a row of the list stands for. A menu without
+  //           it is never narrowed and leaves the rows to the page.
+  //   within  within(value): where a choice must also lie inside what another
+  //           menu says. An item can name a country of Europe and one outside
+  //           it; with Europe chosen, only the first stands under "Country".
+  //   leads   the menus it leads. "Region" leads "Country": every region can be
+  //           chosen at any time, and a country that does not lie in the region
+  //           chosen goes back to "All countries". The same for "Kind of news"
+  //           and "Type".
+  // What an address says is always shown as it is, also where two of its
+  // choices do not go together: only a reader's own choice moves another menu.
+  PV.menus = function (S, sels, rules) {
+    var keys = Object.keys(rules), all = {}, drawn = {};
+    keys.forEach(function (k) {
+      all[k] = Array.prototype.map.call(sels[k].options, function (o) { return [o.value, o.text]; });
+    });
+
+    // Does a row pass every menu but those named in skip?
+    function passes(row, skip) {
+      return keys.every(function (k) {
+        return !S[k] || !rules[k].of || skip.indexOf(k) >= 0 || rules[k].of(row).indexOf(S[k]) >= 0;
+      });
+    }
+
+    // The choices of one menu that leave something in these rows
+    function open(k, rows) {
+      var skip = [k].concat(rules[k].leads || []), within = rules[k].within, out = {};
+      rows.forEach(function (row) {
+        if (passes(row, skip)) rules[k].of(row).forEach(function (v) { if (!within || within(v)) out[v] = true; });
+      });
+      return out;
+    }
+
+    return {
+      passes: function (row) { return passes(row, []); },
+      // After a reader's choice in menu k: what it leads and no longer fits
+      // goes back to "All", one after the other. Where the search alone leaves
+      // no row, nothing is moved.
+      settle: function (k, rows) {
+        if (!rows.length) return;
+        ((rules[k] && rules[k].leads) || []).forEach(function (c) {
+          if (S[c] && !open(c, rows)[S[c]]) S[c] = "";
+        });
+      },
+      // The choices of every menu, for the rows the search leaves. What is
+      // chosen always stands in its menu. `wider`, where a page gives it, are
+      // the rows its widest view holds: a choice found only there stands in its
+      // menu and cannot be picked, so that a country the data hold never looks
+      // missing. A menu is written again only where its choices changed.
+      draw: function (rows, wider) {
+        keys.forEach(function (k) {
+          if (rules[k].of) {
+            var can = open(k, rows), held = wider ? open(k, wider) : {};
+            var fits = function (v) { return !v || can[v] || v === S[k]; };
+            var list = all[k].filter(function (o) { return fits(o[0]) || held[o[0]]; });
+            var now = list.map(function (o) { return o[0] + (fits(o[0]) ? "" : "-"); }).join("|");
+            if (drawn[k] !== now) {
+              drawn[k] = now;
+              sels[k].textContent = "";
+              list.forEach(function (o) { sels[k].appendChild(PV.el("option", { value: o[0], text: o[1], disabled: !fits(o[0]) })); });
+            }
+          }
+          sels[k].value = S[k];
+        });
+      }
+    };
   };
 
   PV.section = function (body, title, kids, note) {

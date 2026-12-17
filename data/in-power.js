@@ -260,13 +260,7 @@
     next.addEventListener("click", function () { stop(); S.year = String(Math.min(NOW, +S.year + 1)); draw(); });
     ui.yearLabel = el("p", { class: "pv-ip-year", "aria-live": "polite" });
     // A list to open a country without the map: small countries are hard to tap
-    var isos = {};
-    Object.keys(P.countries).forEach(function (iso) { isos[iso] = true; });
-    Object.keys(NOWSTATE).forEach(function (iso) { isos[iso] = true; });
-    var pick = el("select", { id: "ip-country" }, [el("option", { value: "", text: "Choose a country" })]);
-    Object.keys(isos).sort(function (a, b) { return name(a).localeCompare(name(b)); }).forEach(function (iso) {
-      pick.appendChild(el("option", { value: iso, text: name(iso) }));
-    });
+    var pick = ui.pick = el("select", { id: "ip-country" });
     pick.addEventListener("change", function () { var iso = pick.value; pick.value = ""; if (iso) openCountry(iso); });
     app.appendChild(el("div", { class: "pv-ip-controls" }, [
       el("div", { class: "pv-ip-fields" }, [
@@ -300,6 +294,26 @@
     ui.list = el("div", { class: "pv-ip-list" });
     app.appendChild(ui.list);
     app.appendChild(PV.linksBox(P.links, name));
+  }
+
+  // The list holds the countries the view covers: with "Parties in government"
+  // the 31 of The PopuList, with "Heads of government" those with a graded
+  // term. Now is the Monitor's whoever decides, so there the list holds all.
+  function drawPick() {
+    var lens = isNow() ? "either" : S.lens;
+    if (ui.pickLens === lens) return;
+    ui.pickLens = lens;
+    var isos = {};
+    Object.keys(P.countries).forEach(function (iso) {
+      var c = P.countries[iso];
+      if (lens === "either" || (lens === "party" ? c.cab : c.lead).length) isos[iso] = true;
+    });
+    if (lens === "either") Object.keys(NOWSTATE).forEach(function (iso) { isos[iso] = true; });
+    ui.pick.textContent = "";
+    ui.pick.appendChild(el("option", { value: "", text: "Choose a country" }));
+    Object.keys(isos).sort(function (a, b) { return name(a).localeCompare(name(b)); }).forEach(function (iso) {
+      ui.pick.appendChild(el("option", { value: iso, text: name(iso) }));
+    });
   }
 
   function play() {
@@ -337,6 +351,7 @@
       ? "<strong>Now</strong> <span>as reported by PopuliVerse Monitor " + PV.esc(MON ? MON.issue : "") + "</span>"
       : "<strong>" + y + "</strong> <span>on 1 July</span>";
     ui.note.textContent = lensNote();
+    drawPick();
     drawLegend();
     drawMap();
     drawCounts();

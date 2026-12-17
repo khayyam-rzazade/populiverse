@@ -936,11 +936,14 @@
     // year: from ... to ...
     var years = Array.from(new Set(works.map(function (w) { return w.year; }).filter(Boolean))).sort();
     if (years.length) {
-      var choices = function () {
-        return [el("option", { value: "", text: "Any" })].concat(years.map(function (y) { return el("option", { value: y, text: y }); }));
-      };
-      ui.from = el("select", { id: "pv-lib-from", onchange: function () { state.from = parseInt(ui.from.value, 10) || null; refresh(true); } }, choices());
-      ui.to = el("select", { id: "pv-lib-to", onchange: function () { state.to = parseInt(ui.to.value, 10) || null; refresh(true); } }, choices());
+      ui.years = years;
+      ui.from = el("select", { id: "pv-lib-from", onchange: function () {
+        state.from = parseInt(ui.from.value, 10) || null;
+        // "To" never ends before "From" begins: a year that no longer fits goes back to "Any"
+        if (state.from && state.to && state.to < state.from) state.to = null;
+        refresh(true);
+      } });
+      ui.to = el("select", { id: "pv-lib-to", onchange: function () { state.to = parseInt(ui.to.value, 10) || null; refresh(true); } });
       ui.groups.year = group("Year", "year", !!(state.from || state.to), el("div", { class: "pv-lib-years" }, [
         el("div", { class: "pv-lib-field" }, [el("label", { for: "pv-lib-from", text: "From" }), ui.from]),
         el("div", { class: "pv-lib-field" }, [el("label", { for: "pv-lib-to", text: "To" }), ui.to])
@@ -1364,6 +1367,29 @@
 
   function current() { return sorted(works.filter(function (w) { return fits(w); })); }
 
+  // "From" and "To" hold the years from the first to the last work that fits
+  // everything else, and "To" begins at the year chosen in "From", so that no
+  // two years leave nothing. What is chosen always stands in its list. A list is
+  // written again only where its years changed.
+  function offerYears(pool) {
+    var first = Infinity, last = 0;
+    pool.forEach(function (w) {
+      if (w.year && w.year < first) first = w.year;
+      if (w.year && w.year > last) last = w.year;
+    });
+    [[ui.from, first, state.from], [ui.to, Math.max(first, state.from || 0), state.to]].forEach(function (o) {
+      var list = ui.years.filter(function (y) { return (y >= o[1] && y <= last) || y === o[2]; });
+      if (o[2] && list.indexOf(o[2]) < 0) list = list.concat(o[2]).sort();
+      if (o[0].dataset.years !== list.join()) {
+        o[0].dataset.years = list.join();
+        o[0].textContent = "";
+        o[0].appendChild(el("option", { value: "", text: "Any" }));
+        list.forEach(function (y) { o[0].appendChild(el("option", { value: y, text: y })); });
+      }
+      o[0].value = o[2] || "";
+    });
+  }
+
   function refresh(restart) {
     if (restart) shown = PAGE_SIZE;
     var list = current();
@@ -1373,7 +1399,6 @@
     if (document.activeElement !== ui.name) ui.name.value = state.name;
     if (document.activeElement !== ui.surname) ui.surname.value = state.surname;
     ui.sort.value = state.sort;
-    if (ui.from) { ui.from.value = state.from || ""; ui.to.value = state.to || ""; }
     ui.oa.checked = state.oa;
 
     // the count next to each choice: works that fit everything else
@@ -1402,6 +1427,7 @@
     });
     // the two long lists are narrowed after the counts, not before
     Object.keys(ui.narrow).forEach(narrow);
+    if (ui.from) offerYears(state.from || state.to ? pool("year") : list);
     var free = pool("oa").filter(function (w) { return w.e.oa; }).length;
     ui.oaCount.textContent = free;
     ui.oa.disabled = free === 0 && !state.oa;

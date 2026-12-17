@@ -38,6 +38,11 @@ Javier Milei a Populist? What Research Says", "Populism in Argentina: Leaders,
 News and Research". Only the heading and the line under it are seen on the
 page, and they stay as they are. The build's report prints every name.
 
+Each actor's and each country's page carries the mark of its region, which
+gives it the region's colour, as on the six reviews: the bar above the title and
+the rule under the headings. In the two lists from A to Z each name has the small
+square of its region beside it. The six colours stand in edition.scss.
+
 Nothing has to be done by hand. When a new issue is published with its file
 of tags, its items appear on these pages at the next build. The pages are not
 kept in the repository (see .gitignore): they are written again every time.
@@ -128,6 +133,19 @@ def taxonomy_names():
     for m in re.finditer(r'tag:\s*"region:([^"]+)"\s*\n\s*label:\s*"([^"]+)"', text):
         region[m.group(1)] = m.group(2)
     return country, region_of, region
+
+
+def region_marks(region_of, region):
+    """The mark of each country's region, as edition.scss writes it: the region's
+    name in small letters, with hyphens ("middle-east-and-north-africa"). An actor
+    takes the mark of its country. A page without a mark keeps Data's colour."""
+    return {c: region[r].lower().replace(" ", "-") for c, r in region_of.items() if r in region}
+
+
+def region_link(name, address, mark):
+    """A name in one of the two lists from A to Z, with the small square of its
+    region beside it."""
+    return "[%s](%s.qmd)" % (name, address) + ("{.pv-reg-mark .pv-reg-%s}" % mark if mark else "")
 
 
 # ---------------------------------------------------------------- the issues
@@ -280,8 +298,9 @@ def page(title, description, body, wide=False, pagetitle="", description_meta=""
     the line shown under that name (findability, Stage 2). note_line is a small
     line above "Found an error?", such as "Reviewed December 2026". Every page
     written here is a page of Data and carries its mark, pv-sec-data, which gives
-    it Data's colour; a review of a region also carries its region's mark,
-    pv-reg-<region> (the colour round, edition.scss)."""
+    it Data's colour; a review of a region, a country's page and an actor's page
+    also carry their region's mark, pv-reg-<region> (the colour round,
+    edition.scss)."""
     return "\n".join([
         "---",
         "title: " + yaml_text(title),
@@ -898,6 +917,11 @@ def main():
     if bad:
         note("countries in the tags that the Library does not know, left out: " + ", ".join(bad))
 
+    mark_of = region_marks(region_of, region)
+    no_mark = [a["name"] for a in actors if a["country"] not in mark_of]
+    if no_mark:
+        note("NOTE: no region colour for " + ", ".join(no_mark) + ": monitor/actors.csv gives no single country that the Library knows.")
+
     written = set()
     search_names = []  # the name of every page written here, for the report
 
@@ -949,9 +973,10 @@ def main():
             body += ["- [%s in Populists in Power](../data/in-power.html#%s)" % (land, iso_of[a["country"]])]
         search_name, search_line = actor_search(a, bool(mine))
         search_names.append(search_name)
+        reg = mark_of.get(a["country"], "")
         files[a["id"] + ".qmd"] = page(a["name"], "What PopuliVerse Monitor reported on %s." % actor_in_sentence(a), body,
-                                       pagetitle=search_name, description_meta=search_line)
-        listing.append("- [%s](%s.qmd), %s. %d %s." % (a["name"], a["id"], land, len(mine), "item" if len(mine) == 1 else "items"))
+                                       pagetitle=search_name, description_meta=search_line, region=reg)
+        listing.append("- %s, %s. %d %s." % (region_link(a["name"], a["id"], reg), land, len(mine), "item" if len(mine) == 1 else "items"))
     search_names.append("Populist Leaders and Parties Around the World: Actors in the Monitor")
     files["index.qmd"] = page("Actors in Monitor", "The populist actors in PopuliVerse Monitor: why each is on the list, what the datasets say and what the Monitor reported.", [
         "::: {.pv-prose .pv-data-lede}",
@@ -960,7 +985,7 @@ def main():
         "See [the rules](../monitor/rules.qmd#who).",
         ":::",
         "",
-    ] + app("actors") + ["## All Actors, A to Z {#all}", ""] + listing, wide=True,
+    ] + app("actors") + ["## All Actors, A to Z {#all}", "", "::: {.pv-reglist}"] + listing + [":::"], wide=True,
         pagetitle=search_names[-1])
     write_all(written, os.path.join(ROOT, "actors"), files)
 
@@ -995,16 +1020,17 @@ def main():
                      % (h["heading"][:1].lower() + h["heading"][1:], h["address"])]
         search_name, search_line = country_search(country[c], here, bool(mine), n)
         search_names.append(search_name)
+        reg = mark_of.get(c, "")
         files[c + ".qmd"] = page(country[c], "What PopuliVerse Monitor reported on %s." % country_in_sentence(country[c]), body,
-                                 pagetitle=search_name, description_meta=search_line)
-        listing.append("- [%s](%s.qmd). %d %s." % (country[c], c, len(mine), "item" if len(mine) == 1 else "items"))
+                                 pagetitle=search_name, description_meta=search_line, region=reg)
+        listing.append("- %s. %d %s." % (region_link(country[c], c, reg), len(mine), "item" if len(mine) == 1 else "items"))
     search_names.append("Populism by Country: Where Populists Are Active and in Power")
     files["index.qmd"] = page("Countries in Monitor", "The countries in PopuliVerse Monitor: the actors followed in each, who holds power today and what the Monitor reported.", [
         "::: {.pv-prose .pv-data-lede}",
         "Every country that has stood in an issue of Populi*Verse* Monitor, with the actors followed there, who of them holds power today and what the Monitor reported.",
         ":::",
         "",
-    ] + app("countries", world=True) + ["## All Countries, A to Z {#all}", ""] + listing, wide=True,
+    ] + app("countries", world=True) + ["## All Countries, A to Z {#all}", "", "::: {.pv-reglist}"] + listing + [":::"], wide=True,
         pagetitle=search_names[-1])
     write_all(written, os.path.join(ROOT, "countries"), files)
 

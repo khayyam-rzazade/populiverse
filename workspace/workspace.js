@@ -1587,7 +1587,9 @@
       add(kindsNav, row);
     }
 
-    function load() {
+    // `led` says that a Project has just been chosen. It leads the tag and the
+    // reading status: one that leaves nothing in it goes back to all.
+    function load(led) {
       ui.label.textContent = SEARCH_LABEL[state.kind] || "Search your shelf";
       var q = "/api/keep?kind=" + state.kind + "&order=" + state.order + "&from=" + state.from;
       if (state.q) q += "&q=" + encodeURIComponent(state.q);
@@ -1599,6 +1601,10 @@
         findItNow = both[2];
         if (r.status === 401 || r.status === 403) { location.href = PAGES.home; return; }
         if (!r.ok) { clear(ui.list); add(ui.list, message(r.data.error || "Your shelf could not be loaded just now. Please try again.", "error")); return; }
+        if (led === true && !(r.data.things || []).length) {
+          if (state.tag && !(r.data.tags || []).some(function (t) { return t.name === state.tag && t.n; })) { state.tag = ""; return load(true); }
+          if (state.status && !(r.data.reading || {})[state.status]) { state.status = ""; return load(true); }
+        }
         counts = r.data.counts || {};
         drawKinds();
         drawSide(r.data);
@@ -1615,7 +1621,7 @@
         myProjects.forEach(function (p) {
           add(pick, h("option", { value: p.id, text: p.title, selected: state.project === p.id }));
         });
-        pick.addEventListener("change", function () { state.project = pick.value; state.from = 0; load(); });
+        pick.addEventListener("change", function () { state.project = pick.value; state.from = 0; load(true); });
         add(ui.side, h("div", { class: "pv-ws-group" },
           h("h2", { class: "pv-ws-group-h" }, h("label", { for: "ws-project", text: "Project" })), pick));
       }
@@ -1626,13 +1632,16 @@
       }
       var group = h("div", { class: "pv-ws-group" }, h("h2", { class: "pv-ws-group-h", text: "Your Tags" }));
       tags.forEach(function (t) {
-        var box = h("input", { type: "checkbox", id: "tag-" + t.name, checked: state.tag === t.name });
+        // A tag that leaves nothing with the other filters is switched off, as
+        // in the Library. The one chosen can always be unticked.
+        var off = !t.n && state.tag !== t.name;
+        var box = h("input", { type: "checkbox", id: "tag-" + t.name, checked: state.tag === t.name, disabled: off });
         box.addEventListener("change", function () {
           state.tag = box.checked ? t.name : "";
           state.from = 0;
           load();
         });
-        add(group, h("label", { class: "pv-ws-opt", for: "tag-" + t.name }, box,
+        add(group, h("label", { class: "pv-ws-opt" + (off ? " is-empty" : ""), for: "tag-" + t.name }, box,
           h("span", { class: "pv-ws-opt-n", text: t.name }), h("span", { class: "pv-ws-opt-c", text: String(t.n) })));
       });
       add(ui.side, group);
@@ -1689,6 +1698,7 @@
       READING.forEach(function (r) {
         add(row, h("button", { class: "pv-ws-seg" + (state.status === r[0] ? " is-on" : ""), type: "button",
           "aria-pressed": state.status === r[0] ? "true" : "false",
+          disabled: !bars[r[0]] && state.status !== r[0],
           onclick: function () { state.status = state.status === r[0] ? "" : r[0]; state.from = 0; load(); } },
           h("span", { class: "pv-ws-swatch is-" + r[0], "aria-hidden": "true" }), r[1] + " " + (bars[r[0]] || 0)));
       });
@@ -2345,7 +2355,10 @@
         if (!state.q && !on().length && !state.project) noteCount = r.data.total || 0;
         drawSide();
         clear(ui.head);
-        add(ui.head, h("p", { class: "pv-ws-count-line", text: plural(r.data.total || 0, "note", "notes") }));
+        // As many as the list holds: all that the search and the Project leave,
+        // or those of the kinds ticked
+        var n = on().length ? on().reduce(function (s, k) { return s + (counts[k] || 0); }, 0) : r.data.total || 0;
+        add(ui.head, h("p", { class: "pv-ws-count-line", text: plural(n, "note", "notes") }));
         drawList(r.data, data);
       });
     }
@@ -2364,9 +2377,11 @@
       }
       var group = h("div", { class: "pv-ws-group" }, h("h2", { class: "pv-ws-group-h", text: "Notes On" }));
       KINDS.forEach(function (k) {
-        var box = h("input", { type: "checkbox", id: "on-" + k[0], checked: !!state.on[k[0]] });
+        // A kind with no note under the other filters is switched off
+        var off = !counts[k[0]] && !state.on[k[0]];
+        var box = h("input", { type: "checkbox", id: "on-" + k[0], checked: !!state.on[k[0]], disabled: off });
         box.addEventListener("change", function () { state.on[k[0]] = box.checked; state.from = 0; load(); });
-        add(group, h("label", { class: "pv-ws-opt", for: "on-" + k[0] }, box,
+        add(group, h("label", { class: "pv-ws-opt" + (off ? " is-empty" : ""), for: "on-" + k[0] }, box,
           h("span", { class: "pv-ws-opt-n", text: k[1] }), h("span", { class: "pv-ws-opt-c", text: String(counts[k[0]] || 0) })));
       });
       add(ui.side, group);

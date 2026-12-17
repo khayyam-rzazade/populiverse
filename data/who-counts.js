@@ -107,6 +107,8 @@
     var el0 = vpLatest(r.k === "leader" ? partyOf(r) : r);
     r.vpNow = el0 ? el0[1] : null;
     r.mon = MON_BY_DATA[r.id] || null;
+    // The datasets that hold the row, for the menu "Held by"
+    r.held = ["pl", "gs", "vp"].filter(function (k) { return r[k]; }).concat(termsOf(r).length ? ["gd"] : []);
   }
 
   function popuNow(p, r) {
@@ -217,12 +219,25 @@
       select("sort", "Order", [["name", "Country, then name"], ["az", "Name"], ["vp", "V-Party score, highest first"], ["gd", "Speeches, most populist first"], ["mark", "Differ first"]])
     ]);
     app.appendChild(filters);
+    // The menus adjust to each other (PV.menus, in pv-data.js): each holds only
+    // what still leaves a party or a leader in the view. A region leads its
+    // countries. "Show" says which rows there are at all, so it is never
+    // narrowed and leads the others, the most particular first.
+    ui.menus = PV.menus(S, ui.f, {
+      show: { leads: ["country", "mark", "ds", "mon", "kind", "region"] },
+      kind: { of: function (r) { return [r.k]; } },
+      region: { of: function (r) { return [r.region]; }, leads: ["country"] },
+      country: { of: function (r) { return [r.c]; } },
+      mark: { of: function (r) { return [r.m]; } },
+      ds: { of: function (r) { return r.held; } },
+      mon: { of: function (r) { return !r.mon ? [] : r.mon.power ? ["1", "power"] : ["1"]; } }
+    });
 
     // The views
     ui.tabs = el("div", { class: "pv-wc-tabs", role: "tablist" });
     [["table", "Table"], ["timeline", "Timeline"], ["compare", "Compare"]].forEach(function (v) {
       var b = el("button", { type: "button", role: "tab", class: "pv-wc-tab", "data-view": v[0], text: v[1] });
-      b.addEventListener("click", function () { S.view = v[0]; run(); });
+      b.addEventListener("click", function () { S.view = v[0]; run("view"); });
       ui.tabs.appendChild(b);
     });
     ui.count = el("p", { class: "pv-wc-count", "aria-live": "polite" });
@@ -240,8 +255,10 @@
   function stat(n, label, set) {
     var b = el("button", { type: "button", class: "pv-wc-stat" }, [el("span", { class: "pv-wc-stat-n", text: String(n) }), el("span", { class: "pv-wc-stat-l", text: label })]);
     b.addEventListener("click", function () {
-      // A number shows exactly what it counts: every other filter is cleared
-      var keep = { view: S.view, sort: S.sort, group: S.group };
+      // A number shows exactly what it counts: every other filter is cleared.
+      // Compare cannot show it, having only the parties with a score and a
+      // verdict, so from there the number opens the table.
+      var keep = { view: S.view === "compare" ? "table" : S.view, sort: S.sort, group: S.group };
       Object.keys(DEFAULTS).forEach(function (k) { S[k] = DEFAULTS[k]; });
       Object.keys(keep).forEach(function (k) { S[k] = keep[k]; });
       Object.keys(set).forEach(function (k) { S[k] = set[k]; });
@@ -257,7 +274,7 @@
     var s = el("select", { id: id });
     opts.forEach(function (o) { s.appendChild(el("option", { value: o[0], text: o[1] })); });
     s.value = S[key];
-    s.addEventListener("change", function () { S[key] = s.value; shown = STEP; run(); });
+    s.addEventListener("change", function () { S[key] = s.value; shown = STEP; run(key); });
     ui.f[key] = s;
     return el("div", { class: "pv-wc-field" }, [el("label", { for: id, class: "pv-wc-label", text: label }), s]);
   }
@@ -266,21 +283,8 @@
 
   function words() { return PV.fold(S.q).trim().split(/\s+/).filter(Boolean); }
 
-  function fits(r, q) {
-    // Every filter but "Show"
-    if (S.kind && r.k !== S.kind) return false;
-    if (S.region && r.region !== S.region) return false;
-    if (S.country && r.c !== S.country) return false;
-    if (S.mark && r.m !== S.mark) return false;
-    if (S.ds) {
-      if (S.ds === "gd" && !termsOf(r).length) return false;
-      if (S.ds !== "gd" && !r[S.ds]) return false;
-    }
-    if (S.mon === "1" && !r.mon) return false;
-    if (S.mon === "power" && !(r.mon && r.mon.power)) return false;
-    for (var i = 0; i < q.length; i++) if (r.find.indexOf(q[i]) < 0) return false;
-    return true;
-  }
+  // A search looks in everyone the datasets hold, whatever "Show" says
+  function shows(r, q) { return S.show === "all" || r.pop || q.length > 0; }
 
   function closeness(r, whole, first) {
     // In a search, a name that is the word typed comes before one that only holds it
@@ -294,11 +298,22 @@
     return best;
   }
 
-  function run() {
+  // `changed` names the menu the reader has just used, if it was a menu
+  function run(changed) {
     var q = words();
-    // A search looks in everyone the datasets hold, whatever "Show" says
-    wide = ROWS.filter(function (r) { return fits(r, q); });
-    list = wide.filter(function (r) { return S.show === "all" || r.pop || q.length; });
+    var found = ROWS.filter(function (r) { return q.every(function (w) { return r.find.indexOf(w) >= 0; }); });
+    // The rows the view can show, for the menus: in Compare the parties with a
+    // score and a verdict, whatever "Show" says; elsewhere what "Show" leaves
+    var compare = S.view === "compare";
+    if (compare && changed === "view") takeGroup(found);
+    var inView = found.filter(function (r) { return compare ? compareGroup(r, S.group) >= 0 : shows(r, q); });
+    if (!(compare && changed === "show")) ui.menus.settle(changed, inView);
+    // A country where nobody is classed populist stays in its menu, switched
+    // off, until "Show" says everyone
+    ui.menus.draw(inView, compare ? null : found);
+    // Every filter but "Show", and then "Show" too
+    wide = found.filter(ui.menus.passes);
+    list = wide.filter(function (r) { return shows(r, q); });
     var cmp = {
       name: function (a, b) { return (a.cl || "").localeCompare(b.cl || "") || a.n.localeCompare(b.n); },
       az: function (a, b) { return a.n.localeCompare(b.n); },
@@ -738,33 +753,53 @@
 
   // ============================================================ compare
 
-  function groupsOf() {
-    return S.group === "gs"
+  function groupsOf(group) {
+    return group === "gs"
       ? [[4, "Strongly populist", "p3"], [3, "Moderately populist", "p2"], [2, "Moderately pluralist", "s1"], [1, "Strongly pluralist", "s2"]]
       : [["Populist", "Populist", "p3"], ["Borderline", "Borderline populist", "p2"], ["Populist until", "Populist earlier", "p1"], ["Not populist", "Not populist", "none"], ["No entry", "No entry", "none"]];
   }
 
-  function comparePoints(groups) {
+  function compareGroup(r, group) {
+    // The verdict a party stands under in Compare, or -1 where it has no score
+    // in V-Party or no verdict in the other dataset
+    if (r.k !== "party" || r.vpNow === null) return -1;
+    // The PopuList covers elections from 1989, so only parties that V-Party saw since then
+    var key = group === "gs" ? (r.gs ? r.gs.t : null) : ((r.pl || POPU_COUNTRIES[r.c]) && vpLatest(r)[0] >= 1989 ? r.plv.label.replace(/ \d+$/, "") : null);
+    if (key === null) return -1;
+    var gi = -1;
+    groupsOf(group).forEach(function (g, i) { if (g[0] === key) gi = i; });
+    return gi;
+  }
+
+  function comparePoints() {
     // Every party that the filters leave, whatever "Show" says: a comparison of the
     // parties classed populist alone would hide the ones they are compared with
     var pts = [];
     wide.forEach(function (r) {
-      if (r.k !== "party" || r.vpNow === null) return;
+      var gi = compareGroup(r, S.group);
+      if (gi < 0) return;
       var last = vpLatest(r);
-      // The PopuList covers elections from 1989, so only parties that V-Party saw since then
-      var key = S.group === "gs" ? (r.gs ? r.gs.t : null) : ((r.pl || POPU_COUNTRIES[r.c]) && last[0] >= 1989 ? r.plv.label.replace(/ \d+$/, "") : null);
-      if (key === null) return;
-      var gi = -1;
-      groups.forEach(function (g, i) { if (g[0] === key) gi = i; });
-      if (gi >= 0) pts.push({ r: r, g: gi, v: r.vpNow, year: last[0], vote: last[4] });
+      pts.push({ r: r, g: gi, v: r.vpNow, year: last[0], vote: last[4] });
     });
     return pts;
   }
 
+  // Compare opened with its tab: where the filters leave no party with the
+  // verdict chosen, and some with the other one, the other is taken. So Compare
+  // opens on the survey for Latin America, which The PopuList does not cover.
+  function takeGroup(found) {
+    var left = found.filter(ui.menus.passes), other = S.group === "gs" ? "pl" : "gs";
+    var any = function (g) { return left.some(function (r) { return compareGroup(r, g) >= 0; }); };
+    if (!any(S.group) && any(other)) S.group = other;
+  }
+
   function drawCompare() {
-    var groups = groupsOf();
-    var pts = comparePoints(groups);
-    var grp = el("select", { id: "wc-group" }, [el("option", { value: "pl", text: "The PopuList, as of 2026" }), el("option", { value: "gs", text: "the Global Party Survey of 2019" })]);
+    var groups = groupsOf(S.group);
+    var pts = comparePoints();
+    // Only a dataset with a verdict on a party the filters leave, and the one chosen
+    var grp = el("select", { id: "wc-group" }, [["pl", "The PopuList, as of 2026"], ["gs", "the Global Party Survey of 2019"]].filter(function (o) {
+      return o[0] === S.group || wide.some(function (r) { return compareGroup(r, o[0]) >= 0; });
+    }).map(function (o) { return el("option", { value: o[0], text: o[1] }); }));
     grp.value = S.group;
     grp.addEventListener("change", function () { S.group = grp.value; run(); });
     ui.legend.appendChild(el("p", {}, [

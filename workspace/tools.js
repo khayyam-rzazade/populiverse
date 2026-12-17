@@ -498,6 +498,19 @@
     return out;
   }
 
+  // The choices of a menu, written again. What is chosen always stands in it.
+  function refill(pick, list, value) {
+    clear(pick.sel);
+    list.forEach(function (o) { pick.sel.appendChild(h("option", { value: o[0], text: o[1] })); });
+    pick.sel.value = value;
+  }
+  // "To" begins at the year chosen in "From", so that no period ends before it
+  // starts. A later "From" takes "To" with it.
+  function followFrom(S, toPick) {
+    if (Number(S.from) > Number(S.to)) S.to = S.from;
+    refill(toPick, yearList(Number(S.from), NOW_YEAR), S.to);
+  }
+
   // The stamp every view carries: the datasets with their versions, the last
   // issue of the Monitor, and the day the view was made.
   function stamp(d) {
@@ -533,6 +546,14 @@
     };
 
     var regions = [["", "All regions"]].concat(Object.keys(REGIONS).map(function (k) { return [k, REGIONS[k]]; }));
+    // A case that is not on the Monitor's list is never in power by the Monitor,
+    // whatever the data, so "In power today" then leaves that answer out. Any
+    // other criterion stays, also one that finds no case: "no case matched" is
+    // an answer too.
+    function powers() {
+      return [["", "Either way"], ["yes", "In power today, by the Monitor"], ["no", "Not in power today"]]
+        .filter(function (o) { return o[0] !== "yes" || S.monitor !== "no" || S.power === "yes"; });
+    }
     var out = h("div");
     var form = h("div", { class: "pv-ws-form pv-ws-select-form" });
     add(body, form, out);
@@ -543,11 +564,10 @@
       kindPick.sel.addEventListener("change", function () { S.cases = kindPick.sel.value; draw(); run(); });
       var regionPick = picker("region", "Region", regions, S.region);
       var fromPick = picker("from", "From", yearList(1990, NOW_YEAR), S.from);
-      var toPick = picker("to", "To", yearList(1990, NOW_YEAR), S.to);
+      var toPick = picker("to", "To", yearList(Number(S.from), NOW_YEAR), S.to);
       var monPick = picker("monitor", "Followed by the Monitor",
         [["", "Either way"], ["yes", "On the Monitor's list"], ["no", "Not on the Monitor's list"]], S.monitor);
-      var powerPick = picker("power", "In power today",
-        [["", "Either way"], ["yes", "In power today, by the Monitor"], ["no", "Not in power today"]], S.power,
+      var powerPick = picker("power", "In power today", powers(), S.power,
         "Today means the last issue of the Monitor, " + d.mon.issue + ".");
 
       var middle = [];
@@ -591,7 +611,9 @@
           S.verdict = verdictPick ? verdictPick.sel.value : "";
           S.agree = agreePick ? agreePick.sel.value : "";
           S.kind = actorKindPick ? actorKindPick.sel.value : "";
-          if (Number(S.from) > Number(S.to)) { S.to = S.from; toPick.sel.value = S.to; }
+          followFrom(S, toPick);
+          if (p === monPick && S.monitor === "no" && S.power === "yes") S.power = "";
+          refill(powerPick, powers(), S.power);
           run();
         });
       });
@@ -1019,14 +1041,14 @@
     if (!subjects0.some(function (o) { return o[0] === S.on; })) S.on = "";
     var subject = picker("on", "The chronology is of", subjects0, S.on);
     var fromPick = picker("cfrom", "From", yearList(1990, NOW_YEAR), S.from);
-    var toPick = picker("cto", "To", yearList(1990, NOW_YEAR), S.to);
+    var toPick = picker("cto", "To", yearList(Number(S.from), NOW_YEAR), S.to);
     add(form, subject.el, h("div", { class: "pv-ws-pair" }, fromPick.el, toPick.el));
     [subject, fromPick, toPick].forEach(function (p) {
       p.sel.addEventListener("change", function () {
         S.on = subject.sel.value;
         S.from = fromPick.sel.value;
         S.to = toPick.sel.value;
-        if (Number(S.from) > Number(S.to)) { S.to = S.from; toPick.sel.value = S.to; }
+        followFrom(S, toPick);
         run();
       });
     });
@@ -1290,14 +1312,14 @@
     if (!list.some(function (o) { return o[0] === S.on; })) S.on = "";
     var subject = picker("fon", "The case file is of", list, S.on);
     var fromPick = picker("ffrom", "From", yearList(1990, NOW_YEAR), S.from);
-    var toPick = picker("fto", "To", yearList(1990, NOW_YEAR), S.to);
+    var toPick = picker("fto", "To", yearList(Number(S.from), NOW_YEAR), S.to);
     add(form, subject.el, h("div", { class: "pv-ws-pair" }, fromPick.el, toPick.el));
     [subject, fromPick, toPick].forEach(function (p) {
       p.sel.addEventListener("change", function () {
         S.on = subject.sel.value;
         S.from = fromPick.sel.value;
         S.to = toPick.sel.value;
-        if (Number(S.from) > Number(S.to)) { S.to = S.from; toPick.sel.value = S.to; }
+        followFrom(S, toPick);
         run();
       });
     });

@@ -29,6 +29,8 @@ talk: "1"                                   # the number of the Talk
 guest: "[Guest Name]"
 guest-line: "[Position] at [University]"    # one line, as the guest wants it
 guest-orcid: ""                             # the guest's ORCID iD, if they give one
+guest-cite: ""            # only if the surname has more than one word: the name as a
+                          # reference writes it, for example "Rovira Kaltwasser, Cristóbal"
 
 # ---- ON PUBLICATION DAY: fill in these two lines, between the quotation marks.
 date: ""                  # the day of publication, as year-month-day

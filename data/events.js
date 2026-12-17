@@ -41,7 +41,7 @@
 
   var M = null, EV = [], MONTHS = [], AXIS = [], ACT = {}, LAND = {};
   var DEF = { q: "", period: "", fam: "", type: "", region: "", country: "", actor: "", issue: "", kind: "", sort: "new", view: "time" };
-  var S = Object.assign({}, DEF), ui = {}, list = [], shown = STEP, f = {};
+  var S = Object.assign({}, DEF), ui = {}, list = [], shown = STEP, f = {}, menus = null;
 
   PV.load(host.getAttribute("data-monitor")).then(function (m) {
     M = m;
@@ -97,12 +97,14 @@
     }
   }
 
-  function from() {
+  // The first month of a period
+  function since(p) {
     // "Last 12 months" is counted back from the month of the latest issue, not
     // from today, so the page never stands empty when an issue is late.
-    if (!S.period || !MONTHS.length) return "";
-    return monthsBack(MONTHS[MONTHS.length - 1], +S.period);
+    if (!p || !MONTHS.length) return "";
+    return monthsBack(MONTHS[MONTHS.length - 1], +p);
   }
+  function from() { return since(S.period); }
 
   function span(ms) {
     if (!ms.length) return "";
@@ -155,6 +157,21 @@
       select("kind", "Full items or entries", [["", "Both"], ["full", "Full items"], ["entry", "One-line entries"]]),
       select("sort", "Order", [["new", "Newest first"], ["old", "Oldest first"], ["type", "Type, then date"], ["country", "Country, then date"]])
     ]));
+    // The menus adjust to each other (PV.menus, in pv-data.js): each holds only
+    // what still leaves an item. A region leads its countries, and a kind of
+    // news its types.
+    menus = PV.menus(S, f, {
+      period: { of: function (e) {
+        return PERIODS.map(function (p) { return p[0]; }).concat(S.period).filter(function (p) { return p && e.month >= since(p); });
+      } },
+      fam: { of: function (e) { return [e.f]; }, leads: ["type"] },
+      type: { of: function (e) { return [e.type]; } },
+      region: { of: function (e) { return e.regs; }, leads: ["country"] },
+      country: { of: function (e) { return e.iso; }, within: function (i) { return !S.region || (LAND[i] && LAND[i].reg === S.region); } },
+      actor: { of: function (e) { return e.actors; } },
+      issue: { of: function (e) { return [e.issue]; } },
+      kind: { of: function (e) { return [e.k]; } }
+    });
 
     ui.tabs = el("div", { class: "pv-wc-tabs", role: "tablist" }, [["time", "Over time"], ["kinds", "Kinds and types"], ["table", "Table"]].map(function (v) {
       var b = el("button", { type: "button", role: "tab", class: "pv-wc-tab", "data-view": v[0], text: v[1] });
@@ -185,7 +202,7 @@
     var s = el("select", { id: "ev-" + key });
     opts.forEach(function (o) { s.appendChild(el("option", { value: o[0], text: o[1] })); });
     s.value = S[key];
-    s.addEventListener("change", function () { S[key] = s.value; shown = STEP; run(); });
+    s.addEventListener("change", function () { S[key] = s.value; shown = STEP; run(key); });
     f[key] = s;
     return el("div", { class: "pv-wc-field" }, [el("label", { for: "ev-" + key, class: "pv-wc-label", text: text }), s]);
   }
@@ -236,19 +253,13 @@
 
   function words() { return PV.fold(S.q).trim().split(/\s+/).filter(Boolean); }
 
-  function run() {
+  // `changed` names the menu the reader has just used, if it was a menu
+  function run(changed) {
     var q = words();
-    list = period(EV).filter(function (e) {
-      if (S.fam && e.f !== S.fam) return false;
-      if (S.type && e.type !== S.type) return false;
-      if (S.region && e.regs.indexOf(S.region) < 0) return false;
-      if (S.country && e.iso.indexOf(S.country) < 0) return false;
-      if (S.actor && e.actors.indexOf(S.actor) < 0) return false;
-      if (S.issue && e.issue !== S.issue) return false;
-      if (S.kind && e.k !== S.kind) return false;
-      for (var i = 0; i < q.length; i++) if (e.find.indexOf(q[i]) < 0) return false;
-      return true;
-    });
+    var found = EV.filter(function (e) { return q.every(function (w) { return e.find.indexOf(w) >= 0; }); });
+    menus.settle(changed, found);
+    menus.draw(found);
+    list = found.filter(menus.passes);
     list.sort({
       new: function (a, b) { return byDate(b, a); },
       old: byDate,

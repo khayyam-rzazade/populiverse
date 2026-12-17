@@ -86,8 +86,12 @@ local function read_date(s)
            long = tonumber(d) .. " " .. MONTHS[tonumber(m)] .. " " .. y }
 end
 
--- "Luca Manucci" becomes "Manucci, Luca".
-local function inverted(name)
+-- "Luca Manucci" becomes "Manucci, Luca". The last word is taken as the
+-- surname, so a surname of more than one word ("Rovira Kaltwasser", "de la
+-- Torre") is given in the header as a reference writes it, in the line
+-- "guest-cite" or "interviewer-cite", and that is taken as it is.
+local function inverted(name, given)
+  if given and given ~= "" then return given end
   local first, last = name:match("^(.+)%s+(%S+)$")
   if not first then return name end
   return last .. ", " .. first
@@ -253,17 +257,19 @@ function Pandoc(doc)
   local kicker = (kind == "talk" and "PopuliVerse Talks" or "Field Interviews") ..
                  (number ~= "" and (" · No. " .. number) or "")
 
-  local person, person_line, person_orcid, subtitle
+  local person, person_line, person_orcid, person_cite, subtitle
   if kind == "talk" then
     person = trim(str(meta["guest"]))
     person_line = trim(str(meta["guest-line"]))
     person_orcid = trim(str(meta["guest-orcid"]))
+    person_cite = trim(str(meta["guest-cite"]))
     subtitle = "A Talk with " .. person
     if person == "" then problem("the header has no guest (the line \"guest:\").") end
   else
     person = trim(str(meta["interviewer"]))
     person_line = trim(str(meta["interviewer-line"]))
     person_orcid = trim(str(meta["interviewer-orcid"]))
+    person_cite = trim(str(meta["interviewer-cite"]))
     subtitle = "An interview by " .. person
     if person == "" then problem("the header has no interviewer (the line \"interviewer:\").") end
   end
@@ -292,9 +298,9 @@ function Pandoc(doc)
   local where = doi ~= "" and ("https://doi.org/" .. doi) or address
   local no = number ~= "" and (" " .. number) or ""
   if kind == "talk" then
-    cite_plain = inverted(person) .. ". " .. year .. ". “" .. title .. ".” Interview by " ..
+    cite_plain = inverted(person, person_cite) .. ". " .. year .. ". “" .. title .. ".” Interview by " ..
                  EDITOR_CITE .. ". " .. series .. no .. ". " .. where .. "."
-    cite_html = esc(inverted(person)) .. ". " .. year .. ". “" .. esc(title) .. ".” Interview by " ..
+    cite_html = esc(inverted(person, person_cite)) .. ". " .. year .. ". “" .. esc(title) .. ".” Interview by " ..
                 EDITOR_CITE .. ". <em>" .. series .. "</em>" .. no .. ". " .. esc(where) .. "."
     local apa_no = number ~= "" and (", " .. number) or ""
     cite2_plain = "Rzazade, K. (" .. year .. "). " .. title .. " [Interview with " .. person .. "]. " ..
@@ -302,7 +308,7 @@ function Pandoc(doc)
     cite2_html = "Rzazade, K. (" .. year .. "). " .. esc(title) .. " [Interview with " .. esc(person) ..
                  "]. <em>" .. series .. "</em>" .. apa_no .. ". " .. esc(where)
     bibtex = "@misc{populiverse_talks_" .. number:gsub("[^%w]", "_") .. ",\n" ..
-             "  author = {" .. inverted(EDITOR_CITE) .. " and " .. inverted(person) .. "},\n" ..
+             "  author = {" .. inverted(EDITOR_CITE) .. " and " .. inverted(person, person_cite) .. "},\n" ..
              "  title = {" .. title .. "},\n" ..
              "  year = {" .. year .. "},\n" ..
              "  howpublished = {{PopuliVerse} Talks" .. (number ~= "" and (", no. " .. number) or "") .. "},\n" ..
@@ -310,11 +316,11 @@ function Pandoc(doc)
              (doi ~= "" and ("  doi = {" .. doi .. "},\n") or "") ..
              "  url = {" .. address .. "}\n}\n"
   else
-    cite_plain = inverted(person) .. ". " .. year .. ". “" .. title .. ".” " .. series .. no .. ". " .. where .. "."
-    cite_html = esc(inverted(person)) .. ". " .. year .. ". “" .. esc(title) .. ".” <em>" .. series ..
+    cite_plain = inverted(person, person_cite) .. ". " .. year .. ". “" .. title .. ".” " .. series .. no .. ". " .. where .. "."
+    cite_html = esc(inverted(person, person_cite)) .. ". " .. year .. ". “" .. esc(title) .. ".” <em>" .. series ..
                 "</em>" .. no .. ". " .. esc(where) .. "."
     bibtex = "@misc{populiverse_field_interviews_" .. number:gsub("[^%w]", "_") .. ",\n" ..
-             "  author = {" .. inverted(person) .. "},\n" ..
+             "  author = {" .. inverted(person, person_cite) .. "},\n" ..
              "  title = {" .. title .. "},\n" ..
              "  year = {" .. year .. "},\n" ..
              "  howpublished = {{PopuliVerse} Field Interviews" .. (number ~= "" and (", no. " .. number) or "") .. "},\n" ..
