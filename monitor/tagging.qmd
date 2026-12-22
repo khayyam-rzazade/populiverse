@@ -4,7 +4,10 @@ description: "The number, date, countries, actors and type of each item of the M
 # This page explains the tags. It is not an issue, so the issue settings are switched off here.
 google-scholar: false
 citation: false
-toc: false
+# "On this page", the list of the page's parts, stands at the right on a wide
+# screen only (edition.scss, "The wide-screen round").
+toc: true
+body-classes: fullcontent pv-list-wide pv-sec-monitor
 ---
 
 <!-- EVERY CHANGE TO THE TAGS: raise the version number and the date in the line below. -->

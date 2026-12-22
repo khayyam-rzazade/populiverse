@@ -31,6 +31,10 @@ project:
     # all unless the browser carries the mark the Workspace leaves when a person
     # signs in. See the notes inside the file.
     - "/keep.js"
+    # What stands beside the text on a wide screen: it measures the two parts of
+    # the side column on an issue and on Commentary's front page. See the notes
+    # inside the file.
+    - "/beside.js"
     # The picture shown when a link to the site is shared (LinkedIn, messages).
     - "populiverse-card.png"
     # The script of "Actors in Monitor" and "Countries in Monitor", and of the
@@ -203,3 +207,5 @@ format:
         <script src="/counter.js" defer></script>
         <!-- "Save" and "Note" for a reader who is signed in, see keep.js. -->
         <script src="/keep.js" defer></script>
+        <!-- The side column on a wide screen, see beside.js. -->
+        <script src="/beside.js" defer></script>

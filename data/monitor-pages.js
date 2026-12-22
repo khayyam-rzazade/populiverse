@@ -557,7 +557,7 @@
       (parent || svg).appendChild(n);
       return n;
     }
-    svg.setAttribute("width", width); svg.setAttribute("height", H); svg.setAttribute("class", "pv-ma-tl"); svg.setAttribute("role", "img");
+    svg.setAttribute("width", width); svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + width + " " + H); svg.setAttribute("class", "pv-ma-tl"); svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", "Monitor items of " + plural(rows.length, "actor", "actors") + ", " + span());
     MONTHS.forEach(function (m, i) {
       var a = x(day(m + "-01")), b = i + 1 < MONTHS.length ? x(day(MONTHS[i + 1] + "-01")) : x(T1);
@@ -668,7 +668,7 @@
 
     function mapChart(box, width, pic) {
       var height = Math.round(width * 0.5);
-      var svg = d3.select(box).append("svg").attr("width", width).attr("height", height).attr("class", "pv-ip-svg").attr("role", "img")
+      var svg = d3.select(box).append("svg").attr("width", width).attr("height", height).attr("viewBox", "0 0 " + width + " " + height).attr("class", "pv-ip-svg").attr("role", "img")
         .attr("aria-label", "World map of the countries in PopuliVerse Monitor, by " + (S.map === "power" ? "actors in power today" : "the number of items"));
       var proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [width - 4, height - 4]], { type: "Sphere" }), path = d3.geoPath(proj);
       svg.append("path").datum({ type: "Sphere" }).attr("d", path).attr("class", "pv-ip-sphere");

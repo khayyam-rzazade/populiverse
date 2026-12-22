@@ -1,6 +1,10 @@
 ---
 title: "Privacy"
 description: "What personal data PopuliVerse handles, and what it does not."
+# "On this page", the list of the page's parts, stands at the right on a wide
+# screen only (edition.scss, "The wide-screen round").
+toc: true
+body-classes: fullcontent pv-list-wide
 ---
 
 Last updated: 5 December 2026

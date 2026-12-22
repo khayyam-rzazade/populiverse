@@ -291,7 +291,7 @@ def item_line(it):
     return "- %s · %s · %s *(%s, item %d)*" % (when(it["date"], it["date_end"]), it["type"], what, it["issue"], it["n"])
 
 
-def page(title, description, body, wide=False, pagetitle="", description_meta="", note_line="", region=""):
+def page(title, description, body, wide=False, pagetitle="", description_meta="", note_line="", region="", parts=False):
     """A page. title and description are what a reader sees: the heading, the
     line under it and the share card. pagetitle and description_meta are what a
     search engine reads: the name in the browser tab and in search results, and
@@ -300,7 +300,9 @@ def page(title, description, body, wide=False, pagetitle="", description_meta=""
     written here is a page of Data and carries its mark, pv-sec-data, which gives
     it Data's colour; a review of a region, a country's page and an actor's page
     also carry their region's mark, pv-reg-<region> (the colour round,
-    edition.scss)."""
+    edition.scss). With parts, the list of the page's parts stands at its right
+    on a wide screen only (the wide-screen round, edition.scss); the two marks
+    keep a tablet and a phone as they were without it."""
     return "\n".join([
         "---",
         "title: " + yaml_text(title),
@@ -309,9 +311,10 @@ def page(title, description, body, wide=False, pagetitle="", description_meta=""
         ["description-meta: " + yaml_text(description_meta)] if description_meta else []) + [
         "google-scholar: false",
         "citation: false",
-        "toc: false",
+        "toc: true" if parts else "toc: false",
     ] + (["page-layout: full"] if wide else []) + [
-        "body-classes: " + " ".join((["pv-data"] if wide else []) + ["pv-sec-data"] + (["pv-reg-" + region] if region else [])),
+        "body-classes: " + " ".join((["pv-data"] if wide else []) + (["fullcontent", "pv-list-wide"] if parts else [])
+                                    + ["pv-sec-data"] + (["pv-reg-" + region] if region else [])),
     ] + [
         "---",
         "",
@@ -854,18 +857,20 @@ def populism_pages(country, region_of, region, places, written):
     # ---- the six reviews
     for r, head, text in reviews:
         most_are_on(r, text)
-        body = ["::: {.pv-prose}", resolve(text, r), ""]
+        # The headings stand in the page itself, not inside a box: a heading in
+        # a box is left out of the list of the page's parts.
+        body = [resolve(text, r), ""]
         mine = [c for c in places if region_of.get(c) == r]
         if mine:
             body += ["## In PopuliVerse Monitor", "",
                      (NBSP + "· ").join("[%s](../countries/%s.qmd)" % (country[c], c) for c in sorted(mine, key=lambda c: country[c])), ""]
         body += ["## Other Regions", "", "::: {.pv-reglist}"]
         body += ["- [%s](%s.qmd){.pv-reg-mark .pv-reg-%s}" % (h["heading"], h["address"], region_key(h)) for o, h, _ in reviews if o != r]
-        body += [":::", ""] + cite(head["heading"], head["address"]) + [":::"]
+        body += [":::", ""] + cite(head["heading"], head["address"])
         files[head["address"] + ".qmd"] = page(head["heading"], head["under the heading"], body,
                                                pagetitle=head["name in search"],
                                                note_line=("Reviewed " + head["reviewed"]) if head.get("reviewed") else "",
-                                               region=region_key(head))
+                                               region=region_key(head), parts=True)
         names.append(head["name in search"])
 
     # ---- What Is Populism?
@@ -885,12 +890,16 @@ def populism_pages(country, region_of, region, places, written):
         n = works.count(approach=a["id"])
         line += " [%s%s%s](library:approach=%s) name it." % (nice(n), NBSP, "work" if n == 1 else "works", a["id"])
         six.append(line)
-    text = text.replace("{approaches}", "\n".join(six))
+    # The list stands in a box that Quarto's own mark puts into the site search:
+    # of a page with headings the search reads the paragraphs and the parts
+    # under a heading, but no list that stands above the first heading. Without
+    # the mark the six definitions could not be found by the search box.
+    text = text.replace("{approaches}", "\n".join(["::: {.quarto-include-in-search-index}"] + six + [":::"]))
     text = text.replace("{regions}", "\n".join(["::: {.pv-reglist}"] + [
         ("- [%s](%s.qmd){.pv-reg-mark .pv-reg-%s}" + NBSP + "· %s" + NBSP + "works")
         % (h["heading"], h["address"], region_key(h), nice(works.count(region=r))) for r, h, _ in reviews] + [":::"]))
-    body = ["::: {.pv-prose}", resolve(text), ""] + cite(head["heading"], head["address"]) + [":::"]
-    files[head["address"] + ".qmd"] = page(head["heading"], head["under the heading"], body, pagetitle=head["name in search"])
+    body = [resolve(text), ""] + cite(head["heading"], head["address"])
+    files[head["address"] + ".qmd"] = page(head["heading"], head["under the heading"], body, pagetitle=head["name in search"], parts=True)
     names.insert(0, head["name in search"])
 
     write_all(written, os.path.join(ROOT, "data"), files)

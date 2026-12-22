@@ -30,16 +30,28 @@ include-in-header:
     }
     </script>
 listing:
-  id: issues
-  contents: "*/*.qmd"
-  sort: "date desc"
-  # each issue is shown as a small cover with its number and month on it, and
-  # its title, the month it covers and one line on what is in it next to the
-  # cover. The file issues.ejs, next to this page, draws the list.
-  template: issues.ejs
+  # "The Newest Issue", the panel beside the opening paragraph on a wide screen.
+  # It takes the newest issue by itself, so a new issue needs no change here.
+  # Under 992 pixels of width it is not shown: the list below opens with the
+  # same issue. The file newest.ejs, next to this page, draws it.
+  - id: newest
+    contents: "*/*.qmd"
+    sort: "date desc"
+    max-items: 1
+    template: newest.ejs
+  - id: issues
+    contents: "*/*.qmd"
+    sort: "date desc"
+    # each issue is shown as a small cover with its number and month on it, and
+    # its title, the month it covers and one line on what is in it. The file
+    # issues.ejs, next to this page, draws the list.
+    template: issues.ejs
 ---
 
 The Monitor is a monthly digest of what populist actors did around the world. It is for readers who do not follow the news every day and still want a reliable picture. It describes what happened. It also includes a list of the month's scientific publications on populism. It does not analyse or judge. Every item links to its sources. Populism is the object of study, never the target.
+
+::: {#newest}
+:::
 
 ## Issues
 

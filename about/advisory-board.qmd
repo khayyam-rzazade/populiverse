@@ -11,7 +11,8 @@ Every entry has the same parts, in the same order:
   2. the posts, inside ::: {.pv-member-posts}: for each post the institution,
      then the position. A member with two posts has two pairs; there each
      institution is linked to the member's page at it, and the second
-     institution carries {.pv-member-place .pv-more}
+     institution carries {.pv-member-place .pv-more}. An institution that has
+     no page of the member stands without a link
   3. the research focus
 To add a member, copy one entry from ::: {.pv-member} to its closing :::
 and put it in its alphabetical place.
@@ -36,9 +37,13 @@ and put it in its alphabetical place.
 [[Sandra]{.pv-member-first} [Destradi]{.pv-member-last}](https://uni-freiburg.de/politik/startseite/einrichtung/internationale-beziehungen/prof-dr-sandra-destradi/)
 
 ::: {.pv-member-posts}
-[University of Freiburg]{.pv-member-place}
+[[University of Freiburg]{.pv-member-place}](https://uni-freiburg.de/politik/startseite/einrichtung/internationale-beziehungen/prof-dr-sandra-destradi/)
 
 [Professor of Political Science and Chair of International Relations]{.pv-member-role}
+
+[Reichman University]{.pv-member-place .pv-more}
+
+[DAAD Long-Term Guest Professor]{.pv-member-role}
 
 :::
 
@@ -120,7 +125,7 @@ and put it in its alphabetical place.
 
 [[Institute of Political Studies, Polish Academy of Sciences]{.pv-member-place .pv-more}](https://isppan.waw.pl/kadra/dr-hab-monika-sus/)
 
-[Associate Professor, Department of European Studies]{.pv-member-role}
+[Professor, Chair of the European Studies Department]{.pv-member-role}
 
 :::
 
@@ -133,7 +138,7 @@ and put it in its alphabetical place.
 ::: {.pv-member-posts}
 [Hebrew University of Jerusalem]{.pv-member-place}
 
-[Lecturer (Assistant Professor), Department of International Relations]{.pv-member-role}
+[Senior Lecturer (Associate Professor), Department of International Relations]{.pv-member-role}
 
 :::
 
@@ -150,7 +155,7 @@ and put it in its alphabetical place.
 
 :::
 
-[Foreign policy analysis, populism and foreign policy, Latin America]{.pv-member-focus}
+[Foreign policy analysis, populism and foreign policy, Latin American foreign policy]{.pv-member-focus}
 :::
 
 :::

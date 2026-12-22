@@ -1,6 +1,10 @@
 ---
 title: "Licence"
 description: "How you may reuse what PopuliVerse publishes, and what the Library's tags are not covered by."
+# "On this page", the list of the page's parts, stands at the right on a wide
+# screen only (edition.scss, "The wide-screen round").
+toc: true
+body-classes: fullcontent pv-list-wide
 # A part of this page that carries the mark "pv-iv-when-open" is about the
 # Interviews section. While the section is closed, the live site leaves such a
 # part out (scripts/finish_site.py, point 5). The preview on this computer

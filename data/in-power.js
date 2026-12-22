@@ -391,7 +391,7 @@
 
   function mapChart(host, width, pic) {
     var height = Math.round(width * 0.5);
-    var svg = d3.select(host).append("svg").attr("width", width).attr("height", height).attr("class", "pv-ip-svg")
+    var svg = d3.select(host).append("svg").attr("width", width).attr("height", height).attr("viewBox", "0 0 " + width + " " + height).attr("class", "pv-ip-svg")
       .attr("role", "img").attr("aria-label", "World map of populists in power, " + (isNow() ? "now" : S.year));
     PV.defs(svg);
     var proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [width - 4, height - 4]], { type: "Sphere" });
@@ -494,7 +494,7 @@
     var max = d3.max(data, function (d) { return sum(d.n, STACK); }) || 1;
     var x = d3.scaleBand().domain(data.map(function (d) { return d.year; }).concat([NOW])).range([left, width - right]).paddingInner(0.18);
     var y = d3.scaleLinear().domain([0, max]).nice().range([height - bottom, top]);
-    var svg = d3.select(host).append("svg").attr("width", width).attr("height", height).attr("class", "pv-ip-bars")
+    var svg = d3.select(host).append("svg").attr("width", width).attr("height", height).attr("viewBox", "0 0 " + width + " " + height).attr("class", "pv-ip-bars")
       .attr("role", "img").attr("aria-label", "Countries by the place populists held in government, " + P.from + " to " + (NOW - 1));
     PV.defs(svg);
     var ax = svg.append("g").attr("class", "pv-axis");
