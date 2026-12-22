@@ -11585,6 +11585,20 @@ main.content > p:has(+ .quarto-listing > .pv-newest) {
   }
 }
 
+// Commentary's front page on a low window. The call and the list under it need
+// about 630 pixels of height (about 670 under 1280 pixels of width). On a lower
+// window the list lost its last lines and scrolled inside itself (the Fable
+// check, 22 December 2026). beside.js measures whether both have room; when
+// they have not, the list is not shown and the call stays in view. Under 560
+// pixels nothing is held (the rule above), so the list can stand there.
+@include pv-wide {
+  @media (min-height: 560px) {
+    body.pv-side-crowded.pv-sec-commentary.pv-front #quarto-content > #quarto-margin-sidebar {
+      display: none;
+    }
+  }
+}
+
 // While beside.js measures the two parts of the side column.
 @include pv-wide {
   body.pv-measuring :is(#quarto-margin-sidebar, .pv-issue-facts, .pv-issue-facts > .pv-issue-actions, #call-for-commentary) {
