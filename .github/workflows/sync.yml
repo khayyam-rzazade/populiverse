@@ -31,7 +31,9 @@ jobs:
   sync:
     # Fixed on purpose: the script is tested with the R that this system provides.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Zotero needs about 10 seconds for each 100 works, so 14,000 works take about
+    # 25 minutes to read. 90 leaves room for a slow night and for a larger Library.
+    timeout-minutes: 90
     env:
       LANG: C.UTF-8
     steps:
