@@ -14,6 +14,9 @@ and it needs OpenCV and numpy (pip install opencv-python-headless numpy).
                                            a region of the Monitor (856 x 536)
                person-talks, person-field, person-commentary
                                            a portrait in that section (920 x 1150)
+               person-about                a portrait on an About page, of the editor or of a
+                                           member of the Advisory Board, in the colour of the
+                                           text (920 x 1150)
   setting    zoom=1.75, ay=.42 (how the photo is cut: 0 is its top, 1 its foot),
              ax=.5 (the same from left to right), gamma=.5 (lighter below 1),
              clahe=3.2 (more contrast in the small parts)
@@ -56,6 +59,7 @@ KINDS = {
     "person-talks": ("pv-sec-talks", 460, 575, "person"),
     "person-field": ("pv-sec-field", 460, 575, "person"),
     "person-commentary": ("pv-sec-commentary", 460, 575, "person"),
+    "person-about": ("pv-ink", 460, 575, "person"),
 }
 # The two looks, as the editor approved them ("it is good now")
 PLACE = dict(pitch=3.2, dot=.5, deepk=.78, lightk=.06, under=.5, clahe=2.2, gamma=1.0, ax=.5, ay=.5, zoom=1.0)
