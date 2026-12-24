@@ -1,13 +1,14 @@
-# Settings shared by every Commentary piece in this folder.
-# Google Scholar metadata and the "Cite this" box are switched on here,
-# so each new piece gets them without any extra step.
-# The exact citation wording (2026/1, pp. x-y, DOI) is set later, with the piece template.
+# Settings of the pages in this folder. There is one: the Commentary page.
+# An issue is a PDF with a file of facts beside it (2027-1/issue.yml), and
+# neither the issue nor a piece has a web page (the editor, 23 December 2026).
+# The two lines on citation speak of a page that is a piece. The Commentary page
+# switches both off for itself.
 google-scholar: true
 citation:
   type: article-journal
   container-title: "PopuliVerse Commentary"
 license: "CC BY"
 toc: false
-# The mark of the section: every piece takes Commentary's colour
+# The mark of the section: its pages take Commentary's colour
 # (edition.scss, "The colour round").
 body-classes: pv-sec-commentary

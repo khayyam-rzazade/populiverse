@@ -25,7 +25,7 @@ PopuliVerse is the universe of populism. It is one place to study populism, to f
 ## What Is Here
 
 [The Library](../library/index.qmd)
-: A database of research on populism, built for literature reviews.
+: A database of research on populism, built for understanding the field.
 
 [PopuliVerse Monitor](../monitor/index.qmd)
 : A monthly digest of what populist actors did around the world.

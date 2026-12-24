@@ -1,0 +1,1298 @@
+/* PopuliVerse Monitor: the section's own front page (the look round, 23 December
+   2026).
+
+   Only monitor/index.qmd loads this file, after front.css. The frame of the
+   page, the buttons, the large numbers, the covers with their cards, the map of
+   dots with its box, the dots of the items and the reading box are those of the
+   front pages (front.css), so that Home, Commentary's page and this one stay one
+   family. Here stands what only this page has; every name of it starts with
+   "pv-mo-". Its parts are written by scripts/make_front.py from the issues; what
+   happens under the mouse, with the keyboard and on a tap is in front.js.
+
+   The page shows one month at a time. What belongs to a month carries its mark
+   (data-month), and what belongs to the months that are not chosen carries
+   "is-off" as well.
+
+   The colour is the section's own, slate: --sec, a tint of it in --sec-tint, a
+   middle shade in --sec-mid and a deeper one in --sec-deep (edition.scss). */
+
+body.pv-sec-monitor.pv-full {
+  --side: max(4vw, 1.25rem);   /* the margin of the page, where a part cannot count in hundredths of the page */
+}
+
+.pv-sec-monitor.pv-full main.content .is-off {
+  display: none;
+}
+
+body.pv-full.pv-sec-monitor main.content :is(.pv-mo-around, .pv-mo-regions, .pv-mo-lower) h2 {
+  padding: 0;
+  border: 0;
+  color: var(--sec);
+  font-size: 1.875rem;
+  line-height: 1.4;
+}
+
+/* Quarto gives the first heading of a part some room above it on a narrow screen */
+body.pv-sec-monitor.pv-full #quarto-content :is(.pv-mo-around, .pv-mo-lower) h2 {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------- the front
+   A slate block with the title, the buttons and the overview to listen to at the
+   left; the photo of the month at the right; the cover crosses the lower edge.
+   The same two columns as the front of Commentary's page. */
+
+body.pv-sec-monitor.pv-full #quarto-content > main.content {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  grid-template-rows: auto 1fr;
+}
+
+.pv-sec-monitor.pv-full main.content > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+body.pv-sec-monitor.pv-full #title-block-header.quarto-title-block.default {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  margin: 0;
+  padding: 3.5rem 1rem 0 var(--side);
+  background: var(--sec);
+}
+
+body.pv-sec-monitor.pv-full #title-block-header .title {
+  color: #FFFFFF;
+  font-size: clamp(2.25rem, 1.2rem + 2.4vw, 3.5rem);
+  line-height: 1.12;
+}
+
+body.pv-sec-monitor.pv-full #title-block-header.quarto-title-block.default .description {
+  max-width: 35rem;
+  margin: 1.125rem 0 0;
+  padding: 0;
+  background: none;
+  color: #FFFFFF;
+  font-size: 1.1875rem;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.pv-sec-monitor.pv-full main.content > .pv-mo-doors {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 1.75rem 2rem 4rem var(--side);
+  background: var(--sec);
+}
+
+main.content .pv-fp-button.is-paper:is(:hover, :focus-visible) {
+  background: var(--sec-tint);
+  color: var(--pv-ink);
+}
+
+main.content .pv-fp-button.is-frame:is(:hover, :focus-visible) {
+  color: var(--sec-deep);
+}
+
+.pv-mo-doors :focus-visible,
+.pv-mo-front figcaption :focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* ---- the overview of the newest issue. The wave moves only while it plays. */
+
+.pv-mo-listen {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 35rem;
+  margin-top: 1.625rem;
+  padding: .5rem 1.125rem .5rem .5rem;
+  background: var(--sec-deep);
+  border: 1px solid var(--sec-mid);
+  color: #FFFFFF;
+  font-size: .9375rem;
+}
+
+main.content .pv-mo-play {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: #FFFFFF;
+  border: 0;
+  border-radius: 50%;
+  color: var(--sec);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+main.content .pv-mo-play:is(:hover, :focus-visible) {
+  background: var(--sec-tint);
+  color: var(--sec-deep);
+}
+
+.pv-mo-play svg {
+  display: block;
+}
+
+/* the sign of "play" stands a little to the right, or it looks off its centre */
+.pv-mo-play:not(.is-playing) svg {
+  margin-left: 3px;
+}
+
+.pv-mo-wave {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  height: 2.25rem;
+}
+
+.pv-mo-wave i {
+  flex: 0 1 5px;
+  min-width: 2px;
+  background: #FFFFFF;
+  transition: opacity .3s ease;
+}
+
+/* while it plays, the part that is still to come stands back */
+.is-heard .pv-mo-wave i:not(.is-past) {
+  opacity: .45;
+}
+
+.is-playing ~ .pv-mo-wave i {
+  animation: pv-mo-wave 1s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * .1s);
+}
+
+@keyframes pv-mo-wave {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(.35); }
+}
+
+.pv-mo-listen .is-long {
+  flex: none;
+  font-size: .75rem;
+  white-space: nowrap;
+}
+
+/* ---- the photo of the month, its credit in its upper corner, the cover */
+
+.pv-sec-monitor.pv-full main.content > .pv-mo-front {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-height: clamp(28.75rem, 28vw, 38rem);
+  background: var(--sec);
+}
+
+.pv-mo-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.pv-mo-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pv-mo-photo figcaption {
+  position: absolute;
+  right: 0;
+  top: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: .375rem .75rem;
+  background: var(--sec);
+  color: #FFFFFF;
+  font-size: .6875rem;
+  line-height: 1.5;
+}
+
+main.content .pv-mo-photo figcaption a {
+  color: #FFFFFF;
+  text-decoration-color: var(--sec-mid);
+}
+
+.pv-mo-cover {
+  position: absolute;
+  z-index: 2;
+  right: var(--side);
+  bottom: -3.5rem;
+  width: clamp(13rem, 16vw, 17rem);
+}
+
+.pv-mo-cover .pv-fp-stand {
+  width: 100%;
+  margin: 0;
+}
+
+main.content .pv-mo-cover a.pv-fp-cover {
+  box-shadow: 0 14px 30px rgba(17, 17, 17, .3);
+}
+
+main.content .pv-mo-cover a.pv-fp-cover:is(:hover, :focus-visible) {
+  transform: translateY(-5px);
+  box-shadow: 0 24px 44px rgba(17, 17, 17, .4);
+}
+
+/* an issue without a photo: the slate alone, on its own map in white dots */
+.pv-mo-front.is-alone {
+  overflow: visible;
+}
+
+.pv-mo-front.is-alone > .pv-fp-month {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+}
+
+/* ---------------------------------------------------------------- around the world */
+
+.pv-mo-around {
+  position: relative;
+  padding-top: 5.75rem;
+}
+
+.pv-mo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  padding: 0 var(--edge);
+}
+
+.pv-mo-says {
+  margin-top: .25rem;
+  color: var(--pv-soft);
+  font-size: .8125rem;
+}
+
+.pv-mo-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.pv-mo-pick[hidden] {
+  display: none;
+}
+
+.pv-mo-pick button {
+  flex: none;
+  height: 2.75rem;
+  padding: 0 1.125rem;
+  background: #FFFFFF;
+  border: 1px solid var(--sec);
+  color: var(--sec);
+  font-size: .875rem;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.pv-mo-pick button:hover {
+  background: var(--sec-tint);
+}
+
+.pv-mo-pick button[aria-pressed="true"] {
+  background: var(--sec);
+  color: #FFFFFF;
+}
+
+/* ---- the map: the countries of the month in the colour of their region. The name
+   of the month stands on it, but not in it: the places of the marks are counted in
+   hundredths of the map alone. */
+
+.pv-mo-map {
+  position: relative;
+  margin-top: 1rem;
+}
+
+/* The countries as links, unseen, for the keyboard. They stand at the middle of the
+   map: a browser that moves the page to the one that is reached brings the map
+   into the window. */
+.pv-mo-map .pv-fp-lit {
+  top: 50%;
+  bottom: auto;
+}
+
+.pv-mo-lit {
+  stroke-width: 13.6;
+  transition: opacity .6s ease;
+}
+
+.pv-mo-lit > use {
+  stroke: var(--reg);
+}
+
+.pv-sec-monitor.pv-full main.content .pv-mo-lit.is-off {
+  display: inline;
+  opacity: 0;
+}
+
+/* the countries with most items: a dot with a ring around it. A second ring goes
+   out from it, twice, when the map comes into view and when a month is chosen.
+   The rings lie over the neighbours too, so the mouse goes through them to the
+   dots; only a name is there for the mouse itself. */
+.pv-mo-mark {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.pv-mo-mark > i,
+.pv-mo-mark::before,
+.pv-mo-mark::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.pv-mo-mark > i {
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--reg);
+  border: 2px solid #FFFFFF;
+}
+
+.pv-mo-mark::before,
+.pv-mo-mark::after {
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--reg);
+}
+
+.pv-mo-mark::after {
+  opacity: 0;
+}
+
+.pv-mo-world.is-seen .pv-mo-mark::after {
+  animation: pv-fp-pulse 2s ease-out 2;
+}
+
+.pv-mo-mark > p {
+  position: absolute;
+  pointer-events: auto;
+  left: 16px;
+  top: -14px;
+  padding: .25rem .625rem;
+  background: #FFFFFF;
+  border: 1px solid var(--pv-ink);
+  box-shadow: 0 6px 16px rgba(17, 17, 17, .14);
+  font-size: .8125rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pv-mo-mark.to-left > p {
+  left: auto;
+  right: 16px;
+}
+
+.pv-mo-mark.to-top > p {
+  top: auto;
+  bottom: 10px;
+}
+
+.pv-mo-mark.to-foot > p {
+  top: 10px;
+}
+
+/* right above or right below its country */
+.pv-mo-mark.to-mid > p {
+  left: 0;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.pv-mo-mark.to-mid.to-top > p {
+  bottom: 15px;
+}
+
+.pv-mo-mark.to-mid.to-foot > p {
+  top: 15px;
+}
+
+.pv-mo-mark.is-open > p {
+  opacity: 0;
+}
+
+/* the box of a country says in two more lines what the Monitor has on it */
+.pv-fp-box-says {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: .25rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+/* the name of the month, large. It leads to the issue. */
+.pv-mo-when {
+  position: absolute;
+  left: var(--edge);
+  bottom: 1.5rem;
+  font-size: clamp(1.5rem, 2.75vw, 4rem);
+  line-height: 1.05;
+}
+
+main.content .pv-mo-when a {
+  color: var(--pv-ink);
+  text-decoration: none;
+}
+
+main.content .pv-mo-when a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .16em;
+}
+
+/* ---------------------------------------------------------------- the month
+   Every month stands in the same place, one over the other, and only the chosen
+   one is seen. So the page keeps its height when the month changes. */
+
+.pv-mo-months {
+  display: grid;
+}
+
+.pv-mo-month {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(18.75rem, 25%, 30rem);
+  align-items: start;
+  gap: 3.5rem;
+  padding: 1.625rem var(--edge) 0;
+}
+
+.pv-mo-month .pv-fp-numbers {
+  gap: 1rem 2.75rem;
+}
+
+.pv-mo-month .pv-fp-number b {
+  font-size: 2.75rem;
+}
+
+.pv-mo-month .pv-fp-region {
+  border-bottom-color: #D5D3CD;
+}
+
+/* ---- the actors: a row under the mouse turns white and moves in */
+
+.pv-mo-actors {
+  padding: 1.25rem 1.375rem 1.375rem;
+  background: var(--sec-tint);
+  border-top: 5px solid var(--sec);
+}
+
+body.pv-full.pv-sec-monitor main.content .pv-mo-actors h3 {
+  margin: 0;
+  color: var(--sec);
+  font-size: 1.25rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.pv-mo-actors ul {
+  margin-top: .625rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-mo-actors li {
+  margin: 0;
+}
+
+main.content a.pv-mo-row {
+  display: flex;
+  justify-content: space-between;
+  gap: .875rem;
+  padding: .5625rem 0;
+  border-bottom: 1px solid #C9CED2;
+  color: var(--pv-ink);
+  font-size: .875rem;
+  line-height: 1.55;
+  text-decoration: none;
+  transition: background-color .2s ease, padding .2s ease;
+}
+
+main.content a.pv-mo-row:is(:hover, :focus-visible) {
+  padding-left: .75rem;
+  padding-right: .5rem;
+  background: #FFFFFF;
+  color: var(--pv-ink);
+}
+
+/* ---------------------------------------------------------------- the six regions
+   The tiles touch each other, and none of them changes its place or its width:
+   the mouse is always on exactly one. What comes forward is the face of a tile. */
+
+.pv-mo-regions {
+  margin-top: 4rem;
+  padding: 0 var(--edge);
+}
+
+body.pv-full.pv-sec-monitor main.content .pv-mo-regions h2 {
+  padding-bottom: .625rem;
+  border-bottom: 1px solid var(--pv-ink);
+}
+
+.pv-mo-tiles {
+  --gap: 1.375rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: calc(1.5rem - var(--gap) / 2) calc(var(--gap) / -2) 0;
+}
+
+.pv-mo-tile {
+  position: relative;
+  display: flex;
+  padding: calc(var(--gap) / 2);
+}
+
+/* the ground under the white words: the region's colour, deeper where it has to be */
+.pv-mo-tile.pv-reg-europe { --ground: #27485A; }
+.pv-mo-tile.pv-reg-north-america { --ground: #6E4722; }
+.pv-mo-tile.pv-reg-latin-america { --ground: #8E4037; }
+.pv-mo-tile.pv-reg-asia-pacific { --ground: #47603A; }
+.pv-mo-tile.pv-reg-middle-east-and-north-africa { --ground: #6F5F3A; }
+.pv-mo-tile.pv-reg-sub-saharan-africa { --ground: #843F5B; }
+
+.pv-mo-face {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: #FFFFFF;
+  transition: transform .28s ease, box-shadow .28s ease, opacity .28s ease;
+}
+
+.pv-mo-pic {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+
+.pv-mo-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pv-mo-first {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: .75rem 1rem;
+  background: #FFFFFF;
+  color: var(--pv-ink);
+  font-size: .875rem;
+  line-height: 1.4;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity .28s ease, transform .28s ease, visibility 0s linear .28s;
+}
+
+.pv-mo-words {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  align-content: start;
+  gap: .375rem .75rem;
+  padding: .75rem 1rem .875rem;
+}
+
+body.pv-full.pv-sec-monitor main.content .pv-mo-words h3 {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+main.content a.pv-mo-go {
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+/* the whole face is the link; a little below it too, so that the mouse keeps the
+   link while the face rises */
+.pv-mo-go::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 -.875rem;
+}
+
+main.content a.pv-mo-go:focus-visible {
+  outline: 0;
+}
+
+.pv-mo-go:focus-visible::after {
+  inset: 0;
+  outline: 2px solid var(--pv-ink);
+  outline-offset: 3px;
+}
+
+.pv-mo-n {
+  font-size: .8125rem;
+  white-space: nowrap;
+}
+
+.pv-mo-words .pv-fp-credit {
+  position: relative;
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #FFFFFF;
+  line-height: 1.55;
+}
+
+main.content .pv-mo-words .pv-fp-credit a {
+  position: relative;
+  z-index: 2;
+  color: #FFFFFF;
+  text-decoration-color: rgba(255, 255, 255, .5);
+}
+
+.pv-mo-words .pv-fp-credit a:focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* ---- the states. ":focus-visible" is the keyboard alone: after a click on a region,
+   and back again, no region stays in front. */
+
+.pv-mo-tiles:is(:hover, :has(:focus-visible), .has-open) .pv-mo-face {
+  opacity: .55;
+}
+
+.pv-mo-tiles .pv-mo-tile:is(:hover, :has(:focus-visible), .is-on) {
+  z-index: 3;
+}
+
+.pv-mo-tiles .pv-mo-tile:is(:hover, :has(:focus-visible), .is-on) .pv-mo-face {
+  opacity: 1;
+  transform: translateY(-14px) scale(1.06);
+  box-shadow: 0 28px 54px rgba(17, 17, 17, .28);
+}
+
+.pv-mo-tile:is(:hover, :has(:focus-visible), .is-on) .pv-mo-first {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .28s ease, transform .28s ease, visibility 0s;
+}
+
+/* ---------------------------------------------------------------- all issues, and the page's own words
+   Six columns for everything below: the covers, the opening paragraph and the
+   panels. */
+
+.pv-mo-lower {
+  --gap: 1.375rem;
+  --over: 6.25rem;           /* what a card needs above its cover, up to the rule */
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--gap);
+  margin-top: 4.25rem;
+  padding: 0 var(--edge);
+}
+
+.pv-mo-lower > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+body.pv-full.pv-sec-monitor main.content .pv-mo-lower > h2 {
+  padding-bottom: .625rem;
+  border-bottom: 1px solid var(--pv-ink);
+}
+
+
+/* the place of the next issue: as large as a cover */
+.pv-mo-next {
+  padding: 0 calc(var(--gap) / 2);
+  transition: opacity .3s ease;
+}
+
+.pv-mo-next .pv-fp-stand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 5 / 7;
+  border: 1px dashed #6E6E6E;
+  color: var(--pv-soft);
+  font-size: .8125rem;
+  text-align: center;
+}
+
+.pv-fp-shelf.has-open .pv-mo-next {
+  opacity: .36;
+}
+
+/* ---- the panels: a slate rule over the pale slate, as the actors have */
+
+.pv-mo-lead,
+.pv-mo-lower > section {
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--sec-tint);
+  border-top: 5px solid var(--sec);
+}
+
+.pv-mo-lower > section {
+  margin-top: var(--gap);
+  font-size: .9375rem;
+  line-height: 1.65;
+  scroll-margin-top: 1.5rem;
+}
+
+body.pv-full.pv-sec-monitor main.content .pv-mo-lower > section > h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.pv-mo-lead p {
+  max-width: 46rem;
+  line-height: 1.7;
+}
+
+.pv-mo-lower > section > * {
+  max-width: 46rem;
+}
+
+.pv-mo-lower > section > * + * {
+  margin-top: .875rem;
+}
+
+.pv-mo-lower > section :is(ul, ol) {
+  padding-left: 1.25rem;
+}
+
+.pv-mo-lower > section li + li {
+  margin-top: .375rem;
+}
+
+.pv-mo-lower .pv-cite-example {
+  margin-bottom: 0;
+  background: #FFFFFF;
+  font-size: .875rem;
+}
+
+.pv-sec-monitor.pv-full main.content > #quarto-appendix {
+  margin: 3rem var(--edge) 0;
+}
+
+/* ---- from 1280 pixels: three columns of panels that end together. While there
+   are three issues or fewer ("is-short"), the covers take four of the six columns
+   and the opening paragraph stands beside them. From the fourth issue on the
+   covers have the whole width, and the paragraph opens the first column. */
+
+@media (min-width: 1280px) {
+  .pv-mo-wall ~ .pv-mo-lead { grid-column: 1 / span 2; grid-row: 3; }
+  .pv-mo-wall ~ #how-to-cite { grid-column: 1 / span 2; grid-row: 4 / span 2; }
+  .pv-mo-wall ~ #what-is-in-an-issue { grid-column: 3 / span 2; grid-row: 3 / span 2; }
+  .pv-mo-wall ~ #web-page-and-pdf { grid-column: 3 / span 2; grid-row: 5; }
+  .pv-mo-wall ~ #how-it-is-made { grid-column: 5 / span 2; grid-row: 3 / span 3; }
+
+  .pv-mo-wall:not(.is-short) {
+    margin-bottom: 2.75rem;
+  }
+
+  .pv-mo-wall:not(.is-short) ~ .pv-mo-lead {
+    margin-top: var(--gap);
+  }
+
+  .pv-mo-wall.is-short { grid-column: 1 / span 4; grid-row: 2; }
+
+  .pv-mo-wall.is-short ~ .pv-mo-lead {
+    grid-column: 5 / span 2;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    margin-top: var(--over);
+  }
+
+  .pv-mo-wall.is-short ~ #how-to-cite { grid-row: 3; }
+  .pv-mo-wall.is-short ~ #web-page-and-pdf { grid-column: 1 / span 2; grid-row: 4; }
+  .pv-mo-wall.is-short ~ :is(#what-is-in-an-issue, #how-it-is-made) { grid-row: 3 / span 2; }
+
+  .pv-mo-wall.is-short ~ :is(#how-to-cite, #what-is-in-an-issue, #how-it-is-made) {
+    margin-top: 4rem;
+  }
+}
+
+/* ---- a small laptop, a tablet on its side: two columns of panels, and the
+   longest one under them, in two columns of its own */
+
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  .pv-mo-wall {
+    margin-bottom: 2.75rem;
+  }
+
+  .pv-mo-lead {
+    margin-top: var(--gap);
+  }
+
+  .pv-mo-lower > :is(.pv-mo-lead, #how-to-cite) { grid-column: 1 / span 3; }
+  .pv-mo-lower > :is(#what-is-in-an-issue, #web-page-and-pdf) { grid-column: 4 / span 3; }
+  .pv-mo-lead { grid-row: 3; }
+  .pv-mo-lower > #how-to-cite { grid-row: 4 / span 2; }
+  .pv-mo-lower > #what-is-in-an-issue { grid-row: 3 / span 2; }
+  .pv-mo-lower > #web-page-and-pdf { grid-row: 5; }
+
+  .pv-mo-lower > #how-it-is-made {
+    grid-row: 6;
+    columns: 2;
+    column-gap: 3rem;
+  }
+
+  .pv-mo-lower > #how-it-is-made > h2 {
+    column-span: all;
+    padding-bottom: .875rem;
+  }
+
+  .pv-mo-lower > #how-it-is-made > h2 + p {
+    margin-top: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- from 992 pixels */
+
+@media (min-width: 992px) {
+  /* a month that is not chosen keeps its place, unseen and out of reach */
+  .pv-sec-monitor.pv-full main.content .pv-mo-month.is-off {
+    display: grid;
+    visibility: hidden;
+  }
+
+  .pv-mo-month .pv-fp-region-name {
+    flex-basis: 14.75rem;
+    font-size: 1rem;
+  }
+
+  .pv-mo-month .pv-fp-region ul {
+    gap: .4375rem;
+  }
+
+  .pv-mo-month .pv-fp-region li a.is-on i {
+    box-shadow: 0 0 0 3px var(--pv-paper), 0 0 0 5px var(--reg);
+  }
+
+  .pv-mo-month .pv-fp-region-n {
+    font-size: .9375rem;
+  }
+
+  /* five lines at most over the photo of a region, then three dots */
+  .pv-mo-first > p:not(.is-off) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
+
+  .pv-mo-wall.pv-fp-shelf {
+    row-gap: 2.75rem;
+    margin-top: var(--over);
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  .pv-mo-month {
+    gap: 2.25rem;
+  }
+
+  .pv-mo-month .pv-fp-region-name {
+    flex-basis: 13rem;
+    font-size: .9375rem;
+  }
+}
+
+/* on a large screen the dots and the opening paragraph grow with the room */
+@media (min-width: 1600px) {
+  .pv-mo-month .pv-fp-region li i {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .pv-mo-month .pv-fp-region ul {
+    gap: .5625rem;
+  }
+
+  .pv-mo-lower {
+    --over: 7.25rem;
+  }
+
+  .pv-mo-lead p {
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 2200px) {
+  .pv-mo-lead p {
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------------------------------------------------------------- narrower than 992 pixels: one column */
+
+@media (max-width: 991.98px) {
+  body.pv-sec-monitor.pv-full #quarto-content > main.content {
+    display: block;
+  }
+
+  body.pv-sec-monitor.pv-full #title-block-header.quarto-title-block.default {
+    padding: 2.25rem var(--edge) 0;
+  }
+
+  .pv-sec-monitor.pv-full main.content > .pv-mo-doors {
+    padding: 1.375rem var(--edge) 2.25rem;
+  }
+
+  .pv-sec-monitor.pv-full main.content > .pv-mo-front {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .pv-mo-cover {
+    bottom: -2.5rem;
+    width: clamp(7.5rem, 26vw, 13rem);
+  }
+
+  .pv-mo-around {
+    padding-top: 4.25rem;
+  }
+
+  /* the months stand in one row, which scrolls sideways when it has to */
+  .pv-mo-pick {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    width: calc(100% + 2 * var(--side));
+    margin: 0 calc(-1 * var(--side));
+    padding: 0 var(--side);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .pv-mo-pick::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* the name of the month stands under the map */
+  .pv-mo-when {
+    position: static;
+    padding: 1rem var(--edge) 0;
+    font-size: 1.875rem;
+  }
+
+  .pv-mo-month {
+    display: block;
+    padding-top: 1.25rem;
+  }
+
+  .pv-mo-month .pv-fp-numbers {
+    margin-bottom: 1.375rem;
+  }
+
+  .pv-mo-actors {
+    margin-top: 1.75rem;
+  }
+
+  main.content a.pv-mo-row {
+    padding: .6875rem 0;
+  }
+
+  /* A finger has no "under the mouse": each region shows its first item at
+     once, under its photo, and a tap opens the region in the issue. */
+  .pv-mo-regions {
+    margin-top: 3rem;
+  }
+
+  .pv-mo-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pv-mo-pic {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    background: #FFFFFF;
+  }
+
+  /* all faces of a row are equally high: the photo takes what the words leave */
+  .pv-mo-pic img {
+    flex: 1 0 auto;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .pv-mo-first {
+    position: static;
+    flex: 0 0 auto;
+    border: solid var(--ground);
+    border-width: 0 1px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .pv-mo-words {
+    flex: 0 0 auto;
+  }
+
+  .pv-mo-tiles:is(:hover, :has(:focus-visible), .has-open) .pv-mo-face,
+  .pv-mo-tiles .pv-mo-tile:is(:hover, :has(:focus-visible), .is-on) .pv-mo-face {
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .pv-mo-lower {
+    display: block;
+    margin-top: 3.25rem;
+  }
+
+  .pv-mo-next {
+    flex: 0 0 min(13.5rem, 56vw);
+    padding: 0;
+  }
+
+  .pv-mo-lead,
+  .pv-mo-lower > section {
+    margin-top: 1rem;
+  }
+
+  .pv-mo-lead {
+    margin-top: 0;
+  }
+}
+
+/* ---- a phone: the regions scroll sideways, as the covers do */
+
+@media (max-width: 767.98px) {
+  .pv-mo-tiles {
+    display: flex;
+    gap: 1rem;
+    margin: 1.25rem calc(-1 * var(--side)) 0;
+    padding: 0 var(--side) .5rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 var(--side);
+    scrollbar-width: none;
+  }
+
+  .pv-mo-tiles::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pv-mo-tile {
+    flex: 0 0 min(20rem, 80vw);
+    padding: 0;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* the small cover: the number and the month each on a line, without the dot between them */
+  .pv-mo-cover .pv-fp-name .pv-fp-when {
+    font-size: 0;
+  }
+
+  .pv-mo-cover .pv-fp-when > * {
+    display: block;
+    font-size: .65625rem;
+    line-height: 1.4;
+  }
+
+  .pv-mo-head {
+    gap: .875rem;
+  }
+
+  .pv-mo-pick button {
+    padding: 0 .875rem;
+  }
+
+  /* the marks on the small map */
+  .pv-mo-mark > i {
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border-width: 1px;
+  }
+
+  .pv-mo-mark::before,
+  .pv-mo-mark::after {
+    left: -8px;
+    top: -8px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .pv-mo-mark > p {
+    left: 9px;
+    top: -12px;
+    padding: .125rem .4375rem;
+    font-size: .6875rem;
+  }
+
+  .pv-mo-mark.to-left > p {
+    left: auto;
+    right: 9px;
+  }
+
+  .pv-mo-mark.to-mid > p {
+    left: 0;
+    right: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- less motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-full main.content [class^="pv-mo-"],
+  .pv-full main.content [class^="pv-mo-"]::after,
+  .pv-full main.content [class^="pv-mo-"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pv-mo-first,
+  .pv-mo-tiles .pv-mo-tile:is(:hover, :has(:focus-visible), .is-on) .pv-mo-face,
+  main.content .pv-mo-cover a.pv-fp-cover:is(:hover, :focus-visible) {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- paper
+   One column, the newest month alone, no buttons, nothing that waits for a mouse. */
+
+@media print {
+  body.pv-sec-monitor.pv-full #quarto-content > main.content,
+  .pv-mo-lower {
+    display: block;
+  }
+
+  body.pv-sec-monitor.pv-full #title-block-header.quarto-title-block.default {
+    padding: 0 0 .5rem;
+    background: none;
+  }
+
+  body.pv-sec-monitor.pv-full #title-block-header .title,
+  body.pv-sec-monitor.pv-full #title-block-header.quarto-title-block.default .description {
+    color: #111111;
+  }
+
+  .pv-sec-monitor.pv-full main.content > .pv-mo-doors,
+  .pv-mo-cover,
+  .pv-mo-pick,
+  .pv-mo-next {
+    display: none !important;
+  }
+
+  .pv-sec-monitor.pv-full main.content > .pv-mo-front {
+    min-height: 0;
+    height: 14rem;
+    aspect-ratio: auto;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .pv-mo-photo figcaption,
+  .pv-mo-mark > i {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .pv-mo-around,
+  .pv-mo-regions,
+  .pv-mo-lower {
+    margin: 0;
+    padding: 1rem 0 0;
+  }
+
+  .pv-mo-head {
+    padding: 0;
+  }
+
+  .pv-mo-when {
+    position: static;
+    padding: .25rem 0 0;
+    font-size: 1.5rem;
+  }
+
+  .pv-mo-month {
+    display: block;
+    padding: .5rem 0 0;
+  }
+
+  .pv-sec-monitor.pv-full main.content .pv-mo-month.is-off {
+    display: none;
+  }
+
+  .pv-mo-actors {
+    margin-top: 1rem;
+    background: none;
+    break-inside: avoid;
+  }
+
+  .pv-mo-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    margin: .5rem 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .pv-mo-tile {
+    padding: 0;
+    break-inside: avoid;
+  }
+
+  .pv-mo-face {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .pv-mo-first {
+    display: none;
+  }
+
+  .pv-mo-wall.pv-fp-shelf {
+    margin: .75rem 0 0;
+  }
+
+  .pv-mo-lead,
+  .pv-mo-lower > section {
+    margin-top: .75rem;
+    padding: .5rem 0 0;
+    background: none;
+    break-inside: avoid;
+  }
+}

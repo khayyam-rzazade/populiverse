@@ -3,9 +3,22 @@ title: "Editor and Founder"
 # What a search engine shows under the page's name in its results. It is not
 # shown on the page.
 description-meta: "Khayyam RZAZADE founded PopuliVerse and edits it. He is a Marie Skłodowska-Curie Research Fellow at the University of Genoa and studies the impact of populist actors on foreign and defence policies."
+# The editor's line changes with the first issue of Commentary, which prints it
+# in full. The first paragraph below stands here twice for the same reason, and
+# this file shows the right one.
+since-first-issue:
+  description-meta: "Khayyam RZAZADE founded PopuliVerse and edits it. He is a Marie Skłodowska-Curie Actions PhD Research Fellow at the University of Genoa and studies the impact of populist actors on foreign and defence policies."
+filters:
+  - ../commentary/since-first-issue.lua
 ---
 
+::: {.pv-until-first-issue}
 Khayyam RZAZADE founded PopuliVerse and edits it. He is a Marie Skłodowska-Curie (MSCA) Research Fellow at the University of Genoa. He studies the impact of populist actors on foreign and defence policies across European middle powers. He built PopuliVerse to have one place to study populism, to follow what populist actors do and to publish on it. He leads the voluntary team that builds and keeps it. His own work is on his [academic page](https://thekhayyam.com/polsci).
+:::
+
+::: {.pv-since-first-issue}
+Khayyam RZAZADE founded PopuliVerse and edits it. He is a Marie Skłodowska-Curie Actions PhD Research Fellow at the University of Genoa. He studies the impact of populist actors on foreign and defence policies across European middle powers. He built PopuliVerse to have one place to study populism, to follow what populist actors do and to publish on it. He leads the voluntary team that builds and keeps it. His own work is on his [academic page](https://thekhayyam.com/polsci).
+:::
 
 His doctoral research is funded by the European Union through the Marie Skłodowska-Curie Actions, in the context of the Doctoral Network [IDEoPOP](https://ideopop.populism-internationalrelations.com) (International Dimensions and Effects of Populism), which he gratefully acknowledges.
 

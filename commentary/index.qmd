@@ -7,40 +7,76 @@ description: "Short commentary on populism, written by scholars."
 # This page is the archive, not a piece, so the piece settings are switched off here.
 google-scholar: false
 citation: false
-toc: true
-# The marks of the page: a page of Commentary, and the front page of the
-# section (the line under the title stands in a band of Commentary's colour).
-body-classes: pv-sec-commentary pv-front
-listing:
-  id: pieces
-  contents: "*/*.qmd"
-  sort: "date desc"
-  type: default
-  fields: [title, author, date, description]
-  date-format: "MMMM YYYY"
+toc: false
+# The marks of the page: a page of Commentary, and a page that runs from edge to
+# edge of the screen, as Home and the Monitor's front do (front.css).
+body-classes: pv-sec-commentary pv-full
+page-layout: full
+anchor-sections: false
+# What comes next, in two versions. The first stands on this page and on Home
+# until the first issue is out, the second on this page from that day on. Which
+# one is true, scripts/make_front.py sees by itself.
+first-issue: "The first issue, 2027/1, is planned for January 2027. Three more follow in 2027, in April, July and October."
+next-issues: "The next issues are planned for April, July and October 2027. Pieces are welcome at any time."
+# The look: that of the front pages, and what only this page has.
+css:
+  - ../front.css
+  - commentary.css
+# Puts the parts of the newest issue in their places: the lines "front" below.
+# scripts/make_front.py writes them before every build from the file issue.yml of
+# each issue, so a new issue needs no change here.
+shortcodes:
+  - ../front.lua
+# Two of the guidelines below stand here twice, as they are true until the first
+# issue is out ("pv-until-first-issue") and as they are true from that day on
+# ("pv-since-first-issue"). This file shows the right one.
+filters:
+  - since-first-issue.lua
+# The picture shown when a link to this page is shared stays the card of the site.
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
 ---
 
+<!-- The front of the page: the title and the line under it come from "title" and
+     "description" above, the rest from the newest issue. -->
+
+{{< front commentary-top >}}
+
+:::: {.pv-cm-lead}
+::: {.pv-cm-says}
 Commentary publishes short pieces in which scholars comment on populism and populist actors. An opinion, an argument, a way of looking at a question. The editor reviews them. Commentary appears four times a year, and its issues are numbered by year.
-
-## Issues
-
-::: {#pieces}
 :::
 
-::: {.pv-pending}
-The first issue, 2027/1, is planned for January 2027. Three more follow in 2027, in April, July and October.
-:::
+{{< front commentary-numbers >}}
+::::
 
+<!-- The newest issue: its pieces, how to cite it, and the facts. Then the
+     earlier ones, once there are any. -->
+
+{{< front commentary-issue >}}
+
+{{< front commentary-earlier >}}
+
+:::: {.pv-fp-band .pv-cm-call}
+::: {.pv-fp-left}
 ## Call for Commentary
 
+{{< front commentary-next >}}
+:::
+
+::: {.pv-fp-right}
 Commentary starts with invited pieces. Other scholars are welcome too. Read the guidelines on this page, then submit your piece through the form. It asks for your details, your piece as a file and a short declaration.
 
-[Open the submission form](https://tally.so/r/jaO0lY){.pv-button .pv-button-big}
+[Open the submission form](https://tally.so/r/jaO0lY){.pv-fp-button .is-solid}
 
 If the form does not suit you, email your piece to editor@populiverse.com and copy the declaration on this page into the message.
+:::
+::::
 
+::::: {.pv-cm-part}
 ## Guidelines
 
+:::: {.pv-cm-cards}
 **Who can write.** PhD holders and doctoral candidates, with their affiliation stated. The editor decides what is published.
 
 **What to write.** Your view on a question about populism or populist actors. An opinion, an argument, an approach. No partisan advocacy.
@@ -55,18 +91,35 @@ If the form does not suit you, email your piece to editor@populiverse.com and co
 
 **Whose views.** Every piece carries a line saying that the views are the author's own.
 
+::: {.pv-until-first-issue}
 **Review.** Pieces are reviewed by the editor. Commentary is not peer-reviewed.
+:::
+
+::: {.pv-since-first-issue}
+**Review.** The editor reviews each piece for its fit with Commentary. The content and the views are the author's own. Commentary is not peer-reviewed.
+:::
 
 **What you send.** The piece, your affiliation and the short declaration below, through the [submission form](#call-for-commentary). Your ORCID iD is welcome but not required.
 
 **Cost.** None.
 
+::: {.pv-until-first-issue}
 **How a piece is published.** As a web page and as a typeset PDF, with its own DOI. It is also collected in the PDF of its issue.
+:::
+
+::: {.pv-since-first-issue}
+**How a piece is published.** In the PDF of its issue. Each issue has a DOI, and a piece is cited with that DOI and its pages.
+:::
 
 **After publication.** Corrections and the right of reply are set out in the [editorial policy](../about/editorial-policy.qmd).
+::::
+:::::
 
+::::: {.pv-cm-part}
 ## The Author's Declaration
 
+:::: {.pv-cm-two}
+::: {.pv-cm-col}
 The declaration has two parts. In the form, you tick the first and choose one line in the second. If you send your piece by email instead, copy the first line into the message and keep the one line of the second that applies to you.
 
 **1. The piece**
@@ -78,7 +131,18 @@ The declaration has two parts. In the form, you tick the first and choose one li
 - were not used
 - were used for language only (spelling, grammar, translation)
 - were used in drafting. I have checked every sentence and I answer for the text
+:::
 
+::: {.pv-cm-col}
 Pieces are published under CC BY 4.0, so anyone may share and adapt them with credit to the author. If you would rather use CC BY-ND 4.0, which allows sharing but not changes, just say so to the editor.
 
 Sending a piece does not guarantee publication. The editor decides in each case. Authors keep the copyright in their pieces. What the licences allow is on the [licence page](../legal/licence.qmd).
+:::
+::::
+:::::
+
+<!-- What happens under the mouse, with the keyboard and on a tap. -->
+
+```{=html}
+<script src="../front.js" defer></script>
+```

@@ -1,0 +1,694 @@
+/* PopuliVerse Commentary: the section's own page (23 December 2026).
+
+   Only commentary/index.qmd loads this file, after front.css. The frame of the
+   page, the buttons, the large numbers, the covers and the cards that come
+   forward are those of the front pages (front.css), so that Home, the Monitor's
+   front and this page stay one family. Here stands what only this page has;
+   every name of it starts with "pv-cm-". Its parts are written by
+   scripts/make_front.py from the file issue.yml of each issue.
+
+   The colour is the section's own, brick: --sec, a tint of it in --sec-tint, a
+   middle shade in --sec-mid and a deeper one in --sec-deep (edition.scss). */
+
+/* ---------------------------------------------------------------- the front
+   A brick block with the title at the left; at the right, in a deeper brick,
+   the authors of the newest issue, and its cover, which crosses the edge. */
+
+body.pv-sec-commentary.pv-full #quarto-content > main.content {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  grid-template-rows: auto 1fr;
+}
+
+.pv-sec-commentary.pv-full main.content > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+body.pv-sec-commentary.pv-full #title-block-header.quarto-title-block.default {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  margin: 0;
+  padding: 3.5rem var(--edge) 0;
+  padding-left: calc(var(--edge) * 100 / 46);
+  background: var(--sec);
+}
+
+body.pv-sec-commentary.pv-full #title-block-header .title {
+  color: #FFFFFF;
+  font-size: clamp(2.25rem, 1.2rem + 2.4vw, 3.5rem);
+  line-height: 1.12;
+}
+
+body.pv-sec-commentary.pv-full #title-block-header.quarto-title-block.default .description {
+  max-width: 35rem;
+  margin: 1.125rem 0 0;
+  padding: 0;
+  background: none;
+  color: #FFFFFF;
+  font-size: 1.1875rem;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+body.pv-full.pv-sec-commentary main.content > .pv-cm-doors {
+  grid-column: 1;
+  grid-row: 2;
+  align-content: flex-start;
+  align-items: flex-start;
+  padding: 1.75rem var(--edge) 4rem;
+  padding-left: calc(var(--edge) * 100 / 46);
+  background: var(--sec);
+}
+
+main.content .pv-fp-button.is-paper {
+  background: #FFFFFF;
+  color: var(--pv-ink);
+}
+
+main.content .pv-fp-button.is-paper:is(:hover, :focus-visible) {
+  background: var(--sec-tint);
+  color: var(--pv-ink);
+}
+
+main.content .pv-fp-button.is-frame:is(:hover, :focus-visible) {
+  color: var(--sec-deep);
+}
+
+.pv-sec-commentary.pv-full main.content > .pv-cm-front {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  gap: 2.5rem;
+  min-height: 28.75rem;
+  padding: 3.25rem calc(var(--edge) * 100 / 54) 3.25rem 3rem;
+  background: var(--sec-deep);
+  color: #FFFFFF;
+}
+
+.pv-cm-doors :focus-visible,
+.pv-cm-front :focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* the authors: a name under the mouse stays, the others step back, and the
+   title of the piece comes up at the foot of the list, where its room is kept */
+.pv-cm-names {
+  position: relative;
+  flex: 1 1 auto;
+  align-self: center;
+  min-width: 0;
+  padding: 0 0 3.25rem;
+  list-style: none;
+}
+
+main.content .pv-cm-names a {
+  display: block;
+  padding: .3125rem 0;
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+.pv-cm-names b {
+  display: block;
+  transition: opacity .25s ease;
+  font-size: clamp(1.125rem, .55rem + 1.05vw, 1.75rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.32;
+}
+
+.pv-cm-names span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5rem;
+  overflow: hidden;
+  font-size: .875rem;
+  line-height: 1.25rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .2s ease, transform .3s ease;
+}
+
+.pv-cm-names a:is(:hover, :focus-visible) span {
+  opacity: 1;
+  transform: none;
+}
+
+.pv-cm-names:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) b {
+  opacity: .5;
+}
+
+.pv-cm-cover {
+  flex: none;
+  align-self: flex-end;
+  width: clamp(14rem, 17vw, 17rem);
+  margin-bottom: -6.75rem;       /* it crosses the lower edge of the front */
+}
+
+.pv-cm-cover .pv-fp-stand {
+  width: 100%;
+  margin: 0;
+}
+
+main.content .pv-cm-cover a.pv-fp-cover {
+  box-shadow: 0 14px 30px rgba(17, 17, 17, .34);
+}
+
+main.content .pv-cm-cover a.pv-fp-cover:is(:hover, :focus-visible) {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 44px rgba(17, 17, 17, .4);
+}
+
+main.content .pv-cm-cover a.pv-fp-cover:focus-visible {
+  outline-color: var(--pv-ink);
+}
+
+/* before the first issue: when it comes, over its number */
+body.pv-sec-commentary.pv-full:has(.pv-cm-front.is-before) #title-block-header.quarto-title-block.default {
+  grid-row: 1 / 3;
+}
+
+.pv-cm-front.is-before {
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+
+.pv-cm-front.is-before > .pv-fp-big {
+  right: 4%;
+  bottom: -.16em;
+  color: rgba(252, 252, 251, .12);
+  font-size: 30rem;
+}
+
+body.pv-full.pv-sec-commentary main.content .pv-cm-front.is-before .pv-fp-over {
+  position: relative;
+  padding: 0;
+  border: 0;
+  color: #FFFFFF;
+}
+
+.pv-cm-front.is-before .pv-fp-say {
+  position: relative;
+  max-width: 34rem;
+}
+
+/* ---------------------------------------------------------------- the opening words and the numbers */
+
+.pv-cm-lead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.75rem 6%;
+  padding: 5rem var(--edge) 0;
+}
+
+.pv-cm-says {
+  flex: 0 1 46rem;
+}
+
+.pv-cm-says p {
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+/* under the cover, from its left edge on */
+.pv-cm-lead > .pv-fp-numbers {
+  flex: none;
+  justify-content: space-between;
+  gap: 1rem;
+  width: clamp(14rem, 17vw, 17rem);
+}
+
+/* ---------------------------------------------------------------- the pieces */
+
+.pv-cm-issue,
+.pv-cm-earlier {
+  padding: 4.25rem var(--edge) 0;
+}
+
+body.pv-full.pv-sec-commentary main.content :is(.pv-cm-issue, .pv-cm-earlier, .pv-cm-part, .pv-cm-call) h2 {
+  padding: 0;
+  border: 0;
+  color: var(--sec);
+  font-size: 1.875rem;
+  line-height: 1.4;
+}
+
+.pv-cm-issue h2 span {
+  margin-left: .5rem;
+  color: var(--pv-ink);
+  font-size: 1.0625rem;
+  font-style: italic;
+}
+
+main.content .pv-cm-opening a {
+  color: var(--pv-ink);
+  font-size: .9375rem;
+}
+
+/* A cover for each piece: the shelf of Home in two rows of four, in two shades
+   of brick. The closing text of the issue has a white one. */
+.pv-cm-wall.pv-fp-shelf {
+  --cap: 100%;
+  --gap: 1.25rem;
+  row-gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.pv-cm-wall .pv-fp-stand {
+  width: 100%;
+  margin: 0;
+}
+
+main.content .pv-cm-wall a.pv-fp-cover {
+  aspect-ratio: 1 / 1;
+}
+
+.pv-cm-wall .pv-fp-issue:is(:nth-child(8n+2), :nth-child(8n+4), :nth-child(8n+5), :nth-child(8n+7)) :is(.pv-fp-cover, .pv-fp-card-top) {
+  background: var(--sec-deep);
+}
+
+.pv-cm-wall .pv-fp-name {
+  padding: 8.5cqi 9cqi 0;
+}
+
+.pv-cm-wall .pv-fp-name .pv-fp-title {
+  margin: 0;
+  font-size: clamp(1rem, 6.9cqi, 1.75rem);
+  line-height: 1.3;
+}
+
+.pv-cm-wall .pv-fp-name .pv-cm-by {
+  margin-top: .75em;
+  font-size: clamp(.8125rem, 4.7cqi, 1.125rem);
+  line-height: 1.45;
+}
+
+.pv-cm-pages {
+  position: absolute;
+  z-index: 2;
+  left: 9cqi;
+  bottom: 8cqi;
+  font-size: clamp(.75rem, 4.1cqi, 1rem);
+}
+
+.pv-cm-wall .pv-fp-art .pv-fp-big {
+  right: 7cqi;
+  bottom: -9cqi;
+  font-size: 62cqi;
+}
+
+main.content .pv-cm-wall .is-frame a.pv-fp-cover {
+  background: #FFFFFF;
+  box-shadow: inset 0 0 0 1px var(--sec-mid), 0 16px 26px -14px rgba(17, 17, 17, .35);
+  color: var(--sec);
+}
+
+.pv-cm-wall .is-frame .pv-fp-cover::after {
+  border-color: var(--sec-mid);
+}
+
+/* the card of a piece: its title on brick, the whole pitch on white */
+.pv-cm-wall .pv-fp-card {
+  width: clamp(25rem, 142cqi, 36rem);
+  min-height: 0;
+  font-size: 1rem;
+}
+
+.pv-cm-wall .pv-fp-card-top {
+  padding: 1.375rem 1.5rem 1.25rem;
+}
+
+.pv-cm-wall .pv-fp-card-title {
+  max-width: 88%;
+  margin: 0;
+  font-size: 1.4375rem;
+  line-height: 1.28;
+}
+
+.pv-cm-wall .pv-fp-card-who {
+  margin-top: .5rem;
+  font-size: .9375rem;
+}
+
+.pv-cm-wall .pv-fp-card-top .pv-fp-big {
+  right: 1rem;
+  bottom: -.14em;
+  font-size: 9rem;
+}
+
+.pv-cm-wall .pv-fp-card-low {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.pv-cm-pitch {
+  font-size: .9375rem;
+  line-height: 1.65;
+}
+
+main.content .pv-cm-wall .pv-fp-card .pv-fp-button {
+  margin-top: 1.125rem;
+  font-size: .9375rem;
+}
+
+/* ---------------------------------------------------------------- how to cite, and the facts */
+
+.pv-cm-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1.375rem;
+  margin-top: 2.75rem;
+}
+
+.pv-cm-panel {
+  padding: 1.25rem 1.5rem 1.375rem;
+  border-top: 5px solid var(--sec);
+  background: var(--sec-tint);
+  scroll-margin-top: 1.5rem;
+}
+
+body.pv-full.pv-sec-commentary main.content .pv-cm-panel h3 {
+  margin: 0 0 .625rem;
+  color: var(--sec);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.pv-cm-panel p {
+  max-width: 46rem;
+  overflow-wrap: anywhere;
+}
+
+main.content .pv-cm-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.pv-cm-panel .is-quiet {
+  color: var(--pv-soft);
+  font-size: .875rem;
+}
+
+.pv-cm-panel dl {
+  margin: 0;
+  font-size: .9375rem;
+}
+
+.pv-cm-panel dl > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0 1rem;
+  padding: .4375rem 0;
+  border-top: 1px solid #DCCBC6;
+}
+
+main.content .pv-cm-panel :is(dt, dd) {
+  margin: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+main.content .pv-cm-panel dt {
+  color: var(--pv-soft);
+}
+
+/* ---------------------------------------------------------------- the call */
+
+.pv-cm-call {
+  gap: 6%;
+  align-items: flex-start;
+  margin-top: 4.5rem;
+}
+
+.pv-cm-call .pv-fp-left {
+  flex: 1.35 1 0;
+}
+
+.pv-cm-call .pv-fp-right {
+  flex: 1 1 0;
+}
+
+.pv-cm-call .pv-fp-right p + p {
+  margin-top: 1.25rem;
+}
+
+.pv-cm-call .pv-fp-right p {
+  max-width: 46rem;
+}
+
+.pv-cm-call .pv-fp-say {
+  max-width: 40rem;
+  font-size: clamp(1.375rem, 1.05rem + .9vw, 1.875rem);
+}
+
+/* ---------------------------------------------------------------- the guidelines and the declaration */
+
+.pv-cm-part {
+  padding: 4rem var(--edge) 0;
+}
+
+.pv-cm-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.pv-cm-cards > p {
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 2px solid var(--sec-mid);
+  background: var(--sec-tint);
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+.pv-cm-cards > p > strong:first-child {
+  display: block;
+  margin-bottom: .125rem;
+  color: var(--sec);
+}
+
+.pv-cm-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 2rem 6%;
+  margin-top: 1rem;
+}
+
+.pv-cm-col > * {
+  max-width: 46rem;
+}
+
+.pv-cm-col > * + * {
+  margin-top: 1rem;
+}
+
+.pv-cm-col ul {
+  padding-left: 1.5rem;
+}
+
+.pv-sec-commentary.pv-full main.content > #quarto-appendix {
+  margin: 3rem var(--edge) 0;
+}
+
+/* ---------------------------------------------------------------- a small laptop, a tablet on its side */
+
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  .pv-sec-commentary.pv-full main.content > .pv-cm-front {
+    gap: 1.5rem;
+    padding-left: 2rem;
+  }
+
+  main.content .pv-cm-wall a.pv-fp-cover {
+    aspect-ratio: 4 / 5;
+  }
+
+  .pv-cm-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------------------------------------------------------------- narrower than 992 pixels: one column */
+
+@media (max-width: 991.98px) {
+  body.pv-sec-commentary.pv-full #quarto-content > main.content {
+    display: block;
+  }
+
+  body.pv-sec-commentary.pv-full #title-block-header.quarto-title-block.default {
+    padding: 2.25rem var(--edge) 0;
+  }
+
+  body.pv-sec-commentary.pv-full:has(.pv-cm-front.is-before) #title-block-header.quarto-title-block.default {
+    padding-bottom: 2.25rem;
+  }
+
+  body.pv-full.pv-sec-commentary main.content > .pv-cm-doors {
+    padding: 1.375rem var(--edge) 2.25rem;
+  }
+
+  .pv-sec-commentary.pv-full main.content > .pv-cm-front {
+    min-height: 0;
+    padding: 2rem var(--edge) 2.25rem;
+  }
+
+  .pv-cm-front.is-before > .pv-fp-big {
+    font-size: 17rem;
+  }
+
+  /* a finger has no "under the mouse": the titles stand on the covers below */
+  .pv-cm-names {
+    padding: 0;
+  }
+
+  .pv-cm-names span {
+    display: none;
+  }
+
+  main.content .pv-cm-names a {
+    padding: .625rem 0;
+  }
+
+  .pv-cm-lead {
+    flex-wrap: wrap;
+  }
+
+  .pv-cm-lead > .pv-fp-numbers {
+    justify-content: flex-start;
+    gap: 1rem 2.5rem;
+    width: auto;
+  }
+
+  .pv-cm-says {
+    flex-basis: 100%;
+  }
+
+  .pv-cm-issue,
+  .pv-cm-earlier,
+  .pv-cm-part {
+    padding-top: 3rem;
+  }
+
+  /* the covers of the pieces scroll sideways, as Home's shelf does, and a tap
+     brings the card to the middle of the screen */
+  .pv-cm-wall.pv-fp-shelf {
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .pv-cm-wall.pv-fp-shelf .pv-fp-issue {
+    flex: 0 0 min(17rem, 68vw);
+  }
+
+  .pv-cm-panels,
+  .pv-cm-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pv-cm-panels {
+    margin-top: 1.25rem;
+  }
+
+  .pv-cm-call {
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .pv-cm-call .pv-fp-say {
+    margin-top: .75rem;
+  }
+
+  .pv-cm-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pv-cm-cover {
+    display: none;
+  }
+
+  .pv-cm-lead {
+    padding-top: 2.5rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pv-cm-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* the card in the layer of a narrow screen */
+.pv-fp-tray .pv-cm-pitch {
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------- less motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-cm-names b,
+  .pv-cm-names span,
+  main.content .pv-cm-cover a.pv-fp-cover,
+  main.content .pv-cm-cover a.pv-fp-cover:is(:hover, :focus-visible) {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- paper */
+
+@media print {
+  body.pv-sec-commentary.pv-full #quarto-content > main.content {
+    display: block;
+  }
+
+  body.pv-sec-commentary.pv-full #title-block-header.quarto-title-block.default,
+  .pv-sec-commentary.pv-full main.content > .pv-cm-front {
+    min-height: 0;
+    padding: 0 0 .5rem;
+    background: none;
+  }
+
+  body.pv-sec-commentary.pv-full #title-block-header .title,
+  body.pv-sec-commentary.pv-full #title-block-header.quarto-title-block.default .description,
+  body.pv-full main.content .pv-cm-front.is-before .pv-fp-over,
+  .pv-cm-front {
+    color: #111111;
+  }
+
+  body.pv-full.pv-sec-commentary main.content > .pv-cm-doors,
+  .pv-cm-names,
+  .pv-cm-cover,
+  .pv-cm-front > .pv-fp-big,
+  .pv-cm-copy {
+    display: none !important;
+  }
+
+  .pv-cm-lead,
+  .pv-cm-issue,
+  .pv-cm-earlier,
+  .pv-cm-part {
+    padding: 1rem 0 0;
+  }
+
+  .pv-cm-wall.pv-fp-shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pv-cm-panel,
+  .pv-cm-cards > p {
+    background: none;
+    break-inside: avoid;
+  }
+}

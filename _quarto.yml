@@ -10,9 +10,11 @@ project:
     # The Workspace's server is code for Cloudflare, not pages of the site.
     - "!server/"
   # Before every render: writes the actor and country pages from the Monitor's
-  # tags. See scripts/make_pages.py.
+  # tags. See scripts/make_pages.py. Then the drawings and the bands of the
+  # front pages, from the same files. See scripts/make_front.py.
   pre-render:
     - python3 scripts/make_pages.py
+    - python3 scripts/make_front.py
   # After every render: tidies sitemap.xml (the hidden pages out, every front page
   # under the address the page itself names) and writes robots.txt with a
   # User-agent line. See scripts/finish_site.py.
@@ -35,6 +37,18 @@ project:
     # the side column on an issue and on Commentary's front page. See the notes
     # inside the file.
     - "/beside.js"
+    # The front pages, Home, the Monitor's front and Commentary's page: what
+    # happens under the mouse, with the keyboard and on a tap. Only these three
+    # pages load it. See the notes inside the file. Their look is in front.css.
+    - "/front.js"
+    # The photos, in the house style, and the list of where each comes from and
+    # under which licence (photos.csv). See scripts/photo_style.py.
+    - "photos/"
+    # The issues of Commentary: each is one PDF, and a click on the Commentary
+    # page or on Home opens it. The file of facts beside it is not copied. And
+    # the small script of the "copy" buttons under an issue.
+    - "commentary/*/*.pdf"
+    - "commentary/commentary.js"
     # The picture shown when a link to the site is shared (LinkedIn, messages).
     - "populiverse-card.png"
     # The script of "Actors in Monitor" and "Countries in Monitor", and of the
@@ -159,22 +173,30 @@ website:
       - text: "Workspace"
         href: workspace/index.qmd
 
-  # The strip at the bottom of every page.
+  # The foot of every page: the name with the site's one line at the left, the
+  # sections at the right, and under a thin rule the small links in the centre.
+  # Its look is in frame.scss. "Interviews" stands in a box of its own, marked
+  # "pv-iv-when-open": the live site leaves it out while the section is closed
+  # (scripts/finish_site.py, point 5).
   page-footer:
-    center:
+    left: |
+      <span class="pv-foot-name">Populi*Verse*</span>
+      Global in scope, academic in standard and readable by anyone.
+    center: |
+      <nav class="pv-foot-sections" aria-label="Sections"><a class="pv-foot-library" href="/library/">Library</a><a class="pv-foot-monitor" href="/monitor/">Monitor</a><a class="pv-foot-commentary" href="/commentary/">Commentary</a><div class="pv-iv-when-open"><a class="pv-foot-interviews" href="/interviews/">Interviews</a></div><a class="pv-foot-data" href="/data/">Data</a><a class="pv-foot-workspace" href="/workspace/">Workspace</a><a class="pv-foot-about" href="/about/about.html">About</a></nav>
+    right:
       - text: "Privacy"
         href: legal/privacy.qmd
       - text: "Licence"
         href: legal/licence.qmd
-    right:
+      - text: "Contact"
+        href: about/about.qmd#contact
       - text: "LinkedIn"
         href: "https://www.linkedin.com/company/populiverse/"
       - text: "Bluesky"
         href: "https://bsky.app/profile/populiverse.bsky.social"
       - text: "Instagram"
         href: "https://www.instagram.com/populiverse/"
-      - text: "Contact"
-        href: about/about.qmd#contact
 
 format:
   html:
@@ -185,6 +207,8 @@ format:
     theme:
       - default
       - edition.scss
+      # the foot of every page and the line under a word of the menu
+      - frame.scss
     css: styles.css
     html-math-method: mathml
     toc: false

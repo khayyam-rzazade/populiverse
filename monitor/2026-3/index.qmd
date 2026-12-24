@@ -31,6 +31,16 @@ author: "Khayyam Rzazade"            # the editor
 date: "2026-12-03"        # the day of publication, as year-month-day
 doi: "10.5281/zenodo.24786464"  # the DOI reserved at Zenodo
 
+# ---- THE PHOTO OF THE MONTH, on Home and on the Monitor's front page: the file
+#      in the folder photos/, what it shows, its author, its licence and its
+#      page on Wikimedia Commons. The same facts stand in photos/photos.csv.
+#      Leave these lines out and the two pages show the month's map instead.
+photo: "monitor-2026-3.jpg"
+photo-shows: "The United States Capitol in Washington at dusk"
+photo-author: "Martin Falbisoner"
+photo-licence: "CC BY-SA 3.0"
+photo-address: "https://commons.wikimedia.org/wiki/File:Capitol_at_Dusk_2.jpg"
+
 # ---- THE ISSUE READ ALOUD: the two audio files at audio.populiverse.com, how
 #      long each one is, and where each part begins in the full one
 #      (minutes:seconds, then the name of the part). Leave these lines out and

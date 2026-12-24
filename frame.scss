@@ -1,0 +1,186 @@
+/*-- scss:rules --*/
+
+// PopuliVerse: the foot of every page, and the words of the menu under the
+// mouse (the look round, 23 December 2026, claude/look-round-plan.md, S4).
+//
+// A file of its own, read right after edition.scss (see "theme" in _quarto.yml),
+// so that edition.scss, which many rounds share, did not have to change. The
+// colours are those of edition.scss. The words of the foot are in _quarto.yml,
+// under "page-footer".
+
+// ---- the foot
+//
+// A thin line in the colours of all the sections across the screen. Under it
+// the name with the site's one line at the left and the sections at the right,
+// and under a thin rule the small links, in the centre. It stands in the frame
+// of its page: 1200 pixels at most, and on the front pages (pv-full) the full
+// width with their margin of 4 in 100.
+//
+// On paper the foot stays as it was before the round: the small links alone.
+
+@media screen {
+  footer.footer {
+    margin-top: 4rem;
+    border-top: 0;
+    background: $pv-paper;
+  }
+
+  body.pv-full footer.footer {
+    margin-top: 1.5rem;
+  }
+
+  footer.footer::before {
+    content: "";
+    display: block;
+    height: 5px;
+    background: var(--pv-band);
+  }
+
+  footer.footer .nav-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem 2.5rem;
+    margin: 0;
+    padding: 2.5rem $pv-page-gutter 1.5rem;
+    background: none;
+    text-align: left;
+  }
+
+  body.pv-full footer.footer .nav-footer {
+    padding-left: max(4%, 1.25rem);
+    padding-right: max(4%, 1.25rem);
+  }
+
+  footer.footer .nav-footer::before {
+    content: none;
+  }
+
+  footer.footer .nav-footer .nav-footer-left {
+    display: block;
+    order: 1;
+    flex: 0 1 21.25rem;
+    margin: 0;
+    color: $pv-muted;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  footer.footer .pv-foot-name {
+    display: block;
+    margin-bottom: 0.75rem;
+    color: $pv-ink;
+    font-size: 1.875rem;
+    line-height: 1;
+  }
+
+  footer.footer .nav-footer .nav-footer-center {
+    order: 2;
+    flex: 0 1 auto;
+  }
+
+  footer.footer .nav-footer .nav-footer-right {
+    order: 3;
+    flex: 0 0 100%;
+    padding-top: 0.625rem;
+    border-top: 1px solid rgba(17, 17, 17, 0.16);
+  }
+}
+
+.pv-foot-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.625rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+// "Interviews" stands in a box of its own, which the live site takes out while
+// the section is closed. The box itself changes nothing.
+.pv-foot-sections .pv-iv-when-open {
+  display: contents;
+}
+
+.pv-foot-sections a {
+  --foot: #{$pv-ink};
+  padding-bottom: 0.3125rem;
+  border-bottom: 2px solid transparent;
+  color: $pv-ink;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.pv-foot-sections a:hover,
+.pv-foot-sections a:focus-visible {
+  border-bottom-color: var(--foot);
+  color: $pv-ink;
+}
+
+.pv-foot-library { --foot: #{$pv-sec-library} !important; }
+.pv-foot-monitor { --foot: #{$pv-sec-monitor} !important; }
+.pv-foot-commentary { --foot: #{$pv-sec-commentary} !important; }
+.pv-foot-interviews { --foot: #{$pv-sec-talks} !important; }
+.pv-foot-data { --foot: #{$pv-sec-data} !important; }
+.pv-foot-workspace { --foot: #{$pv-sec-workspace} !important; }
+
+@media screen and (max-width: 991.98px) {
+  // room for the button "Back to top", so that it never lies over a link
+  footer.footer .nav-footer {
+    padding-bottom: 4.5rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .pv-foot-sections a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+}
+
+@media print {
+  footer.footer .nav-footer .nav-footer-left,
+  footer.footer .nav-footer .nav-footer-center {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-foot-sections a {
+    transition: none;
+  }
+}
+
+// ---- the menu
+//
+// A word of the menu gets a line in its section's colour under the mouse
+// (edition.scss, "The colour round", 1). The words of no section, About and
+// Newsletter, get a black one, and the keyboard brings the same line as the mouse.
+
+#quarto-header #nav-menu-about,
+#quarto-header .navbar-nav .nav-item:not(.compact) > .nav-link:not(.dropdown-toggle)[href*="newsletter/"] {
+  --menu-line: #{$pv-ink};
+}
+
+#quarto-header .navbar-nav .nav-link:focus-visible {
+  color: var(--menu-hover);
+}
+
+#quarto-header .navbar-nav .nav-link:focus-visible .menu-text {
+  text-decoration-color: var(--menu-line);
+}
+
+// For a reader whose device asks for less motion nothing in the masthead moves:
+// the line under a word of the menu comes at once, and the masthead goes and
+// comes in one step while the page is scrolled, without sliding. (Added by the
+// check of the look round, 24 December 2026.)
+@media (prefers-reduced-motion: reduce) {
+  #quarto-header.headroom,
+  #quarto-header .navbar-nav .nav-link .menu-text {
+    transition: none;
+  }
+}

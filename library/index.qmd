@@ -3,11 +3,11 @@ title: "Library"
 # The name in the browser tab and in search results. The heading on the page
 # itself stays "Library".
 pagetitle: "Library: Populism Research and Literature, 8,000 Scholarly Works"
-description: "A database of research on populism, built for literature reviews."
+description: "A database of research on populism, built for understanding the field."
 # What a search engine shows under the page's name in its results. It is not
 # shown on the page. The line above is: it stands under the heading, and on
 # the card when the page is shared.
-description-meta: "A free database of research on populism, built for literature reviews. More than 8,000 scholarly articles, books and book reviews, tagged by approach, topic and country, with BibTeX."
+description-meta: "A free database of research on populism, built for understanding the field. More than 8,000 scholarly articles, books and book reviews, tagged by approach, topic and country, with BibTeX."
 page-layout: full
 body-classes: pv-library pv-front
 # The files the page needs next to it on the site: the code that draws the list,

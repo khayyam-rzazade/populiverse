@@ -5,7 +5,20 @@ description: "PopuliVerse is one place to study populism, to follow what populis
 # shown on the page. The line above is: it stands under the heading, and on
 # the card when the page is shared.
 description-meta: "PopuliVerse is the universe of populism: a database of populism research, populism news from around the world month by month, data on who counts as populist, and commentary by scholars."
-body-classes: pv-home
+# The marks of the page: Home, and a page that runs from edge to edge of the
+# screen (front.css).
+body-classes: pv-home pv-full
+# Home's own words for the bands below, which no issue and no dataset holds.
+# They can be changed here. scripts/make_front.py puts them in their places:
+#   home-commentary  the band of Commentary and its cover, until the first issue
+#   home-talks       the band of Talks and its cover, until the first Talk
+#   home-field       the cover of Field Interviews, until the first interview
+#   home-note        the words over the second screen in the Workspace's part
+#                    (the words over the other two are the Workspace's own)
+home-commentary: "Short pieces in which scholars comment on populism and populist actors, reviewed by the editor. Four times a year."
+home-talks: "The editor talks to scholars of populism about their work, one scholar at a time. Every guest also answers the same three questions, and one more to close."
+home-field: "Scholars publish the interviews they did for their research. Each one has its own page, a PDF and a DOI, and links to the paper it was done for."
+home-note: "Add your notes."
 # What search engines are told about the site, in the form they read (schema.org):
 # its name, its address and its editor, and where else PopuliVerse lives.
 # Readers do not see it.
@@ -32,282 +45,143 @@ include-in-header:
     </script>
 page-layout: full
 anchor-sections: false
-# The look of the Interviews part of this page (the two coloured doors).
-# A part of this page that carries the mark "pv-iv-when-open" is about the
-# Interviews section. While the section is closed, the live site leaves such a
-# part out (scripts/finish_site.py, point 5). The preview on this computer
-# always shows it.
-css: interviews/interviews.css
+# The look of the front pages (Home, the Monitor's front and Commentary's page). A part of
+# this page that carries the mark "pv-iv-when-open" is about the Interviews
+# section. While the section is closed, the live site leaves such a part out
+# (scripts/finish_site.py, point 5). The preview on this computer always shows it.
+css: front.css
+# Puts the pieces of the page in their places: the lines "front" below.
+shortcodes:
+  - front.lua
 # The picture shown when a link to this page is shared stays the card of the
 # site. Without this line Quarto would take the first drawing on the page.
 image: "/populiverse-card.png"
 image-alt: "PopuliVerse: The Universe of Populism"
-listing:
-  # The cover of the Monitor on this page: its number and its month are read
-  # from the newest issue, so nothing is typed here when a new issue comes out.
-  - id: monitor-cover
-    contents: "monitor/*/*.qmd"
-    sort: "date desc"
-    max-items: 1
-    template: monitor/cover.ejs
-  - id: latest-monitor
-    contents: "monitor/*/*.qmd"
-    sort: "date desc"
-    max-items: 1
-    type: default
-    fields: [title, subtitle, description]
-  - id: latest-commentary
-    contents: "commentary/*/*.qmd"
-    sort: "date desc"
-    max-items: 4
-    type: default
-    fields: [title, author, date]
-    date-format: "MMMM YYYY"
 ---
 
-<!-- The headline and the sentence under it come from "title" and "description" above. -->
+<!-- The headline and the sentence under it come from "title" and "description" above.
 
-::: {.pv-hero}
-Global in scope, academic in standard and readable by anyone.
-:::
+     Below them the page is made of bands, one for each section, and each band
+     runs from edge to edge of the screen. The lines "front" take in the pieces
+     that scripts/make_front.py writes before every build, from the Monitor's
+     issues, the datasets and the Library. So a new issue, a new Library sync or
+     a new version of a dataset changes the page by itself. Nothing has to be
+     changed here. -->
 
-<!-- ============================ The doors ============================ -->
-<!-- One door for each section, in the order of the menu. Each door: the
-     section's drawing (drawn in edition.scss), its name, one sentence, and
-     the line that leads in. The words can be changed here. The row lays
-     itself out for five doors or six. -->
+<!-- ============================ The map ============================ -->
+<!-- Where populists govern, year by year, by the rule of Populists in Power. -->
 
-```{=html}
-<div class="pv-doors pv-doors-home">
-<a class="pv-door pv-sec-library" href="library/index.html">
-<span class="pv-art pv-art-book" aria-hidden="true"></span>
-<p class="pv-door-name">Library</p>
-<p class="pv-door-line">A database of research on populism, built for literature reviews.</p>
-<p class="pv-door-go">Open the Library</p>
-</a>
-<a class="pv-door pv-sec-monitor" href="monitor/index.html">
-<span class="pv-art pv-art-page" aria-hidden="true"></span>
-<p class="pv-door-name">Monitor</p>
-<p class="pv-door-line">A monthly digest of what populist actors did around the world.</p>
-<p class="pv-door-go">Read the Monitor</p>
-</a>
-<a class="pv-door pv-sec-commentary" href="commentary/index.html">
-<span class="pv-art pv-art-pen" aria-hidden="true"></span>
-<p class="pv-door-name">Commentary</p>
-<p class="pv-door-line">Short commentary by scholars, four times a year.</p>
-<p class="pv-door-go">Read Commentary</p>
-</a>
-<div class="pv-iv-when-open">
-<!-- This door stands inside a part marked "pv-iv-when-open", so the live site
-     leaves it out, with this note, while the section is closed. -->
-<a class="pv-door pv-sec-talks" href="interviews/index.html">
-<span class="pv-art pv-art-speech" aria-hidden="true"></span>
-<p class="pv-door-name">Interviews</p>
-<p class="pv-door-line">Two places to hear people speak about populism.</p>
-<p class="pv-door-go">Open Interviews</p>
-</a>
-</div>
-<a class="pv-door pv-sec-data" href="data/index.html">
-<span class="pv-art pv-art-chart" aria-hidden="true"></span>
-<p class="pv-door-name">Data</p>
-<p class="pv-door-line">Who counts as populist, populists in power, and the actors, countries and events of the Monitor.</p>
-<p class="pv-door-go">Open the Data</p>
-</a>
-<a class="pv-door pv-sec-workspace" href="workspace/index.html">
-<span class="pv-art pv-art-notebook" aria-hidden="true"></span>
-<p class="pv-door-name">Workspace</p>
-<p class="pv-door-line">Your own place on Populi<em>Verse</em>. Save what you read, add your notes and write.</p>
-<p class="pv-door-go">Open the Workspace</p>
-</a>
-</div>
-```
+{{< front world >}}
 
-<!-- ============================ The Library ============================ -->
-<!-- Each item of the two lists opens the Library with that filter switched on. -->
-<!-- Each part of Home carries the mark of its section (pv-sec-...), which gives it its colour. -->
+{{< front map >}}
 
-::: {.pv-section .pv-part .pv-sec-library}
+<!-- The question, and the Library's three numbers. -->
 
-::: {.pv-section-intro}
-## The Library
+{{< front line >}}
 
-A database of research on populism, built for literature reviews. Filter it by approach to populism and by topic. Every entry links to its DOI or to an open-access copy.
+<!-- ============================ Latest Issues ============================ -->
+<!-- The covers. Commentary and Interviews always come first, then the newest
+     issues of the Monitor. -->
 
-<!-- The row of figures. It is not typed here: the nightly sync counts the
-     figures from the Library and writes them into library/_figures.md. -->
-{{< include library/_figures.md >}}
-:::
+{{< front shelf >}}
 
-::: {.pv-axes}
+<!-- ============================ Talks ============================ -->
+<!-- Only while the Interviews section is open. -->
 
-::: {.pv-axis}
-### Approaches to Populism
-
-- [Ideational](library/index.html?approach=ideational)
-- [Discursive](library/index.html?approach=discursive)
-- [Politico-Strategic](library/index.html?approach=political-strategic)
-- [Performative or Stylistic](library/index.html?approach=performative)
-- [Socio-Cultural](library/index.html?approach=socio-cultural)
-- [Economic or Structural](library/index.html?approach=economic)
-- [Measurement and Methods](library/index.html?approach=measurement)
-- [Other or Multiple](library/index.html?approach=other)
-:::
-
-::: {.pv-axis .pv-axis-wide}
-### Populism and…
-
-- [Foreign Policy](library/index.html?topic=foreign-policy)
-- [Defence and Security](library/index.html?topic=defence-security)
-- [The International Sphere](library/index.html?topic=international)
-- [Parties, Leaders and Movements](library/index.html?topic=parties)
-- [Voters and Attitudes](library/index.html?topic=voters)
-- [Populists in Government](library/index.html?topic=government)
-- [Spatial Populism](library/index.html?topic=spatial)
-- [Economy and Welfare](library/index.html?topic=economy-welfare)
-- [Media and Communication](library/index.html?topic=media-communication)
-- [Gender](library/index.html?topic=gender)
-- [Religion](library/index.html?topic=religion)
-- [Migration](library/index.html?topic=migration)
-- [Democracy and Institutions](library/index.html?topic=democracy-institutions)
-- [Other](library/index.html?topic=other)
-:::
-
-:::
-
-[Open the Library](library/index.qmd)
-
-:::
-
-<!-- ============================ Monitor ============================ -->
-<!-- The cover is drawn by the site from the newest issue (the file monitor/cover.ejs). Nothing to change here. -->
-
-::: {.pv-section .pv-periodical .pv-part .pv-sec-monitor}
-
-::: {#monitor-cover}
-:::
-
-::: {.pv-periodical-body}
-## PopuliVerse Monitor
-
-A monthly digest of what populist actors did around the world. The month in brief, six regions and a list of new research publications related to populism. It describes what happened and it does not analyse. Every item links to its sources.
-
-::: {#latest-monitor}
-:::
-
-::: {.pv-regions}
-
-::: {.pv-label}
-Around the World
-:::
-
-<!-- Each region carries its mark, which sets the small square of its colour beside its name. -->
-
-- [Europe]{.pv-reg-mark .pv-reg-europe}
-- [North America]{.pv-reg-mark .pv-reg-north-america}
-- [Latin America]{.pv-reg-mark .pv-reg-latin-america}
-- [Asia-Pacific]{.pv-reg-mark .pv-reg-asia-pacific}
-- [Middle East and North Africa]{.pv-reg-mark .pv-reg-middle-east-and-north-africa}
-- [Sub-Saharan Africa]{.pv-reg-mark .pv-reg-sub-saharan-africa}
-
-:::
-
-[All issues of the Monitor](monitor/index.qmd)
-:::
-
-:::
+{{< front talks >}}
 
 <!-- ============================ Commentary ============================ -->
-<!-- FIRST ISSUE: until then the cover is typed here by hand (the number and the month, two lines below). -->
 
-::: {.pv-section .pv-periodical .pv-part .pv-sec-commentary}
+{{< front commentary >}}
 
-::: {.pv-cover .pv-cover-commentary}
-[PopuliVerse]{.pv-cover-series}
-[Commentary]{.pv-cover-title}
-[2027/1]{.pv-cover-number}
-[January 2027]{.pv-cover-date}
+<!-- ============================ The Monitor ============================ -->
+<!-- The photo of the month is named in the header of the issue. An issue that
+     names none shows its own map in the photo's place. -->
+
+{{< front monitor >}}
+
+<!-- ============================ The Library ============================ -->
+<!-- The line of figures, the bars and the chart are counted from the Library.
+     Each bar opens the Library with that topic switched on, each year of the
+     chart with the works of that year. -->
+
+::: {.pv-fp-band .pv-fp-library .pv-sec-library}
+
+::: {.pv-fp-left}
+## The Library
+
+A database of research on populism, built for understanding the field.
+
+{{< front figures >}}
+
+### Populism and…
+
+{{< front topics >}}
+
+[Open the Library](library/index.qmd){.pv-fp-button .is-solid}
 :::
 
-::: {.pv-periodical-body}
-## PopuliVerse Commentary
-
-Short pieces in which scholars comment on populism and populist actors, reviewed by the editor. Four times a year.
-
-::: {#latest-commentary}
-:::
-
-::: {.pv-pending}
-The first issue, 2027/1, is planned for January 2027.
-:::
-
-[All issues, and how to write for Commentary](commentary/index.qmd)
-:::
-
-:::
-
-::: {.pv-section .pv-iv-home .pv-iv-when-open}
-
-::: {.pv-section-intro}
-## Interviews
-
-Two places to hear people speak about populism.
-:::
-
-::: {.pv-iv-doors}
-
-::: {.pv-iv-door .pv-iv-talks}
-::: {.pv-iv-door-art}
-![](interviews/art-talks.svg){fig-alt="Two speech bubbles"}
-:::
-::: {.pv-iv-door-text}
-### PopuliVerse Talks
-
-The editor talks to scholars of populism about their work, one scholar at a time. Every guest also answers the same three questions, and one more to close.
-
-[Read the Talks](interviews/talks/index.qmd){.pv-button}
-:::
-:::
-
-::: {.pv-iv-door .pv-iv-field}
-::: {.pv-iv-door-art}
-![](interviews/art-field.svg){fig-alt="A page of an interview with a place marked on it"}
-:::
-::: {.pv-iv-door-text}
-### Field Interviews
-
-Scholars publish the interviews they did for their research. Each one has its own page, a PDF and a DOI, and links to the paper it was done for.
-
-[Open Field Interviews](interviews/field/index.qmd){.pv-button}
-:::
+::: {.pv-fp-right}
+{{< front works >}}
 :::
 
 :::
 
+<!-- ============================ Data ============================ -->
+<!-- The chart is the map's own count, year by year. Each year leads to that
+     year on Populists in Power. -->
+
+::: {.pv-fp-band .pv-fp-datasets .pv-sec-data}
+
+::: {.pv-fp-left}
+{{< front power >}}
 :::
 
-<!-- ============================ Workspace ============================ -->
-<!-- A short part for the opening of the Workspace (the wrap-up before the
-     opening, Part E). The fuller part on all the functions of the site comes
-     at the end of the developments. -->
+::: {.pv-fp-right}
+## Data
 
-::: {.pv-section .pv-part .pv-sec-workspace}
+Who counts as populist, populists in power, and the actors, countries and events of the Monitor.
 
-::: {.pv-section-intro .pv-workspace-intro}
+::: {.pv-fp-names}
+- [What Is Populism?](data/what-is-populism.qmd)
+- [Who Counts as Populist?](data/who-counts.qmd)
+- [Populists in Power](data/in-power.qmd)
+- [Actors in Monitor](actors/index.qmd)
+- [Countries in Monitor](countries/index.qmd)
+- [Events in Monitor](data/events.qmd)
+:::
+
+[Open the Data](data/index.qmd){.pv-fp-button .is-solid}
+:::
+
+:::
+
+<!-- ============================ The Workspace ============================ -->
+<!-- Under the words stand three real screens, the pictures of the guide
+     (workspace/guide/). They cross the lower edge of the band. -->
+
+::: {.pv-fp-workspace .pv-sec-workspace}
 ## The Workspace
 
 Your own place on PopuliVerse. Save works and Monitor items, add your notes, write a draft that cites them, and see what is new on the actors and countries you follow.
 
-[Open the Workspace](workspace/index.qmd){.pv-button} [How to Use Your Workspace](workspace/guide.qmd)
+[Open the Workspace](workspace/index.qmd){.pv-fp-button .is-solid} [How to Use Your Workspace](workspace/guide.qmd){.pv-fp-button .is-line}
 :::
 
-:::
+{{< front screens >}}
 
-<!-- ============================ Newsletter ============================ -->
+<!-- ============================ The Newsletter ============================ -->
 
-::: {.pv-section .pv-newsletter}
+::: {.pv-fp-news}
 ## Newsletter
 
 One email a month with the latest issues that include a short summary and a link to each.
 
-[Subscribe](https://stats.sender.net/forms/erkOWk/view){.pv-button .pv-button-big}
+[Subscribe](https://stats.sender.net/forms/erkOWk/view){.pv-fp-button .is-ink}
 :::
+
+<!-- What happens under the mouse, with the keyboard and on a tap. -->
+
+```{=html}
+<script src="front.js" defer></script>
+```

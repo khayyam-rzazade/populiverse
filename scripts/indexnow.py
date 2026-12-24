@@ -64,6 +64,8 @@ NEVER_FOLDERS = ("drafts/", "server/")
 LIBRARY = ("library/index.qmd", "library/library.json", "library/library-list.json",
            "library/library-text.json")
 ISSUE = re.compile(r"^(monitor|commentary)/[^/]+/index\.qmd$")
+# An issue of Commentary: it has no page of its own, only its PDF and its facts.
+COMMENTARY = re.compile(r"^commentary/[^/]+/issue\.yml$")
 # What the actor and country pages are written from, besides the issues' text.
 MONITOR_TAGS = re.compile(r"^monitor/(actors\.csv|[^/]+/[^/]+-items\.csv)$")
 
@@ -102,6 +104,9 @@ def addresses_for(changed, interviews_open):
         if issue and address:
             # The section's front page lists the issue, and Home shows the newest.
             found += ["/%s/" % issue.group(1), "/"]
+        if COMMENTARY.match(path):
+            # The Commentary page and Home show it.
+            found += ["/commentary/", "/"]
         if (issue and address and issue.group(1) == "monitor") or MONITOR_TAGS.match(path):
             found += ["/actors/", "/countries/"]
         if path in LIBRARY:

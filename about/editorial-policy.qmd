@@ -6,6 +6,10 @@ toc: true
 # Interviews section. While the section is closed, the live site leaves such a
 # part out (scripts/finish_site.py, point 5). The preview on this computer
 # always shows it.
+# "Version of Record" stands here twice, as it is true until the first issue of
+# Commentary is out and from that day on. This file shows the right one.
+filters:
+  - ../commentary/since-first-issue.lua
 ---
 
 ## Voice
@@ -42,7 +46,13 @@ PopuliVerse is made with the help of an AI assistant. The editor reads every wor
 
 ## Version of Record
 
+::: {.pv-until-first-issue}
 Every Monitor issue and every Commentary piece is published as a web page and as a typeset PDF. The PDF is the version of record. Citations use its page numbers, and the web page shows the same numbers in the margin. Each issue and each piece has its own DOI, registered through Zenodo.
+:::
+
+::: {.pv-since-first-issue}
+Every Monitor issue is published as a web page and as a typeset PDF. Every Commentary issue is published as a typeset PDF. The PDF is the version of record. Citations use its page numbers, and the web page of a Monitor issue shows the same numbers in the margin. Each issue has its own DOI, registered through Zenodo.
+:::
 
 ::: {.pv-iv-when-open}
 Every Talk and every Field Interview is published in the same way, as a web page and as a PDF with its own DOI.

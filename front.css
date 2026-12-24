@@ -1,0 +1,2835 @@
+/* PopuliVerse: the front pages, Home, the Monitor's front and Commentary's page
+   (the look round, 23 December 2026).
+
+   Only these three pages load this file. Their body carries "pv-full": every
+   part of them runs from edge to edge of the screen, with a margin of 4 in 100
+   at each side. What the Monitor's front and Commentary's page have for
+   themselves is in monitor/monitor.css and commentary/commentary.css. The
+   pieces of the pages are written by scripts/make_front.py before every build;
+   what happens under the mouse, with the keyboard and on a tap is in front.js.
+
+   The colours are the site's own and stand in edition.scss: a part that
+   carries the mark of a section (pv-sec-monitor) has its colour in --sec, a
+   tint of it in --sec-tint and a deeper shade in --sec-deep; a part that
+   carries the mark of a region (pv-reg-europe) has the region's in --reg.
+
+   Three rules of the design (claude/look-round-decisions-2026-12-22-section18.md):
+   - a thing under the mouse, or reached with the keyboard, comes forward, its
+     neighbours step back, and it says more;
+   - nothing moves sideways and no cover ever changes its place or its width;
+   - for a reader whose device asks for less motion, nothing moves at all. */
+
+body.pv-full {
+  --edge: max(4%, 1.25rem);
+  --pv-ink: #111111;
+  --pv-paper: #FCFCFB;
+  --pv-soft: #4F4F4F;        /* small words beside large ones */
+  --pv-land: #DAD8D2;        /* a dot of land */
+  --pv-land-held: #B7B3A9;   /* the same, where the datasets find no populist in government */
+  --pv-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------------------------------------------------------------- the frame */
+
+body.pv-full #quarto-header .navbar-container {
+  padding-left: var(--edge);
+  padding-right: var(--edge);
+}
+
+/* The Monitor's front and Commentary's page open with a block of their section's
+   colour. The rule in the same colour under the menu goes there: right above the
+   block only its two ends would show, as small steps at the sides. */
+body.pv-full:is(.pv-sec-monitor, .pv-sec-commentary) #quarto-header .navbar-nav.me-auto {
+  border-bottom-color: transparent;
+  background: none;
+}
+
+@media (max-width: 991.98px) {
+  body.pv-full:is(.pv-sec-monitor, .pv-sec-commentary) #quarto-header .navbar-container::after {
+    background: none;
+  }
+}
+
+body.pv-full #quarto-content.page-columns {
+  display: block;
+}
+
+body.pv-full #quarto-content > main.content {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: clip;            /* a deep shadow at the edge never widens the page */
+}
+
+/* The space Quarto puts around paragraphs, lists and headings goes. Written so
+   that it weighs no more than one class: every rule below wins over it. */
+.pv-full :where(main.content :is(p, ul, figure)) {
+  margin: 0;
+}
+
+body.pv-full main.content h2 {
+  margin: 0;
+}
+
+.pv-full :where(main.content button) {
+  font-family: inherit;
+}
+
+/* "Interviews" stands in a box of its own, which the live site takes out while
+   the section is closed. The box itself changes nothing. */
+body.pv-full .pv-iv-when-open {
+  display: contents;
+}
+
+.pv-fp-defs {
+  position: absolute;
+}
+
+/* Words that a screen reader meets and the eye finds elsewhere */
+.pv-fp-lit a:not(:focus-visible),
+.pv-fp-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- buttons */
+
+main.content .pv-fp-button {
+  display: inline-block;
+  padding: .75rem 1.375rem;
+  border: 1px solid transparent;
+  font-size: .875rem;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+main.content .pv-fp-button.is-solid {
+  background: var(--sec);
+  color: var(--pv-paper);
+}
+
+main.content .pv-fp-button.is-solid:is(:hover, :focus-visible) {
+  background: var(--sec-deep);
+  color: var(--pv-paper);
+}
+
+main.content .pv-fp-doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+/* ---- large numbers with a small label under each */
+
+.pv-fp-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+}
+
+.pv-fp-number b,
+.pv-fp-count b {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-fp-number span,
+.pv-fp-count span {
+  display: block;
+  margin-top: .375rem;
+  color: var(--pv-soft);
+  font-size: .6875rem;
+  letter-spacing: .16em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- the headline */
+
+body.pv-full.pv-home #title-block-header.quarto-title-block.default {
+  padding: 3.375rem var(--edge) 0;
+}
+
+body.pv-full.pv-home #title-block-header .title {
+  font-size: clamp(2.25rem, 1.2rem + 2.7vw, 3.625rem);
+  line-height: 1.12;
+}
+
+body.pv-full.pv-home #title-block-header.quarto-title-block.default .description {
+  max-width: 37.5rem;
+  margin-top: 1.25rem;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- the map */
+
+.pv-fp-map {
+  position: relative;
+  margin-top: 1.125rem;
+}
+
+.pv-fp-world {
+  position: relative;
+}
+
+.pv-fp-land,
+.pv-fp-month {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.pv-fp-land .is-land {
+  stroke: var(--pv-land);
+  stroke-width: 11.5;
+}
+
+.pv-fp-land .is-land use {
+  transition: stroke .5s ease;
+}
+
+.pv-fp-land .is-land .is-held {
+  stroke: var(--pv-land-held);
+}
+
+.pv-fp-land .is-lit > g {
+  stroke: var(--reg);
+  stroke-width: 13.6;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+
+.pv-fp-land .is-lit > g.is-on {
+  opacity: 1;
+}
+
+/* A place that rests on a borderline party alone: a ring in place of a dot, as
+   the page itself draws it striped. */
+.pv-fp-land .is-hole {
+  stroke: var(--pv-paper);
+  stroke-width: 6.4;
+  opacity: 0;
+}
+
+.pv-fp-land .is-borderline .is-hole {
+  opacity: 1;
+}
+
+.pv-fp-world.is-over {
+  cursor: pointer;
+}
+
+/* ---- the box of a country */
+
+.pv-fp-place {
+  position: absolute;
+  z-index: 4;
+  width: 0;
+  height: 0;
+}
+
+.pv-fp-place::after,
+.pv-fp-pulse {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.pv-fp-place::after {
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  background: var(--reg);
+}
+
+.pv-fp-pulse {
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--reg);
+  animation: pv-fp-pulse 2s ease-out infinite;
+}
+
+@keyframes pv-fp-pulse {
+  from { transform: scale(.4); opacity: .9; }
+  to { transform: scale(2.8); opacity: 0; }
+}
+
+.pv-fp-box {
+  position: absolute;
+  left: 16px;
+  top: 8px;
+  width: 15rem;
+  padding: .625rem .75rem;
+  background: #FFFFFF;
+  border: 1px solid var(--pv-ink);
+  border-top: 4px solid var(--reg);
+  box-shadow: 0 8px 20px rgba(17, 17, 17, .16);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.pv-fp-place.to-left .pv-fp-box {
+  left: auto;
+  right: 16px;
+}
+
+.pv-fp-place.to-top .pv-fp-box {
+  top: auto;
+  bottom: 8px;
+}
+
+.pv-fp-box-name {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pv-fp-box-who {
+  margin-top: .125rem;
+  color: var(--pv-soft);
+}
+
+.pv-fp-box-go {
+  display: inline-block;
+  margin-top: .375rem;
+}
+
+/* the whole box is the link */
+.pv-fp-box-go::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* The links of the lit countries stand in a list for the keyboard and a screen
+   reader. The one that is reached opens its box on the map, and the box takes
+   the outline. */
+.pv-fp-lit {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-fp-lit a:focus-visible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  outline: 0;
+}
+
+.pv-fp-place.is-reached .pv-fp-box {
+  outline: 2px solid var(--pv-ink);
+  outline-offset: 3px;
+}
+
+/* ---- the year, Play and the years */
+
+.pv-fp-time {
+  position: absolute;
+  z-index: 3;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 1.25rem;
+  pointer-events: none;
+}
+
+.pv-fp-time > * {
+  pointer-events: auto;
+}
+
+.pv-fp-year {
+  width: fit-content;
+}
+
+.pv-fp-year b {
+  display: block;
+  font-size: 3.25rem;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-fp-year > span {
+  display: block;
+  max-width: 15rem;          /* two lines at most: the coast of Chile begins there */
+  margin-top: .25rem;
+  color: var(--pv-soft);
+  font-size: .8125rem;
+}
+
+.pv-fp-bar {
+  --cell: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1.125rem;
+  padding: .375rem .625rem .375rem .375rem;
+  background: var(--pv-paper);
+  border: 1px solid var(--pv-ink);
+}
+
+.pv-fp-bar[hidden] {
+  display: none;
+}
+
+.pv-fp-play {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-width: 5.375rem;
+  height: 2.75rem;
+  padding: 0 1rem;
+  background: var(--pv-ink);
+  border: 0;
+  color: #FFFFFF;
+  font-size: .875rem;
+}
+
+.pv-fp-play:hover {
+  background: #3A3A3A;
+}
+
+.pv-fp-years {
+  display: flex;
+  padding: 0 .75rem 0 .625rem;    /* the room of "1990" and of "Now" beyond their own places */
+}
+
+.pv-fp-years button {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--cell);
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--pv-ink);
+  font-size: .75rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* A year without its number is a small stroke; every fifth year is written out */
+.pv-fp-years button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 1px;
+  height: 5px;
+  background: #8E8B83;
+}
+
+.pv-fp-years button.is-mark::before {
+  height: 8px;
+  background: var(--pv-ink);
+}
+
+.pv-fp-years span {
+  position: absolute;
+  left: 50%;
+  top: .6875rem;
+  transform: translateX(-50%);
+  line-height: 1;
+  opacity: 0;
+}
+
+/* "Now" is the Monitor's answer, not a year of the datasets: it stands a little apart */
+.pv-fp-years .is-now {
+  margin-left: 1.5rem;
+}
+
+.pv-fp-years .is-mark:not(.is-near) span,
+.pv-fp-years [aria-checked="true"] span {
+  opacity: 1;
+}
+
+.pv-fp-years [aria-checked="true"] {
+  font-weight: 700;
+}
+
+/* the line under the year that is shown */
+.pv-fp-years [aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2.125rem;
+  height: 3px;
+  margin-left: -1.0625rem;
+  background: var(--pv-ink);
+}
+
+
+.pv-fp-years button:is(:hover, :focus-visible)::before {
+  width: 3px;
+  margin-left: -1px;
+  background: var(--pv-ink);
+}
+
+/* the year under the mouse, in the small black label of the site's charts */
+.pv-fp-years button:not([aria-checked="true"]):hover::after {
+  content: attr(data-word);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  padding: .25rem .5rem;
+  background: var(--pv-ink);
+  color: #FFFFFF;
+  line-height: 1.3;
+}
+
+.pv-fp-key {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .25rem 1.125rem;
+  max-width: calc(100% - 48.5rem);    /* the rest of the row belongs to the years */
+  color: var(--pv-soft);
+  font-size: .6875rem;
+  line-height: 1.4;
+}
+
+.pv-fp-key[hidden] {
+  display: none;
+}
+
+.pv-fp-key span {
+  position: relative;
+  padding-left: 1rem;
+  white-space: nowrap;
+}
+
+.pv-fp-key span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+}
+
+.pv-fp-key .is-none::before {
+  background: var(--pv-land-held);
+}
+
+.pv-fp-key .is-uncovered::before {
+  background: var(--pv-land);
+}
+
+.pv-fp-key .is-borderline::before {
+  border: 3px solid var(--pv-ink);
+}
+
+.pv-fp-key [hidden] {
+  display: none;
+}
+
+/* Narrower than 1280 pixels the sea at the foot of the map has no room for them:
+   the year, Play and the years stand under the map. */
+@media (max-width: 1279.98px) {
+  .pv-fp-time {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem 2rem;
+    padding: 1.25rem var(--edge) 0;
+  }
+
+  .pv-fp-bar {
+    margin: 0;
+  }
+
+  .pv-fp-key {
+    position: static;
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    max-width: none;
+  }
+}
+
+/* ---- the line under the map */
+
+.pv-fp-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.75rem;
+  padding: 1.375rem var(--edge) 0;
+}
+
+.pv-fp-ask p {
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+.pv-fp-ask a {
+  display: inline-block;
+  margin-top: .375rem;
+  font-size: .875rem;
+}
+
+.pv-fp-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.75rem;
+}
+
+main.content .pv-fp-count a {
+  display: block;
+  color: var(--pv-ink);
+  text-decoration: none;
+  transition: transform .2s ease;
+}
+
+.pv-fp-count a:is(:hover, :focus-visible) {
+  transform: translateY(-3px);
+}
+
+.pv-fp-count a:is(:hover, :focus-visible) span {
+  color: var(--pv-ink);
+}
+
+/* ---------------------------------------------------------------- the shelf */
+
+.pv-fp-shelf-part {
+  margin-top: 4rem;
+  padding: 0 var(--edge);
+}
+
+.pv-fp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  padding-bottom: .625rem;
+  border-bottom: 1px solid var(--pv-ink);
+}
+
+body.pv-full main.content .pv-fp-head h2 {
+  font-size: 1.75rem;
+  line-height: 1.55;
+}
+
+.pv-fp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.pv-fp-chips[hidden] {
+  display: none;
+}
+
+.pv-fp-chips button {
+  height: 2.75rem;
+  padding: 0 1rem;
+  background: #FFFFFF;
+  border: 1px solid var(--pv-ink);
+  color: var(--pv-ink);
+  font-size: .8125rem;
+  transition: background-color .15s ease;
+}
+
+.pv-fp-chips button:hover {
+  background: #EFEEEA;
+}
+
+.pv-fp-chips button[aria-pressed="true"] {
+  background: var(--pv-ink);
+  color: #FFFFFF;
+}
+
+/* The columns are as many as the covers that stand on the shelf (--n), of the
+   same width, and they touch each other: the mouse is always on exactly one
+   issue. A cover fills its column, up to a width at which its card still fits
+   the window; then the covers spread over the full width (--k, from 0 for the
+   first to 1 for the last). front.js gives both numbers again when a button
+   changes what stands on the shelf. */
+.pv-fp-shelf {
+  --gap: 1.375rem;
+  --cap: min(24rem, 42vh);
+  display: grid;
+  grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
+  margin: 6rem calc(var(--gap) / -2) 0;
+}
+
+.pv-fp-issue {
+  position: relative;
+  padding: 0 calc(var(--gap) / 2);
+}
+
+.pv-fp-issue[hidden] {
+  display: none;
+}
+
+.pv-fp-stand {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, var(--cap));
+  margin-left: calc(var(--k, 0) * (100% - min(100%, var(--cap))));
+}
+
+/* ---- a cover. Its sizes are parts of its own width (1cqi is one hundredth of
+   it), so that it looks the same at every size. */
+
+main.content a.pv-fp-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 5 / 7;
+  background: var(--sec);
+  box-shadow: 0 16px 26px -14px rgba(17, 17, 17, .5);
+  color: var(--pv-paper);
+  text-decoration: none;
+  transition: opacity .3s ease, transform .45s var(--pv-ease), filter .3s ease;
+}
+
+/* the thin line inside the edge */
+.pv-fp-cover::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 3.5cqi;
+  border: 1px solid rgba(252, 252, 251, .32);
+  pointer-events: none;
+}
+
+.pv-fp-name {
+  position: relative;
+  z-index: 2;
+  display: block;
+  padding: 9.9cqi 8.9cqi 0;
+}
+
+.pv-fp-name > span {
+  display: block;
+}
+
+.pv-fp-name .pv-fp-series {
+  font-size: max(.53125rem, 4.45cqi);
+  letter-spacing: .16em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+.pv-fp-name .pv-fp-title {
+  margin-top: 3cqi;
+  font-size: 11.4cqi;
+  font-style: italic;
+  line-height: 1.15;
+}
+
+/* a number and a month stay whole when the line has to break */
+.pv-fp-when > * {
+  white-space: nowrap;
+}
+
+.pv-fp-name .pv-fp-when {
+  margin-top: 4.4cqi;
+  font-size: clamp(.65625rem, 5.95cqi, 1.125rem);
+  line-height: 1.4;
+}
+
+.pv-fp-art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56%;
+  overflow: hidden;
+}
+
+/* the Monitor: the map of its month in white dots, cut close */
+.pv-fp-month .is-land {
+  stroke: rgba(252, 252, 251, .26);
+  stroke-width: 11.5;
+}
+
+.pv-fp-month .is-lit {
+  stroke: var(--pv-paper);
+  stroke-width: 13.6;
+}
+
+.pv-sec-monitor .pv-fp-art {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22%);
+}
+
+.pv-fp-art .pv-fp-month {
+  position: absolute;
+  max-width: none;
+  width: 298.7%;
+  left: -116.1%;
+  top: -18.6%;
+}
+
+.pv-fp-strip {
+  position: absolute;
+  pointer-events: none;      /* the card under it is the link */
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  height: 5px;
+}
+
+.pv-fp-strip i {
+  flex: 1 1 0;
+  background: var(--reg);
+}
+
+/* Commentary: the number of the issue. Field Interviews: a quotation mark. */
+.pv-fp-big {
+  position: absolute;
+  color: rgba(252, 252, 251, .16);
+  line-height: 1;
+}
+
+.pv-sec-commentary .pv-fp-art {
+  height: 100%;
+}
+
+.pv-sec-commentary .pv-fp-art .pv-fp-big {
+  right: 6.9cqi;
+  bottom: -15.9cqi;
+  font-size: 106cqi;
+}
+
+.pv-sec-field .pv-fp-art .pv-fp-big {
+  left: 5.9cqi;
+  top: -9cqi;
+  font-size: 148.5cqi;
+}
+
+/* Talks: a sound wave, or the guest's portrait */
+.pv-fp-wave {
+  position: absolute;
+  left: 8.9cqi;
+  right: 8.9cqi;
+  top: 50%;
+  height: 51.5cqi;
+  transform: translateY(-56%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pv-fp-wave i {
+  width: 2cqi;
+  background: rgba(252, 252, 251, .3);
+}
+
+.pv-fp-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+/* ---- the card that comes forward: one and a half times the cover, centred on
+   it, over everything else. front.js keeps the first and the last one inside
+   the screen (--shift), and one near the upper or the lower edge of the window
+   whole in sight (--lift). */
+
+.pv-fp-card {
+  --u: 1cqi;                 /* one hundredth of the cover's width, for the signs */
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  width: max(150cqi, var(--card, 18.5rem));   /* never narrower than its words need */
+  min-height: max(200cqi, calc(var(--card, 18.5rem) * 1.33));
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(17, 17, 17, .14), 0 44px 84px rgba(17, 17, 17, .40);
+  color: var(--pv-ink);
+  font-size: clamp(.8125rem, 6.2cqi, 1.0625rem);
+  line-height: 1.5;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--shift, 0px)), calc(-50% + var(--lift, 0px))) scale(.666);
+  transition: transform .3s var(--pv-ease), opacity .18s ease, visibility 0s linear .3s;
+}
+
+.pv-fp-card-top {
+  flex: 1 1 auto;
+  position: relative;
+  overflow: hidden;
+  padding: 1.23em 1.23em 1.08em;
+  background: var(--sec);
+  color: var(--pv-paper);
+}
+
+.pv-fp-card-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  font-size: .7em;
+  letter-spacing: .16em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+.pv-fp-card-title {
+  position: relative;
+  z-index: 2;
+  margin-top: .35em;
+  font-size: 1.7em;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.pv-fp-card-who {
+  position: relative;
+  z-index: 2;
+  font-size: .92em;
+}
+
+.pv-fp-card-top .pv-fp-month {
+  margin-top: .77em;
+}
+
+.pv-fp-card-top .pv-fp-strip {
+  height: 4px;
+}
+
+/* the signs of a card grow with it, and never get smaller than its words allow */
+.pv-sec-commentary .pv-fp-card-top .pv-fp-big {
+  right: .08em;
+  bottom: -.15em;
+  font-size: max(14.5em, calc(112 * var(--u)));
+}
+
+.pv-sec-field .pv-fp-card-top .pv-fp-big {
+  left: .04em;
+  top: max(.29em, 7.4rem);
+  font-size: max(25.4em, calc(150 * var(--u)));
+}
+
+/* the card of a Talk: the picture takes what the guest's words leave it, so that
+   a long line about the guest never runs over the photo */
+.pv-sec-talks .pv-fp-card-top {
+  display: flex;
+  flex-direction: column;
+}
+
+.pv-fp-card-top .pv-fp-wave {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  flex: 0 1 max(9em, calc(62 * var(--u)));
+  min-height: 5em;
+  height: max(9em, calc(62 * var(--u)));
+  margin: auto 0;
+  transform: none;
+}
+
+.pv-fp-card-top .pv-fp-wave i {
+  width: max(.38em, calc(2.6 * var(--u)));
+}
+
+.pv-fp-card-top .pv-fp-face {
+  position: relative;
+  inset: auto;
+  flex: 1 1 11em;
+  min-height: 11em;
+  width: calc(100% + 2.46em);
+  max-width: none;
+  height: 11em;
+  margin: .9em -1.23em -1.08em;
+}
+
+.pv-fp-card-low {
+  flex: 0 0 auto;
+  padding: 1.08em 1.23em 1.23em;
+}
+
+.pv-fp-card-low > * {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .2s ease, transform .3s ease;
+}
+
+.pv-fp-card-low .is-said {
+  font-style: italic;
+}
+
+.pv-fp-card-low .is-quiet {
+  margin-top: .7em;
+  color: var(--pv-soft);
+  font-size: .92em;
+}
+
+.pv-fp-card-low .pv-fp-numbers {
+  gap: 2em;
+}
+
+.pv-fp-card-low .pv-fp-number b {
+  font-size: 1.85em;
+}
+
+.pv-fp-card-low .pv-fp-number span {
+  margin-top: .55em;
+  font-size: .654em;
+  letter-spacing: .14em;
+}
+
+.pv-fp-inside {
+  margin-top: .92em;
+  padding-top: .85em;
+  border-top: 1px solid rgba(17, 17, 17, .14);
+}
+
+.pv-fp-inside:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pv-fp-inside > p {
+  color: var(--sec);
+  font-size: .92em;
+  font-style: italic;
+}
+
+.pv-fp-inside ul {
+  padding: 0;
+  list-style: none;
+}
+
+.pv-fp-inside li {
+  position: relative;
+  margin-top: .64em;
+  font-size: .96em;
+  line-height: 1.38;
+}
+
+/* two lines at most, then three dots */
+.pv-fp-inside li > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.pv-fp-inside li small {
+  display: block;
+  color: var(--pv-soft);
+  font-size: 1em;
+}
+
+.pv-sec-monitor .pv-fp-inside li {
+  padding-left: 1.2em;
+}
+
+.pv-sec-monitor .pv-fp-inside li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .4em;
+  width: .56em;
+  height: .56em;
+  border-radius: 50%;
+  background: var(--reg);
+}
+
+main.content .pv-fp-card .pv-fp-button {
+  display: block;
+  margin-top: 1.08em;
+  padding: .7em .5em;
+  background: var(--sec);
+  color: var(--pv-paper);
+  font-size: 1em;
+}
+
+main.content .pv-fp-card .pv-fp-button.is-main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* The words of the upper part lie over the link. They let a click through to it. */
+.pv-fp-card-top > p {
+  pointer-events: none;
+}
+
+/* the whole card is the link, and its button shows it */
+.pv-fp-card:hover .pv-fp-button.is-main {
+  background: var(--sec-deep);
+}
+
+.pv-fp-two {
+  display: flex;
+  gap: .62em;
+}
+
+.pv-fp-two .pv-fp-button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+main.content .pv-fp-card .pv-fp-button.is-line {
+  position: relative;
+  z-index: 1;
+  background: #FFFFFF;
+  border-color: var(--sec);
+  color: var(--sec);
+}
+
+/* ---- the states. A mouse opens a card by being on the issue; the keyboard by
+   reaching it; a finger by a tap (front.js writes "is-open"). */
+
+.pv-fp-issue.is-open {
+  z-index: 8;
+}
+
+.pv-fp-issue.is-open .pv-fp-card {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(calc(-50% + var(--shift, 0px)), calc(-50% + var(--lift, 0px))) scale(1);
+  transition: transform .42s var(--pv-ease) .08s, opacity .22s ease .08s, visibility 0s linear .08s;
+}
+
+.pv-fp-issue.is-open .pv-fp-card-low > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: .2s;
+}
+
+.pv-fp-issue.is-open .pv-fp-card-low > :nth-child(2) {
+  transition-delay: .27s;
+}
+
+.pv-fp-issue.is-open .pv-fp-card-low > :nth-child(3) {
+  transition-delay: .34s;
+}
+
+.pv-fp-shelf.has-open .pv-fp-issue:not(.is-open) .pv-fp-cover {
+  opacity: .36;
+  filter: saturate(.7);
+  transform: scale(.965);
+}
+
+/* ---- the same card on a narrow screen: a tap brings it to the middle of the
+   screen, in a layer of its own (front.js makes the layer), and what lies
+   behind it steps back. */
+
+.pv-fp-tray {
+  position: fixed;
+  z-index: 1040;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 17, 17, .5);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.pv-fp-tray.is-in {
+  opacity: 1;
+}
+
+/* while the card stands there the page behind it does not scroll, and the
+   masthead steps behind the layer too */
+body.pv-fp-shut {
+  overflow: hidden;
+}
+
+body.pv-fp-shut #quarto-header {
+  z-index: auto;
+}
+
+.pv-fp-tray .pv-fp-issue {
+  width: min(20.5rem, 88vw);
+  padding: 0;
+}
+
+.pv-fp-tray .pv-fp-card,
+.pv-fp-tray .pv-fp-issue.is-open .pv-fp-card {
+  --u: 0px;
+  position: relative;
+  left: 0;
+  top: 0;
+  width: 100%;
+  min-height: 0;
+  max-height: 88vh;
+  overflow-y: auto;
+  font-size: .9375rem;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(.9);
+  transition: transform .3s var(--pv-ease);
+}
+
+.pv-fp-tray.is-in .pv-fp-issue.is-open .pv-fp-card {
+  transform: none;
+}
+
+.pv-fp-tray .pv-fp-card-top {
+  min-height: 12.5em;
+}
+
+.pv-fp-tray .pv-sec-field .pv-fp-card-top .pv-fp-big {
+  top: .45em;
+  font-size: 16em;
+}
+
+.pv-fp-tray .pv-fp-card-head > span:last-child {
+  margin-right: 3.6em;
+}
+
+.pv-fp-close {
+  position: absolute;
+  z-index: 9;
+  right: 0;
+  top: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #FFFFFF;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.pv-fp-close:focus-visible {
+  outline-color: #FFFFFF;
+  outline-offset: -6px;
+}
+
+/* ---- a browser that does not know the measure "cqi" (before 2022 or 2023):
+   the sizes of a cover 200 pixels wide */
+@supports not (width: 1cqi) {
+  .pv-fp-cover::after { inset: 7px; }
+  .pv-fp-name { padding: 20px 18px 0; }
+  .pv-fp-name .pv-fp-series { font-size: 9px; }
+  .pv-fp-name .pv-fp-title { margin-top: 6px; font-size: 23px; }
+  .pv-fp-name .pv-fp-when { margin-top: 9px; font-size: 12px; }
+  .pv-sec-commentary .pv-fp-art .pv-fp-big { right: 14px; bottom: -32px; font-size: 214px; }
+  .pv-sec-field .pv-fp-art .pv-fp-big { left: 12px; top: -18px; font-size: 298px; }
+  .pv-fp-wave { left: 18px; right: 18px; height: 104px; }
+  .pv-fp-wave i { width: 4px; }
+  .pv-fp-card { --u: 2px; width: 19rem; min-height: 25.25rem; font-size: 13px; }
+}
+
+/* ---------------------------------------------------------------- the bands */
+
+.pv-fp-band {
+  display: flex;
+  padding: 4rem var(--edge);
+  background: var(--sec-tint);
+}
+
+.pv-fp-left,
+.pv-fp-right {
+  min-width: 0;
+}
+
+/* the small name of a series above its large sentence */
+body.pv-full main.content .pv-fp-over {
+  color: var(--sec);
+  font-size: .75rem;
+  letter-spacing: .18em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+.pv-fp-say {
+  max-width: 46rem;
+  margin-top: 1.125rem;
+  font-size: clamp(1.5rem, 1.05rem + 1.2vw, 2.125rem);
+  font-style: italic;
+  line-height: 1.32;
+}
+
+/* ---- Talks: a deep plum band. The guest's photo stands at its left edge and
+   rises above it, so that the shelf flows into it. */
+
+.pv-fp-talks {
+  display: flex;
+  align-items: stretch;
+  margin-top: 7.75rem;
+  background: #4A2B3B;
+  color: #FFFFFF;
+}
+
+.pv-fp-guest {
+  flex: none;
+  align-self: flex-start;
+  width: clamp(18.75rem, 34%, 28.75rem);
+  margin: -2.75rem 0 0;
+  background: #D9C9D0;
+  box-shadow: 0 18px 40px rgba(17, 17, 17, .20);
+}
+
+.pv-fp-guest img {
+  display: block;
+  width: 100%;
+  height: 32.75rem;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.pv-fp-guest figcaption {
+  padding: .375rem .75rem;
+  color: #3B2430;
+  font-size: .6875rem;
+}
+
+.pv-fp-talks-words {
+  flex: 1 1 30rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3.75rem var(--edge);
+}
+
+.pv-fp-talks.has-guest .pv-fp-talks-words {
+  padding-left: 5%;
+  padding-right: 5%;
+}
+
+body.pv-full main.content .pv-fp-talks .pv-fp-over {
+  color: #FFFFFF;
+}
+
+.pv-fp-talks .pv-fp-say {
+  font-size: clamp(1.5rem, 1.05rem + 1.45vw, 2.375rem);
+  line-height: 1.3;
+}
+
+.pv-fp-talks .pv-fp-sub {
+  max-width: 46rem;
+  margin-top: .875rem;
+}
+
+.pv-fp-talks .pv-fp-who {
+  margin-top: 1.25rem;
+}
+
+.pv-fp-talks .pv-fp-doors {
+  margin-top: 1.625rem;
+}
+
+main.content .pv-fp-button.is-paper {
+  background: #FFFFFF;
+  color: var(--pv-ink);
+}
+
+main.content .pv-fp-button.is-paper:is(:hover, :focus-visible) {
+  background: #EBDDE4;
+  color: var(--pv-ink);
+}
+
+main.content .pv-fp-button.is-frame {
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+main.content .pv-fp-button.is-frame:is(:hover, :focus-visible) {
+  background: #FFFFFF;
+  color: #4A2B3B;
+}
+
+main.content .pv-fp-link {
+  padding: .75rem 1.375rem;
+  color: #FFFFFF;
+  font-size: .875rem;
+}
+
+main.content .pv-fp-link:hover {
+  color: #EBDDE4;
+}
+
+.pv-fp-talks :focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* the shelf stands directly above the next band while Talks is not there */
+.pv-fp-shelf-part + .pv-fp-commentary {
+  margin-top: 7.75rem;
+}
+
+/* ---- Commentary: a pale brick band, no photo */
+
+.pv-fp-commentary {
+  gap: 6%;
+  align-items: flex-start;
+}
+
+.pv-fp-commentary .pv-fp-left {
+  flex: 1.5 1 32.5rem;
+}
+
+.pv-fp-commentary .pv-fp-right {
+  flex: 1 1 21.25rem;
+}
+
+.pv-fp-commentary .pv-fp-doors {
+  margin-top: 1.625rem;
+}
+
+/* before the first issue its number stands large at the right, tone on tone, on
+   the foot of the band, as on the cover */
+.pv-fp-commentary.is-before {
+  position: relative;
+  min-height: 24rem;
+}
+
+.pv-fp-commentary.is-before .pv-fp-left {
+  position: relative;
+  z-index: 1;
+}
+
+.pv-fp-commentary.is-before .pv-fp-right {
+  position: relative;
+  align-self: stretch;
+}
+
+.pv-fp-commentary.is-before .pv-fp-big {
+  right: 0;
+  bottom: calc(-4rem - .15em);   /* the band's own margin, and the room under a numeral */
+  color: rgba(138, 70, 54, .12);
+  font-size: 25rem;
+}
+
+.pv-fp-commentary.is-before .pv-fp-pending {
+  position: relative;
+  margin: 0;
+  padding-bottom: .625rem;
+  border-bottom: 1px solid var(--pv-ink);
+  color: var(--sec);
+  font-size: 1.125rem;
+}
+
+/* From the first issue on the list of the pieces is the taller side: it gets
+   more of the width, so that most titles keep to one line, and the sentence
+   beside it is larger. The sentence keeps the room of two lines while it
+   changes. */
+.pv-fp-commentary:not(.is-before) .pv-fp-left {
+  flex: 1.2 1 30rem;
+}
+
+.pv-fp-commentary:not(.is-before) .pv-fp-say {
+  min-height: 2.64em;
+  font-size: clamp(1.5rem, .8rem + 1.9vw, 2.625rem);
+  line-height: 1.28;
+}
+
+.pv-fp-by {
+  margin-top: 1.25rem;
+}
+
+.pv-fp-by > * {
+  display: block;
+}
+
+.pv-fp-by span {
+  color: var(--pv-soft);
+  font-size: .875rem;
+}
+
+.pv-fp-inhead {
+  padding-bottom: .625rem;
+  border-bottom: 1px solid var(--pv-ink);
+  color: var(--sec);
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+.pv-fp-pieces {
+  padding: 0;
+  list-style: none;
+}
+
+main.content a.pv-fp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem .5rem .75rem .75rem;
+  border-bottom: 1px solid #D9CFCB;
+  border-left: 3px solid transparent;
+  color: var(--pv-ink);
+  text-decoration: none;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+main.content a.pv-fp-row:is(.is-on, :hover, :focus-visible) {
+  border-left-color: var(--sec);
+}
+
+main.content a.pv-fp-row:is(:hover, :focus-visible) {
+  background: #FFFFFF;
+}
+
+.pv-fp-row b {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.pv-fp-row small {
+  display: block;
+  margin-top: .25rem;
+  color: var(--pv-soft);
+  font-size: .8125rem;
+}
+
+.pv-fp-row i {
+  color: var(--sec);
+  font-size: 1.125rem;
+  font-style: normal;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.pv-fp-row:is(:hover, :focus-visible, .is-tapped) i {
+  opacity: 1;
+}
+
+.pv-fp-pending {
+  margin-top: .875rem;
+  font-size: .875rem;
+  font-style: italic;
+}
+
+/* ---- the Monitor: a pale slate band. The photo of the month with the month's
+   first sentence, the numbers, one dot for each item, the reading box. */
+
+.pv-fp-monitor {
+  gap: 4%;
+  align-items: stretch;
+}
+
+.pv-fp-monitor .pv-fp-left {
+  flex: 1.6 1 32.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.pv-fp-monitor .pv-fp-right {
+  flex: 1 1 25rem;
+}
+
+main.content a.pv-fp-lead {
+  position: relative;
+  flex: 1 1 auto;
+  display: block;
+  overflow: hidden;
+  min-height: 31.25rem;
+  background: var(--sec);
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+.pv-fp-lead > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.4s ease;
+}
+
+.pv-fp-lead:is(:hover, :focus-visible) > img {
+  transform: scale(1.05);
+}
+
+.pv-fp-lead-words {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  max-width: 72%;
+  padding: 1.125rem 1.5rem 1.25rem;
+  background: var(--sec);
+}
+
+.pv-fp-lead-words small {
+  display: block;
+  font-size: .6875rem;
+  letter-spacing: .16em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+.pv-fp-lead-words > span {
+  display: block;
+  margin-top: .5rem;
+  font-size: 1.4375rem;
+  line-height: 1.35;
+}
+
+/* An issue without a photo: the slate block alone, on the month's own map. The
+   words stand on the slate, and the map fades into it above them. */
+main.content a.pv-fp-lead.is-alone {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.pv-fp-lead.is-alone > .pv-fp-month {
+  position: absolute;
+  max-width: none;
+  width: 190%;
+  left: -62%;
+  top: 6%;
+  transition: transform 1.4s ease;
+}
+
+.pv-fp-lead.is-alone:is(:hover, :focus-visible) > .pv-fp-month {
+  transform: scale(1.03);
+}
+
+.pv-fp-lead.is-alone .pv-fp-lead-words {
+  position: relative;
+  max-width: none;
+  padding: 6.5rem 2.25rem 2rem;
+  background: linear-gradient(180deg, transparent 0, var(--sec) 6rem);
+}
+
+.pv-fp-lead.is-alone .pv-fp-lead-words > span {
+  max-width: 40rem;
+  font-size: clamp(1.4375rem, 1rem + 1.1vw, 2rem);
+  line-height: 1.32;
+}
+
+.pv-fp-credit {
+  margin-top: .5rem;
+  color: var(--pv-soft);
+  font-size: .6875rem;
+}
+
+body.pv-full main.content .pv-fp-right > h2 {
+  color: var(--sec);
+  font-size: 2.25rem;
+  line-height: 1.55;
+}
+
+.pv-fp-which {
+  margin-top: .5rem;
+  font-size: .9375rem;
+}
+
+.pv-fp-monitor .pv-fp-numbers {
+  margin-top: 1.375rem;
+}
+
+.pv-fp-regions {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--pv-ink);
+}
+
+.pv-fp-region {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  padding: .5625rem 0;
+  border-bottom: 1px solid #C9CED2;
+}
+
+.pv-fp-region-name {
+  flex: 0 0 13.5rem;
+  font-size: .9375rem;
+  font-style: italic;
+}
+
+.pv-fp-region-n {
+  flex: 0 0 1.5rem;
+  font-size: .875rem;
+  text-align: right;
+}
+
+.pv-fp-none {
+  flex: 1 1 auto;
+  color: var(--pv-soft);
+  font-size: .8125rem;
+}
+
+.pv-fp-region ul {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-fp-region li {
+  display: flex;
+  margin: 0;
+}
+
+.pv-fp-region li a {
+  display: block;
+  position: relative;
+}
+
+.pv-fp-region li i {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--reg);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.pv-fp-region li a:is(:hover, :focus-visible) i {
+  transform: scale(1.35);
+}
+
+/* the dot that the reading box shows wears a ring */
+.pv-fp-region li a.is-on i {
+  box-shadow: 0 0 0 3px var(--sec-tint), 0 0 0 5px var(--reg);
+}
+
+.pv-fp-region li a:focus-visible {
+  outline-offset: 6px;
+}
+
+.pv-fp-reading {
+  margin-top: .875rem;
+  min-height: 6.125rem;
+  padding: .75rem 1rem;
+  background: #FFFFFF;
+  border-left: 4px solid var(--reg);
+}
+
+.pv-fp-reading .is-meta {
+  color: var(--pv-soft);
+  font-size: .6875rem;
+  letter-spacing: .12em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+/* four lines at most, then three dots: the item itself holds the whole text */
+.pv-fp-reading .is-title {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 46rem;
+  margin-top: .375rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.pv-fp-monitor .pv-fp-right .pv-fp-doors {
+  margin-top: 1.125rem;
+}
+
+/* ---- the large name of a section, and the sentence under it */
+
+body.pv-full main.content :is(.pv-fp-library, .pv-fp-datasets, .pv-fp-workspace) h2 {
+  color: var(--sec);
+  font-size: 2.25rem;
+  line-height: 1.55;
+}
+
+.pv-fp-library .pv-fp-left p:not([class]),
+.pv-fp-datasets .pv-fp-right p {
+  max-width: 38rem;
+  margin-top: .5rem;
+  font-size: 1.0625rem;
+}
+
+/* ---- the Library: a pale umber band. Its topics as bars, its works in dots. */
+
+.pv-fp-library {
+  gap: 3.5rem;
+}
+
+.pv-fp-library .pv-fp-left,
+.pv-fp-library .pv-fp-right,
+.pv-fp-datasets .pv-fp-left {
+  flex: 1 1 27.5rem;
+}
+
+main.content .pv-fp-library .pv-fp-figures {
+  margin-top: .75rem;
+  color: var(--pv-soft);
+  font-size: .875rem;
+}
+
+body.pv-full main.content .pv-fp-library h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--sec);
+  font-size: 1.125rem;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+body.pv-full main.content .pv-fp-library .pv-fp-left h3 {
+  margin: 1.375rem 0 .5rem;
+}
+
+.pv-fp-bars {
+  padding: 0;
+  list-style: none;
+}
+
+.pv-fp-bars li {
+  margin: 0;
+}
+
+main.content .pv-fp-bars a {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .25rem 0;
+  color: var(--pv-ink);
+  font-size: .84375rem;
+  text-decoration: none;
+  transition: background-color .2s ease, padding .2s ease;
+}
+
+main.content .pv-fp-bars a:is(:hover, :focus-visible) {
+  padding-left: .75rem;
+  padding-right: .5rem;
+  background: #FFFFFF;
+  color: var(--pv-ink);
+}
+
+.pv-fp-bars .is-name {
+  flex: 0 0 15rem;
+}
+
+.pv-fp-bars .is-bar {
+  flex: 1 1 auto;
+  height: .875rem;
+  background: #E0DACF;
+}
+
+.pv-fp-bars .is-bar i {
+  display: block;
+  height: 100%;
+  background: var(--sec);
+}
+
+.pv-fp-bars .is-n {
+  flex: 0 0 2.75rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: right;
+}
+
+.pv-fp-bars .is-go {
+  flex: 0 0 1rem;
+  color: var(--sec);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.pv-fp-bars a:is(:hover, :focus-visible) .is-go {
+  opacity: 1;
+}
+
+.pv-fp-library .pv-fp-left .pv-fp-bars ~ p,
+.pv-fp-datasets .pv-fp-right .pv-fp-names ~ p {
+  margin-top: 1.375rem;
+}
+
+/* On a wide screen the dots grow with the screen, and the bars share the height
+   that the chart takes, so that the two sides of the band end together. */
+@media (min-width: 1600px) {
+  .pv-fp-library .pv-fp-left,
+  .pv-fp-library .pv-fp-left > section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pv-fp-library .pv-fp-left > section,
+  .pv-fp-library .pv-fp-bars {
+    flex: 1 1 auto;
+  }
+
+  .pv-fp-library .pv-fp-bars {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  main.content .pv-fp-bars a {
+    font-size: .9375rem;
+  }
+
+  .pv-fp-bars .is-name {
+    flex-basis: 17rem;
+  }
+
+  .pv-fp-bars .is-bar {
+    height: 1.125rem;
+  }
+}
+
+/* ---- a chart of dots: one column for each year. The dots are one drawing; a
+   link lies over each column and holds its words. */
+
+.pv-fp-plot {
+  position: relative;
+  margin-top: 1.125rem;
+  border-bottom: 1px solid var(--pv-ink);
+}
+
+.pv-fp-datasets .pv-fp-plot {
+  margin-top: 0;
+}
+
+.pv-fp-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--sec);
+  stroke-width: 7.6;
+  stroke-linecap: round;
+  clip-path: inset(0);
+  transition: clip-path 1.8s ease-out;
+}
+
+.pv-fp-plot path[class] {
+  stroke: var(--reg);
+}
+
+/* the dots rise once, when the chart comes into view (front.js) */
+.pv-fp-plot.is-waiting svg {
+  clip-path: inset(100% 0 0 0);
+  transition: none;
+}
+
+.pv-fp-cols {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-fp-cols li {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  margin: 0;
+}
+
+.pv-fp-cols a {
+  position: absolute;
+  inset: 0;
+}
+
+.pv-fp-cols a:is(:hover, :focus-visible, .is-on) {
+  z-index: 2;
+  background: rgba(17, 17, 17, .08);
+}
+
+/* the label of a year. It moves from its left edge to its right one along the
+   chart (--k, from 0 to 1), so it never leaves the chart. */
+.pv-fp-tip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  padding: .25rem .5rem;
+  background: var(--pv-ink);
+  color: #FFFFFF;
+  font-size: .75rem;
+  line-height: 1.55;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(calc(var(--k) * -100%), -115%);
+}
+
+.pv-fp-cols a:is(:hover, :focus-visible, .is-on) .pv-fp-tip {
+  opacity: 1;
+}
+
+.pv-fp-axis {
+  position: relative;
+  height: 1.25rem;
+  margin-top: .375rem;
+  color: var(--pv-soft);
+  font-size: .6875rem;
+  line-height: 1.55;
+}
+
+.pv-fp-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.pv-fp-axis .is-first {
+  left: 0 !important;
+  transform: none;
+}
+
+.pv-fp-axis .is-last {
+  left: auto !important;
+  right: 0;
+  transform: none;
+}
+
+.pv-fp-under {
+  margin-top: .375rem;
+  color: var(--pv-soft);
+  font-size: .75rem;
+}
+
+/* ---- Data: a pale indigo band */
+
+.pv-fp-datasets {
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.pv-fp-datasets .pv-fp-right {
+  flex: 1 1 25rem;
+}
+
+.pv-fp-datasets .pv-fp-right p {
+  max-width: 32rem;
+}
+
+.pv-fp-names ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1.125rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-fp-names li {
+  margin: 0;
+}
+
+main.content .pv-fp-names a {
+  display: block;
+  padding: .5rem .75rem;
+  background: #FFFFFF;
+  border: 1px solid var(--sec);
+  color: var(--sec);
+  font-size: .8125rem;
+  text-decoration: none;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+main.content .pv-fp-names a:is(:hover, :focus-visible) {
+  background: var(--sec);
+  color: #FFFFFF;
+}
+
+/* ---- the Workspace: its words in the centre of a pale moss band, and under
+   them three real screens that cross the lower edge of the band. */
+
+.pv-fp-workspace {
+  padding: 4.5rem var(--edge) 15.625rem;
+  background: var(--sec-tint);
+  text-align: center;
+}
+
+.pv-fp-workspace p {
+  max-width: 37.5rem;
+  margin: .75rem auto 0;
+  font-size: 1.0625rem;
+}
+
+.pv-fp-workspace p + p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  max-width: none;
+  margin-top: 1.5rem;
+}
+
+main.content .pv-fp-button.is-line {
+  background: #FFFFFF;
+  border-color: var(--sec);
+  color: var(--sec-deep);
+}
+
+main.content .pv-fp-button.is-line:is(:hover, :focus-visible) {
+  background: var(--sec);
+  color: #FFFFFF;
+}
+
+.pv-fp-screens {
+  --sec: #56694C;
+  position: relative;
+  width: calc(100% - 2 * var(--edge));
+  margin: -12.5rem auto 0;
+  aspect-ratio: 1500 / 620;
+}
+
+main.content .pv-fp-screen {
+  position: absolute;
+  display: block;
+  text-decoration: none;
+  transition: transform .28s ease, opacity .28s ease;
+}
+
+/* the screen keeps the mouse while it rises */
+.pv-fp-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.25rem;
+}
+
+.pv-fp-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #FFFFFF;
+  border: 1px solid #C3C9BE;
+  border-radius: 6px;
+  box-shadow: 0 22px 48px rgba(17, 17, 17, .20);
+  transition: box-shadow .28s ease;
+}
+
+.pv-fp-screen.is-project {
+  left: 19%;
+  top: 0;
+  width: 62%;
+}
+
+.pv-fp-screen.is-project img {
+  aspect-ratio: 1500 / 983;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.pv-fp-screen.is-note {
+  left: 0;
+  top: 30%;
+  width: 35%;
+}
+
+.pv-fp-screen.is-draft {
+  right: 0;
+  top: 20%;
+  width: 37%;
+}
+
+.pv-fp-says {
+  position: absolute;
+  z-index: 1;
+  left: .875rem;
+  bottom: .875rem;
+  max-width: calc(100% - 1.75rem);
+  padding: .4375rem .75rem;
+  background: var(--sec);
+  color: #FFFFFF;
+  font-size: .8125rem;
+  line-height: 1.55;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .28s ease, transform .28s ease;
+}
+
+/* ":focus-visible" is the keyboard alone: after a click, and back again, no screen
+   stays pale */
+.pv-fp-screens:is(:hover, :has(:focus-visible), .has-open) .pv-fp-screen {
+  opacity: .55;
+}
+
+.pv-fp-screens .pv-fp-screen:is(:hover, :focus-visible, .is-on) {
+  z-index: 3;
+  opacity: 1;
+  transform: translateY(-14px) scale(1.06);
+}
+
+.pv-fp-screen:is(:hover, :focus-visible, .is-on) img {
+  box-shadow: 0 28px 54px rgba(17, 17, 17, .28);
+}
+
+.pv-fp-screen:is(:hover, :focus-visible, .is-on) .pv-fp-says {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- the Newsletter, on the paper under them */
+
+.pv-fp-news {
+  max-width: 47.5rem;
+  margin: 0 auto;
+  padding: 3.75rem var(--edge) 4.75rem;
+  text-align: center;
+}
+
+body.pv-full main.content .pv-fp-news h2 {
+  font-size: 1.875rem;
+  line-height: 1.55;
+}
+
+.pv-fp-news p {
+  max-width: 35rem;
+  margin: .625rem auto 0;
+  font-size: 1.0625rem;
+}
+
+.pv-fp-news p + p {
+  margin-top: 1.375rem;
+}
+
+main.content .pv-fp-button.is-ink {
+  background: var(--pv-ink);
+  color: #FFFFFF;
+}
+
+main.content .pv-fp-button.is-ink:is(:hover, :focus-visible) {
+  background: var(--pv-soft);
+  color: #FFFFFF;
+}
+
+@media (min-width: 992px) and (max-width: 1279.98px) {
+  /* The covers are small here. A narrower card leaves the next cover free, so
+     that the mouse finds it. */
+  .pv-fp-shelf {
+    --card: 15.5rem;
+  }
+
+  .pv-sec-commentary .pv-fp-card-top .pv-fp-big {
+    font-size: 11em;
+  }
+
+  .pv-sec-field .pv-fp-card-top .pv-fp-big {
+    top: .45em;
+    font-size: 16em;
+  }
+  /* the dots of the Monitor stand closer, so that a region keeps to one row */
+  .pv-fp-region-name {
+    flex-basis: 13rem;
+  }
+
+  .pv-fp-region ul {
+    gap: .1875rem;
+  }
+
+  .pv-fp-region li i {
+    width: .8125rem;
+    height: .8125rem;
+  }
+}
+
+/* ---------------------------------------------------------------- narrower than 992 pixels
+   The same parts in the same order, in one column. */
+
+@media (min-width: 992px) {
+  /* on a wide screen the words of an item stand in the reading box */
+  .pv-fp-item {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .pv-fp-band,
+  .pv-fp-talks {
+    flex-direction: column;
+  }
+
+  .pv-fp-band {
+    gap: 2.25rem;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .pv-fp-band > *,
+  .pv-fp-commentary .pv-fp-left,
+  .pv-fp-commentary .pv-fp-right,
+  .pv-fp-commentary.is-before .pv-fp-right,
+  .pv-fp-monitor .pv-fp-left,
+  .pv-fp-monitor .pv-fp-right {
+    flex: none;
+    width: 100%;
+  }
+
+  /* ---- the map: the year, Play and the years stand under it, and the years
+     scroll sideways */
+  .pv-fp-year {
+    display: flex;
+    align-items: baseline;
+    gap: .75rem;
+  }
+
+  .pv-fp-year b {
+    font-size: 2.5rem;
+  }
+
+  .pv-fp-bar {
+    --cell: 2.75rem;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .pv-fp-years {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    padding: 0 1.5rem 0 .5rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 .75rem, #000 calc(100% - 1.5rem), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 .75rem, #000 calc(100% - 1.5rem), transparent 100%);
+  }
+
+  .pv-fp-years::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pv-fp-years button::before {
+    display: none;
+  }
+
+  .pv-fp-years .is-now {
+    margin-left: 0;
+  }
+
+  .pv-fp-years button span {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 1 !important;
+  }
+
+  .pv-fp-years button:not([aria-checked="true"]):hover::after {
+    display: none;
+  }
+
+  /* ---- the shelf scrolls sideways */
+  .pv-fp-shelf {
+    --bleed: max(4vw, 1.25rem);
+    display: flex;
+    gap: 1rem;
+    margin: 1.75rem calc(-1 * var(--bleed)) 0;
+    padding: 0 var(--bleed) 2.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 var(--bleed);
+    scrollbar-width: none;
+  }
+
+  .pv-fp-shelf::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pv-fp-shelf .pv-fp-issue {
+    flex: 0 0 min(13.5rem, 56vw);
+    padding: 0;
+    scroll-snap-align: start;
+  }
+
+  .pv-fp-stand {
+    width: 100%;
+    margin: 0;
+  }
+
+  .pv-fp-shelf .pv-fp-card {
+    display: none;
+  }
+
+  /* ---- Talks */
+  .pv-fp-talks,
+  .pv-fp-shelf-part + .pv-fp-commentary {
+    margin-top: 2.5rem;
+  }
+
+  .pv-fp-talks.has-guest {
+    margin-top: 4.5rem;
+  }
+
+  .pv-fp-guest {
+    align-self: center;
+    width: min(22rem, 78%);
+  }
+
+  .pv-fp-guest img {
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  /* ---- Commentary before its first issue */
+  .pv-fp-commentary.is-before {
+    min-height: 0;
+  }
+
+  .pv-fp-commentary.is-before .pv-fp-big {
+    bottom: calc(-3rem - .15em);
+    font-size: 20rem;
+  }
+
+  /* a tap on a piece shows its sentence under its title, a second tap opens it */
+  main.content a.pv-fp-row.is-tapped {
+    flex-wrap: wrap;
+    background: #FFFFFF;
+  }
+
+  .pv-fp-row.is-tapped > span {
+    flex: 1 1 70%;
+  }
+
+  .pv-fp-row.is-tapped::after {
+    content: attr(data-say);
+    flex: 0 0 100%;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .pv-fp-talks-words,
+  .pv-fp-talks.has-guest .pv-fp-talks-words {
+    flex: none;
+    padding: 2.5rem var(--edge) 3rem;
+  }
+
+  /* ---- the Monitor: the dots of a region open into the list of its items,
+     since a dot is too small for a finger */
+  main.content a.pv-fp-lead {
+    min-height: 24rem;
+  }
+
+  .pv-fp-lead-words {
+    max-width: 88%;
+  }
+
+  .pv-fp-lead.is-alone .pv-fp-lead-words {
+    padding: 6rem 1.5rem 1.5rem;
+  }
+
+  .pv-fp-reading {
+    display: none;
+  }
+
+  .pv-fp-region {
+    position: relative;
+    min-height: 2.75rem;
+  }
+
+  .pv-fp-region.is-wide {
+    flex-wrap: wrap;
+  }
+
+  .pv-fp-region ul {
+    pointer-events: none;
+  }
+
+  .pv-fp-region:not(.is-wide) .pv-fp-item {
+    display: none;
+  }
+
+  /* while the list is shut its dots are a picture: no link without words is
+     met by the keyboard or by a screen reader */
+  .pv-fp-region:not(.is-wide) li a {
+    visibility: hidden;
+  }
+
+  .pv-fp-region:not(.is-wide) li i {
+    visibility: visible;
+  }
+
+  .pv-fp-region.is-wide ul {
+    order: 4;
+    flex: 0 0 100%;
+    flex-direction: column;
+    gap: 0;
+    pointer-events: auto;
+  }
+
+  .pv-fp-region.is-wide .pv-fp-region-name {
+    flex: 1 1 auto;
+  }
+
+  .pv-fp-region.is-wide li a {
+    display: flex;
+    gap: .75rem;
+    padding: .625rem 0;
+    color: var(--pv-ink);
+    text-decoration: none;
+  }
+
+  .pv-fp-region.is-wide li i {
+    flex: none;
+    width: .75rem;
+    height: .75rem;
+    margin-top: .25rem;
+  }
+
+  .pv-fp-item small {
+    display: block;
+    color: var(--pv-soft);
+    font-size: .6875rem;
+    letter-spacing: .1em;
+    line-height: 1.55;
+    text-transform: uppercase;
+  }
+
+  .pv-fp-item > span {
+    font-size: .9375rem;
+    line-height: 1.45;
+  }
+
+  .pv-fp-region li a.is-on i {
+    box-shadow: none;
+  }
+
+  /* ---- the Library, Data, the Workspace, the Newsletter */
+  .pv-fp-library .pv-fp-left,
+  .pv-fp-library .pv-fp-right,
+  .pv-fp-datasets .pv-fp-left,
+  .pv-fp-datasets .pv-fp-right {
+    flex: none;
+    width: 100%;
+  }
+
+  .pv-fp-datasets {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  main.content .pv-fp-bars a {
+    min-height: 2.75rem;
+  }
+
+  main.content .pv-fp-names a {
+    padding: .75rem .875rem;
+  }
+
+  .pv-fp-workspace {
+    padding: 3rem var(--edge) 10rem;
+  }
+
+  /* one screen, and its words stand on it */
+  .pv-fp-screens {
+    max-width: 40rem;
+    margin-top: -7.5rem;
+    aspect-ratio: auto;
+  }
+
+  main.content .pv-fp-screen.is-project {
+    position: relative;
+    left: 0;
+    width: 100%;
+  }
+
+  main.content :is(.pv-fp-screen.is-note, .pv-fp-screen.is-draft) {
+    display: none;
+  }
+
+  .pv-fp-screens .pv-fp-screen,
+  .pv-fp-screens .pv-fp-screen:is(:hover, :focus-visible, .is-on) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pv-fp-screens .pv-fp-says {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* the sign that a region opens */
+  .pv-fp-region-name[role="button"] ~ .pv-fp-region-n {
+    flex-basis: 2.5rem;
+  }
+
+  .pv-fp-region-name[role="button"] ~ .pv-fp-region-n::after {
+    content: "+";
+    display: inline-block;
+    width: .75rem;
+    margin-left: .375rem;
+    color: var(--sec);
+  }
+
+  .pv-fp-region-name[aria-expanded="true"] ~ .pv-fp-region-n::after {
+    content: "\2013";
+  }
+
+  .pv-fp-region-name[role="button"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2.75rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pv-fp-line {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .pv-fp-count {
+    justify-content: space-between;
+    width: 100%;
+    gap: 1rem;
+  }
+
+  .pv-fp-count b {
+    font-size: 2rem;
+  }
+
+  .pv-fp-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .pv-fp-chips {
+    gap: .375rem;
+  }
+
+  .pv-fp-chips button {
+    padding: 0 .625rem;
+  }
+
+  body.pv-full main.content .pv-fp-right > h2 {
+    font-size: 1.875rem;
+  }
+
+  .pv-fp-region {
+    gap: .5rem;
+  }
+
+  .pv-fp-region ul {
+    gap: .25rem;
+  }
+
+  .pv-fp-region-name {
+    flex-basis: 7.25rem;
+  }
+
+  .pv-fp-region li i {
+    width: .75rem;
+    height: .75rem;
+  }
+
+  .pv-fp-lead-words > span {
+    font-size: 1.1875rem;
+  }
+
+  /* a topic: its name and its number, and the bar under them */
+  main.content .pv-fp-bars a {
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    padding: .5rem 0;
+    font-size: .9375rem;
+  }
+
+  .pv-fp-bars .is-name {
+    flex: 1 1 auto;
+  }
+
+  .pv-fp-bars .is-bar {
+    order: 3;
+    flex: 0 0 100%;
+    height: .625rem;
+  }
+
+  .pv-fp-bars .is-go {
+    display: none;
+  }
+
+  /* the link after the two buttons stands under them, at the left */
+  main.content .pv-fp-doors .pv-fp-link {
+    flex: 0 0 100%;
+    margin-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- less motion
+   For a reader whose device asks for it nothing moves: a card stands there at
+   once, a number does not count, a year follows a year without a fade. */
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-full main.content [class^="pv-fp-"],
+  .pv-full main.content [class^="pv-fp-"] *,
+  .pv-fp-tray,
+  .pv-fp-tray * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pv-fp-shelf.has-open .pv-fp-issue:not(.is-open) .pv-fp-cover,
+  main.content .pv-fp-count a:is(:hover, :focus-visible),
+  .pv-fp-lead:is(:hover, :focus-visible) > img,
+  .pv-fp-lead.is-alone:is(:hover, :focus-visible) > .pv-fp-month,
+  .pv-fp-region li a:is(:hover, :focus-visible) i,
+  .pv-fp-screens .pv-fp-screen:is(:hover, :focus-visible, .is-on),
+  .pv-fp-says,
+  .pv-fp-card-low > * {
+    transform: none;
+  }
+
+  .pv-fp-shelf .pv-fp-card {
+    transform: translate(calc(-50% + var(--shift, 0px)), calc(-50% + var(--lift, 0px)));
+  }
+
+  .pv-fp-tray .pv-fp-issue.is-open .pv-fp-card {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- paper
+   One column, no cards, nothing that waits for a mouse. */
+
+@media print {
+  /* a card, Play, the list of the years and the buttons say nothing on paper */
+  .pv-fp-card,
+  .pv-fp-bar,
+  .pv-fp-chips,
+  .pv-fp-place,
+  .pv-fp-lit,
+  .pv-fp-reading,
+  .pv-fp-cols,
+  .pv-fp-says,
+  .pv-fp-doors,
+  main.content .pv-fp-button,
+  .pv-fp-screen.is-note,
+  .pv-fp-screen.is-draft {
+    display: none !important;
+  }
+
+  /* the grounds that carry white words, the bars and the dots keep their colour */
+  .pv-fp-cover,
+  .pv-fp-strip i,
+  .pv-fp-lead,
+  .pv-fp-lead-words,
+  .pv-fp-region li i,
+  .pv-fp-bars .is-bar,
+  .pv-fp-bars .is-bar i {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* on paper no region opens into a list */
+  .pv-fp-region-name[role="button"] ~ .pv-fp-region-n::after {
+    content: none;
+  }
+
+  /* all covers in one row, none cut at the edge of the sheet */
+  .pv-fp-shelf {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .5rem;
+    margin: 1rem 0 0;
+    padding: 0 0 1rem;
+    overflow: visible;
+  }
+
+  .pv-fp-shelf .pv-fp-issue {
+    width: auto;
+    font-size: 9px;
+  }
+
+  .pv-fp-cover {
+    box-shadow: none !important;
+  }
+
+  .pv-fp-shelf-part {
+    margin-top: 1rem;
+  }
+
+  .pv-fp-band,
+  .pv-fp-talks,
+  .pv-fp-workspace,
+  .pv-fp-news {
+    display: block;
+    margin-top: 0;
+    padding: 1rem var(--edge);
+    background: none;
+    color: var(--pv-ink);
+  }
+
+  body.pv-full main.content .pv-fp-talks .pv-fp-over {
+    color: var(--sec);
+  }
+
+  .pv-fp-band > * + * {
+    margin-top: 1rem;
+  }
+
+  .pv-fp-band > *,
+  .pv-fp-shelf-part,
+  .pv-fp-chart,
+  .pv-fp-screens,
+  body.pv-full .nav-footer {
+    break-inside: avoid;
+  }
+
+  .pv-fp-chart {
+    width: 75%;
+  }
+
+  /* a chart that nobody has scrolled to yet is printed all the same */
+  .pv-fp-plot.is-waiting svg {
+    clip-path: none;
+  }
+
+  main.content .pv-fp-bars a {
+    min-height: 0;
+    padding: .1875rem 0;
+  }
+
+  .pv-fp-screens {
+    width: 60%;
+    margin: 0 auto;
+    aspect-ratio: auto;
+  }
+
+  main.content .pv-fp-screen.is-project {
+    position: static;
+    width: 100%;
+  }
+}

@@ -8,9 +8,24 @@ description: "What populist actors did around the world, issue by issue."
 google-scholar: false
 citation: false
 toc: false
-# The marks of the page: a page of the Monitor, and the front page of the
-# section (the line under the title stands in a band of the Monitor's colour).
-body-classes: pv-sec-monitor pv-front
+# The marks of the page: a page of the Monitor, and a page that runs from edge
+# to edge of the screen, as Home and Commentary's page do (front.css).
+body-classes: pv-sec-monitor pv-full
+page-layout: full
+anchor-sections: false
+# The look: that of the front pages, and what only this page has.
+css:
+  - ../front.css
+  - monitor.css
+# Puts the parts that are made from the issues in their places: the lines
+# "front" below. scripts/make_front.py writes them before every build, so a new
+# issue needs no change here.
+shortcodes:
+  - ../front.lua
+# The picture shown when a link to this page is shared stays the card of the
+# site. Without this line Quarto would take the first photo on the page.
+image: "/populiverse-card.png"
+image-alt: "PopuliVerse: The Universe of Populism"
 # What search engines are told about the Monitor, in the form they read
 # (schema.org): that it is a periodical, who edits it and under which licence.
 # Readers do not see it. When the Monitor has an ISSN, one line is added here.
@@ -29,33 +44,36 @@ include-in-header:
       "publisher": { "@type": "Organization", "name": "PopuliVerse", "url": "https://populiverse.com/" }
     }
     </script>
-listing:
-  # "The Newest Issue", the panel beside the opening paragraph on a wide screen.
-  # It takes the newest issue by itself, so a new issue needs no change here.
-  # Under 992 pixels of width it is not shown: the list below opens with the
-  # same issue. The file newest.ejs, next to this page, draws it.
-  - id: newest
-    contents: "*/*.qmd"
-    sort: "date desc"
-    max-items: 1
-    template: newest.ejs
-  - id: issues
-    contents: "*/*.qmd"
-    sort: "date desc"
-    # each issue is shown as a small cover with its number and month on it, and
-    # its title, the month it covers and one line on what is in it. The file
-    # issues.ejs, next to this page, draws the list.
-    template: issues.ejs
 ---
 
+<!-- The front of the page: the title and the line under it come from "title" and
+     "description" above. Beside them stand the overview of the newest issue to
+     listen to, its photo of the month and its cover. -->
+
+{{< front world >}}
+
+{{< front monitor-top >}}
+
+<!-- The chosen month: its map, its numbers, one dot for each item, its actors,
+     and the six regions. The page opens on the newest issue; a button changes
+     the month. -->
+
+{{< front monitor-world >}}
+
+{{< front monitor-months >}}
+
+{{< front monitor-regions >}}
+
+<!-- Every issue as a cover, and the page's own words. -->
+
+::::: {.pv-mo-lower}
+
+{{< front monitor-issues >}}
+
+<!-- The second mark puts the paragraph into the site search, under this page. -->
+
+::: {.pv-mo-lead .quarto-include-in-search-index}
 The Monitor is a monthly digest of what populist actors did around the world. It is for readers who do not follow the news every day and still want a reliable picture. It describes what happened. It also includes a list of the month's scientific publications on populism. It does not analyse or judge. Every item links to its sources. Populism is the object of study, never the target.
-
-::: {#newest}
-:::
-
-## Issues
-
-::: {#issues}
 :::
 
 ## How to Cite
@@ -99,3 +117,11 @@ Every item is also in one dataset that you can filter, chart and download. [Even
 ## Web Page and PDF
 
 Every issue is published twice from the same text, as a web page and as a typeset PDF. The PDF is the version of record. The web page shows the PDF's page numbers in the margin, so a passage can be cited by page from either one. Each issue has its own DOI.
+
+:::::
+
+<!-- What happens under the mouse, with the keyboard and on a tap. -->
+
+```{=html}
+<script src="../front.js" defer></script>
+```
