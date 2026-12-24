@@ -184,3 +184,26 @@
     transition: none;
   }
 }
+
+// ---- the room for the masthead
+//
+// The masthead stays at the top of the window, so every page leaves room for it.
+// Quarto's script measures the masthead and gives the page that room, but only
+// once the script has come and run; until then Quarto's style sheet gives 64
+// pixels. The masthead here is higher: 71 pixels with the folded menu, 170 with
+// the menu open from 992 pixels. So the top of a page stood under the masthead
+// for a moment and then jumped down, by 106 pixels on a computer; on a slow line
+// that took seconds, and a reader without scripts never saw the top. The same two
+// heights stand here, so the page is in its place from the first moment. If the
+// masthead is changed, change them too (the script still corrects the room, but
+// the jump would be back). (Added by the check of the look round, 24 December
+// 2026.)
+body.nav-fixed {
+  padding-top: 71px;
+}
+
+@media (min-width: 992px) {
+  body.nav-fixed {
+    padding-top: 170px;
+  }
+}

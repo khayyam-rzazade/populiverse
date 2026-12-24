@@ -210,6 +210,16 @@ format:
       # the foot of every page and the line under a word of the menu
       - frame.scss
     css: styles.css
+    # The three files of the typeface that every page shows first (upright,
+    # italic, bold) are asked for at once, together with the style sheets. Without
+    # these lines a browser asks for them only after it has read all the style
+    # sheets: the words then stood in another typeface for a moment, and the page
+    # jumped when the real one came. The addresses are those of styles.css.
+    include-in-header:
+      - text: |
+          <link rel="preload" href="/fonts/libre-baskerville-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+          <link rel="preload" href="/fonts/libre-baskerville-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+          <link rel="preload" href="/fonts/libre-baskerville-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     html-math-method: mathml
     toc: false
     link-external-newwindow: true

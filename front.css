@@ -165,10 +165,29 @@ body.pv-full.pv-home #title-block-header .title {
   line-height: 1.12;
 }
 
+/* The sentence under the headline stands in one line on a computer screen, in two
+   on a smaller screen and in four on a phone, three on a large one (the editor, 24
+   December 2026). In one line it is 70.4 times as long as its letters are high, so
+   the letters follow the width of the window a little: 16 pixels at 1280, 18 at
+   1440, 19 from 1520. The lines of two and more are made even. */
 body.pv-full.pv-home #title-block-header.quarto-title-block.default .description {
-  max-width: 37.5rem;
+  max-width: none;
   margin-top: 1.25rem;
+  font-size: 1rem;
   line-height: 1.5;
+  text-wrap: balance;
+}
+
+@media (min-width: 700px) {
+  body.pv-full.pv-home #title-block-header.quarto-title-block.default .description {
+    font-size: min(1.1875rem, 2.3vw);
+  }
+}
+
+@media (min-width: 1280px) {
+  body.pv-full.pv-home #title-block-header.quarto-title-block.default .description {
+    font-size: min(1.1875rem, 1.25vw);
+  }
 }
 
 /* ---------------------------------------------------------------- the map */
