@@ -116,6 +116,9 @@
     return line + (own ? "" : names.length === 1 ? " (ed.)" : " (eds.)");
   }
 
+  var KEEP_ROOM = "<span class=\"pv-keep\" data-keep-static=\"\" aria-hidden=\"true\"><button type=\"button\" class=\"pv-keep-b\">Save</button>" +
+    "<span class=\"pv-keep-dot\">\u00b7</span><button type=\"button\" class=\"pv-keep-b\">Note</button></span>";
+
   // One work. "year" says whether the year stands large at the left; "more" is
   // what is known of the work beyond the list, its abstract and its citation; "on"
   // says of a tag whether its filter is switched on.
@@ -161,7 +164,11 @@
       + (e.has_bibtex ? "<button type=\"button\" class=\"pv-lf-quiet\" data-bib=\"" + id + "\">Copy BibTeX</button>" : "") + "</p>";
     if (e.has_abstract) out += "<div class=\"pv-lf-open\" id=\"abs-" + id + "\" hidden>" + (more.abstract ? "<p>" + esc(more.abstract) + "</p>" : "") + "</div>";
     out += "<div class=\"pv-lf-open is-cite\" id=\"cite-" + id + "\" hidden>" + (cite ? citeBox(e, cite) : "") + "</div></div>";
-    return out + "<div class=\"pv-lf-acts\" data-keep-tools=\"\">" + (e.oa ? "<span class=\"pv-lf-oa\">Open Access</span>" : "") + "</div></li>";
+    // The room of "Save" and "Note" is kept from the start: the two buttons
+    // stand in the row unseen until keep.js puts its own in their place, so
+    // that no row grows a moment after it is shown (make_library.py writes the
+    // same letters for the first works; library-front.css hides them).
+    return out + "<div class=\"pv-lf-acts\" data-keep-tools=\"\">" + (e.oa ? "<span class=\"pv-lf-oa\">Open Access</span>" : "") + KEEP_ROOM + "</div></li>";
   }
 
   // ---------------------------------------------------------------- the light file
@@ -554,6 +561,31 @@
       row.setAttribute("data-keep-cite", m.citation.slice(0, 2000));
     });
   }
+
+  // "Save" and "Note" stand on every row for every reader, and keep.js keeps a
+  // work with the title and the citation its row carries. A row drawn from the
+  // short list carries neither until the part of 100 works it stands in has
+  // been fetched. So keep.js tells the page before it keeps a thing, and for
+  // such a row the page asks it to wait until the citation is here and stands
+  // on the row (claude/save-note-for-all-plan.md, part 4, point 6).
+  document.addEventListener("pv:keep-card", function (ev) {
+    var row = ev.target && ev.target.closest ? ev.target.closest(".pv-lf-row") : null;
+    if (!row || !ev.detail || row.getAttribute("data-keep-cite")) return;
+    var id = row.getAttribute("data-keep-ref");
+    if (typeof Promise === "undefined") return;
+    ev.detail.wait = new Promise(function (done) {
+      whenMore(id, "citation", function () {
+        var cite = moreOf(id).citation;
+        // the row keep.js started from, and the row standing on the page now
+        [row, byMark("work-" + id)].forEach(function (r) {
+          if (!r || !cite || r.getAttribute("data-keep-cite")) return;
+          r.setAttribute("data-keep-title", plainWords(cite).slice(0, 600));
+          r.setAttribute("data-keep-cite", cite.slice(0, 2000));
+        });
+        done();
+      });
+    });
+  });
 
   // The abstracts for the search. They come in the order of "Newest first", and
   // only the ones of the same day are taken. The way back is the Library's own

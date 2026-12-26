@@ -452,6 +452,13 @@ def people_line(e):
     return line + ("" if e["authors"] else " (ed.)" if len(names) == 1 else " (eds.)")
 
 
+# "Save" and "Note" as keep.js draws them, unseen: they keep the room of the
+# two buttons in a row until keep.js puts its own there (library-front.css
+# hides them; library.js writes the same letters).
+KEEP_ROOM = ('<span class="pv-keep" data-keep-static="" aria-hidden="true"><button type="button" class="pv-keep-b">Save</button>'
+             '<span class="pv-keep-dot">\u00b7</span><button type="button" class="pv-keep-b">Note</button></span>')
+
+
 def row_html(e, label, year, abstract):
     """One work. "year" says whether the year stands large at the left. What is
     known of the work goes into its two boxes; a box that is still empty is
@@ -492,8 +499,12 @@ def row_html(e, label, year, abstract):
     if e["has_abstract"]:
         out.append('<div class="pv-lf-open" id="abs-%s" hidden>%s</div>' % (i, "<p>%s</p>" % esc(abstract) if abstract else ""))
     out.append('<div class="pv-lf-open is-cite" id="cite-%s" hidden>%s</div></div>' % (i, cite_box(e) if cite else ""))
-    out.append('<div class="pv-lf-acts" data-keep-tools="">%s</div></li>' % (
-        '<span class="pv-lf-oa">Open Access</span>' if e["oa"] else ""))
+    # The room of "Save" and "Note" is kept from the start: the two buttons stand
+    # in the row unseen until keep.js puts its own in their place, so that no row
+    # grows a moment after it is shown (claude/save-note-for-all-plan.md, part 4,
+    # point 7). library.js writes the same for the rows it draws.
+    out.append('<div class="pv-lf-acts" data-keep-tools="">%s%s</div></li>' % (
+        '<span class="pv-lf-oa">Open Access</span>' if e["oa"] else "", KEEP_ROOM))
     return "".join(out)
 
 

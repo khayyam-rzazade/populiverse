@@ -31,9 +31,10 @@ project:
     # The slash at the start means the file in the top folder only, so the
     # server's own files of the same name (server/src/) are never copied.
     - "/counter.js"
-    # "Save" and "Note" on the things of the site. The script does nothing at
-    # all unless the browser carries the mark the Workspace leaves when a person
-    # signs in. See the notes inside the file.
+    # "Save" and "Note" on the things of the site, for every reader. The script
+    # asks the server nothing until a button is pressed, unless the browser
+    # carries the mark the Workspace leaves when a person signs in. See the
+    # notes inside the file.
     - "/keep.js"
     # What stands beside the text on a wide screen: it measures the two parts of
     # the side column on an issue and on Commentary's front page. See the notes
@@ -241,7 +242,7 @@ format:
         <script src="/links.js" defer></script>
         <!-- Our own visit counter: one number added per visit, see counter.js. -->
         <script src="/counter.js" defer></script>
-        <!-- "Save" and "Note" for a reader who is signed in, see keep.js. -->
+        <!-- "Save" and "Note" on the things of the site, for every reader, see keep.js. -->
         <script src="/keep.js" defer></script>
         <!-- The side column on a wide screen, see beside.js. -->
         <script src="/beside.js" defer></script>

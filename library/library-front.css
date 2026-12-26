@@ -1647,8 +1647,14 @@ main.content .pv-lf-open a {
   background: var(--sec);
 }
 
-/* "Save" and "Note", which keep.js draws for a reader of the Workspace, and the
-   reader's own note under the work */
+/* "Save" and "Note", which keep.js draws for every reader, and the reader's own
+   note under the work. Each row carries the two buttons unseen from the start
+   (make_library.py, library.js), so that their room is there before keep.js
+   puts its own in their place and no row grows a moment after it is shown. */
+.pv-lf-acts .pv-keep[data-keep-static] {
+  visibility: hidden;
+}
+
 .pv-lf-acts .pv-keep {
   display: inline-flex;
   flex-wrap: wrap;

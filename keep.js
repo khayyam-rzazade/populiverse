@@ -2,11 +2,15 @@
  * the Monitor, actors, countries, charts of the Data pages and rows of a
  * dataset (master plan, section 18, stage 2, batch 2).
  *
- * This script does nothing at all unless the browser carries the mark the
- * Workspace leaves when a person signs in. A reader who has never signed in
- * makes no request to the server, and every page is exactly as it was before.
- * Nothing a person types is ever written into the page as HTML: every piece of
- * text is set as text.
+ * The two buttons stand on these things for every reader (the editor's word of
+ * 26 December 2026, claude/save-note-for-all-plan.md). A reader who is not
+ * signed in makes no request to the server until a button is pressed. The
+ * first press starts that reader as a guest of the Workspace in this browser,
+ * with no name and no email, and is then carried out; one note says once that
+ * the work can be opened from this browser only until they sign up. A reader
+ * who carries the mark the Workspace leaves at a sign-in is asked what they
+ * keep, as before. Nothing a person types is ever written into the page as
+ * HTML: every piece of text is set as text.
  *
  * A thing is any element on the page carrying data-keep-kind and data-keep-ref.
  * The buttons go into the element marked data-keep-tools inside it, or into the
@@ -17,8 +21,12 @@
 (function () {
   "use strict";
 
-  var MARK = "pv-workspace";          // "in" while a person is signed in
-  var OPEN_MARK = "pv-workspace-open"; // "yes" once the Workspace is open to all
+  var MARK = "pv-workspace";          // "in" while a person is signed in, a guest too
+  var OPEN_MARK = "pv-workspace-open"; // "yes" once the Workspace's own page has said it is open to all
+  // The buttons stand for every reader. If the Workspace is ever closed again,
+  // set this to false: then they stand, as before 26 December 2026, only for a
+  // reader who is signed in or whose browser has opened the Workspace's page.
+  var OPEN_TO_ALL = true;
   var KINDS = { work: 1, item: 1, actor: 1, country: 1, chart: 1 };
 
   function recall(key) {
@@ -27,10 +35,14 @@
   function forget(key) {
     try { window.localStorage.removeItem(key); } catch (e) {}
   }
+  function remember(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (e) {}
+  }
 
   var signedIn = recall(MARK) === "in";
-  var workspaceOpen = recall(OPEN_MARK) === "yes";
-  if (!signedIn && !workspaceOpen) return;
+  // Whether a reader who is not signed in is offered the buttons.
+  var offered = OPEN_TO_ALL || recall(OPEN_MARK) === "yes";
+  if (!signedIn && !offered) return;
 
   var API = location.hostname === "populiverse.com"
     ? "https://api.populiverse.com"
@@ -113,6 +125,7 @@
 
   var kept = {};                       // kind + ref -> { note: true/false, status }
   var state = { ready: false, guest: false, used: 0, limit: 0 };
+  var newGuest = false;                // this page has just started the reader as a guest
   function key(kind, ref) { return kind + "\u0000" + ref; }
 
   // What this page shows, and where its buttons go.
@@ -169,6 +182,40 @@
     return card;
   }
 
+  // Where a thing stands on the page right now. A page can draw its list again
+  // while a question is on its way, and the element a press started from is
+  // then off the page.
+  function current(t) {
+    if (t.el && document.body.contains(t.el)) return t;
+    var list = things();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].kind === t.kind && list[i].ref === t.ref) return list[i];
+    }
+    return t;
+  }
+
+  // Before a thing is kept, its page is told, and may ask for a moment. The
+  // Library draws most of its rows from a short list that holds no reference,
+  // and fetches the reference of a work when it is first needed (library.js):
+  // without this moment a work saved from such a row would stand on the shelf
+  // with no title. The page answers by putting a promise into the event; with
+  // no answer, or after eight seconds, the thing is kept as the page shows it.
+  function whole(t, then) {
+    var detail = { wait: null };
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      then(current(t));
+    }
+    try {
+      t.el.dispatchEvent(new CustomEvent("pv:keep-card", { bubbles: true, detail: detail }));
+    } catch (e) { /* an old browser: the thing is kept as it stands */ }
+    if (!detail.wait || typeof detail.wait.then !== "function") return go();
+    window.setTimeout(go, 8000);
+    detail.wait.then(go, go);
+  }
+
   // ------------------------------------------------------------ the controls
 
   function draw(t) {
@@ -176,6 +223,11 @@
     var row = t.tools;
     var mine = kept[key(t.kind, t.ref)];
     var old = row.querySelector(".pv-keep");
+    // A question standing in the buttons' place ("Remove it and your note?")
+    // stays until it is answered. Before 26 December 2026 this script, looking
+    // at the page again a moment after it had put the question there, drew the
+    // two buttons over it, and a thing with a note could not be removed here.
+    if (old && old.querySelector(".pv-keep-ask")) return;
     if (old) old.parentNode.removeChild(old);
 
     var save = h("button", {
@@ -198,6 +250,7 @@
       var send = h("button", {
         type: "button",
         class: "pv-keep-b",
+        "data-keep-send": true,
         text: "Send to Write",
         onclick: function () { sendFigure(t, wrap, send); }
       });
@@ -211,6 +264,8 @@
   // Draws the picture with the page's own code and sends it to Write. The
   // picture never leaves this site: it goes to our own server and nowhere else.
   function sendFigure(t, wrap, button) {
+    // Write is not a matter of one press: a reader who is not signed in is
+    // asked in, as before.
     if (!signedIn) return invite(t, wrap);
     var maker = (t.tools || t.el).__pvFigure;
     var PV = window.PVData;
@@ -225,7 +280,7 @@
       if (!fig.cite) fig.cite = t.el.getAttribute("data-keep-cite") || "";
       return ask("/api/figures", { method: "POST", body: fig }).then(function (r) {
         back();
-        if (r.status === 401 || r.status === 403) return signedOut();
+        if (r.status === 401 || r.status === 403) return ended(t);
         var here = live(t) || wrap;
         if (!r.ok) return sayTo(here, r.data.error || "That picture could not be sent just now.", "error");
         sayTo(here, "Sent to Write. Open a draft and press Insert a Chart or Table.");
@@ -277,30 +332,25 @@
   }
 
   function pressSave(t, wrap, button) {
-    if (!signedIn) return invite(t, wrap);
+    // A reader who is not signed in: through the door first, then the thing is
+    // saved. A browser that was signed in after all may keep it already, and
+    // then the press, which read "Save", must not remove it.
+    if (!signedIn) {
+      return enter(t, wrap, function (now) {
+        if (kept[key(now.kind, now.ref)]) return redraw();
+        save(now, live(now), null);
+      });
+    }
     var k = key(t.kind, t.ref);
     var mine = kept[k];
-    if (!mine) {
-      button.disabled = true;
-      ask("/api/keep", { method: "POST", body: cardOf(t) }).then(function (r) {
-        button.disabled = false;
-        if (r.status === 401 || r.status === 403) return signedOut();
-        if (!r.ok) return sayTo(wrap, r.data.error || "That could not be saved just now.", "error");
-        var thing = r.data.thing || {};
-        kept[k] = fromThing(thing);
-        state.used = r.data.used || state.used;
-        sayTo(wrap, "");
-        redraw();
-      });
-      return;
-    }
+    if (!mine) return save(t, wrap, button);
     // A second press removes it. A note goes with it, so it is asked first.
     if (mine.note) {
       sayTo(wrap, "");
       var ask1 = h("span", { class: "pv-keep-ask" },
         h("span", { text: "Remove it and your note?" }),
         h("button", { type: "button", class: "pv-keep-b", text: "Remove", onclick: function () { remove(t, wrap); } }),
-        h("button", { type: "button", class: "pv-keep-b", text: "Keep", onclick: function () { redraw(); } }));
+        h("button", { type: "button", class: "pv-keep-b", text: "Keep", onclick: function () { clear(wrap); redraw(); } }));
       clear(wrap);
       wrap.appendChild(ask1);
       return;
@@ -308,28 +358,59 @@
     remove(t, wrap);
   }
 
+  function save(t, wrap, button) {
+    var k = key(t.kind, t.ref);
+    if (button) button.disabled = true;
+    whole(t, function (now) {
+      var card = cardOf(now);
+      ask("/api/keep", { method: "POST", body: card }).then(function (r) {
+        if (button) button.disabled = false;
+        var here = live(now) || wrap;
+        if (r.status === 401 || r.status === 403) return ended(now);
+        if (!r.ok) return sayTo(here, r.data.error || "That could not be saved just now.", "error");
+        var thing = r.data.thing || {};
+        kept[k] = fromThing(thing);
+        // The abstract has gone with the card: it is not sent a second time.
+        if (card.abstract) kept[k].abstractSent = true;
+        state.used = r.data.used || state.used;
+        sayTo(here, "");
+        redraw();
+        welcome(now);
+      });
+    });
+  }
+
   // Where this thing's buttons stand on the page right now.
   function live(t) {
     var host = t.tools || t.el;
-    return host && host.querySelector ? host.querySelector(".pv-keep") : null;
+    return host && host.querySelector ? host.querySelector(".pv-keep:not([data-keep-static])") : null;
   }
 
   function remove(t, wrap) {
     ask("/api/keep", { method: "DELETE", body: { kind: t.kind, ref: t.ref } }).then(function (r) {
-      if (r.status === 401 || r.status === 403) return signedOut();
+      if (r.status === 401 || r.status === 403) return ended(t);
       if (!r.ok && r.status !== 404) return sayTo(wrap, r.data.error || "That could not be removed just now.", "error");
       delete kept[key(t.kind, t.ref)];
       state.used = r.data.used !== undefined ? r.data.used : state.used;
+      // the question, if one stood there, has been answered
+      var here = live(current(t));
+      if (here) clear(here);
+      if (wrap) clear(wrap);
       redraw();
     });
   }
 
   // The note box, opened in place under the thing.
   function openNote(t, wrap) {
-    if (!signedIn) return invite(t, wrap);
+    if (!signedIn) return enter(t, wrap, function (now) { openNote(now, live(now)); });
     var host = t.tools || t.el;
-    var already = t.el.querySelector(".pv-keep-box");
-    if (already) { already.parentNode.removeChild(already); return; }
+    // A second press on "Note" closes its box. Another box standing there
+    // (the note to a new guest, the invitation) makes way for the note.
+    var already = boxOf(t);
+    if (already) {
+      already.parentNode.removeChild(already);
+      if (already.querySelector("textarea")) return;
+    }
     var mine = kept[key(t.kind, t.ref)];
     var area = h("textarea", { rows: "4", placeholder: "Your note" });
     area.value = mine && mine.note ? mine.note : "";
@@ -349,25 +430,157 @@
     area.focus();
 
     function keepIt() {
-      var body = cardOf(t);
-      body.body = area.value;
       err.textContent = "";
-      ask("/api/keep/note", { method: "POST", body: body }).then(function (r) {
-        if (r.status === 401 || r.status === 403) return signedOut();
-        if (!r.ok) { err.textContent = r.data.error || "That note could not be saved just now."; return; }
-        var thing = r.data.thing || {};
-        kept[key(t.kind, t.ref)] = { note: thing.note ? thing.note.body : false, status: thing.status || null };
-        state.used = r.data.used || state.used;
-        if (box.parentNode) box.parentNode.removeChild(box);
-        redraw();
+      whole(t, function (now) {
+        var body = cardOf(now);
+        body.body = area.value;
+        ask("/api/keep/note", { method: "POST", body: body }).then(function (r) {
+          if (r.status === 401 || r.status === 403) return ended(now);
+          if (!r.ok) { err.textContent = r.data.error || "That note could not be saved just now."; return; }
+          var thing = r.data.thing || {};
+          kept[key(t.kind, t.ref)] = { note: thing.note ? thing.note.body : false, status: thing.status || null };
+          state.used = r.data.used || state.used;
+          if (box.parentNode) box.parentNode.removeChild(box);
+          redraw();
+          welcome(now);
+        });
       });
     }
   }
 
-  // Once the Workspace is open to all, a reader who is not signed in is asked in.
+  // The box that stands open for a thing: inside it, or right after its
+  // buttons where the buttons are the thing itself (a chart, an item of the
+  // Monitor, an actor, a country).
+  function boxOf(t) {
+    var inside = t.el.querySelector(".pv-keep-box");
+    if (inside) return inside;
+    var host = t.tools || t.el;
+    var next = host ? host.nextElementSibling : null;
+    return next && /(^|\s)pv-keep-box(\s|$)/.test(next.className || "") ? next : null;
+  }
+
+  // A box under a thing, where its page has room for one: a line of words and
+  // a row of buttons. In a wide table it goes into the thing's own cell.
+  function boxUnder(t, words, buttons) {
+    t = current(t);
+    var host = t.tools || t.el;
+    if (!host) return null;
+    var old = boxOf(t);
+    if (old) old.parentNode.removeChild(old);
+    var row = h("p", { class: "pv-keep-row" });
+    var box = h("div", { class: "pv-keep-box" }, h("p", { class: "pv-keep-lede", text: words }), row);
+    buttons.forEach(function (b) { row.appendChild(b); });
+    row.appendChild(h("button", { type: "button", class: "pv-keep-b", text: "Close", onclick: function () {
+      if (box.parentNode) box.parentNode.removeChild(box);
+    } }));
+    if (/^(TD|TH)$/.test(host.tagName || "")) host.appendChild(box);
+    else if (host.parentNode) host.parentNode.insertBefore(box, host.nextSibling);
+    else return null;
+    return box;
+  }
+
+  // ------------------------------------------------------------ the guest door
+
+  var entering = false;                // a press is on its way through the door
+
+  // The first things of this page, the one pressed first: what the server is
+  // asked about in one question (it takes 300).
+  function refsWith(t) {
+    var out = [{ kind: t.kind, ref: t.ref }];
+    var seen = {};
+    seen[key(t.kind, t.ref)] = true;
+    things().forEach(function (x) {
+      var k = key(x.kind, x.ref);
+      if (seen[k] || out.length >= 300) return;
+      seen[k] = true;
+      out.push({ kind: x.kind, ref: x.ref });
+    });
+    return out;
+  }
+
+  // A reader who is not signed in has pressed "Save" or "Note". The press is
+  // to keep the thing at once, with no sign-up (the editor's word of 26
+  // December 2026). First the Workspace is asked whether this browser is
+  // signed in after all: a browser can lose its mark and keep its session, and
+  // such a reader must not be made a guest. Only when there is no session is
+  // the guest door asked, the one the Workspace's own page has had since 13
+  // November: no name, no email, the work kept for this browser. Then the
+  // press is carried out by `then`.
+  function enter(t, wrap, then) {
+    if (entering) return;
+    entering = true;
+    sayTo(wrap, "");
+    hold(wrap, true);
+    var refs = refsWith(t);
+    function no(r, door) {
+      entering = false;
+      hold(live(current(t)), false);
+      refused(t, r, door);
+    }
+    function yes(data, fresh) {
+      entering = false;
+      signedIn = true;
+      remember(MARK, "in");
+      kept = {};
+      asked = {};
+      // A guest started a moment ago keeps nothing yet, so nothing of this
+      // page needs asking about.
+      (fresh ? things() : refs).forEach(function (f) { asked[key(f.kind, f.ref)] = true; });
+      (data.things || []).forEach(function (thing) {
+        kept[key(thing.kind, thing.ref)] = fromThing(thing);
+      });
+      state.guest = fresh || !!data.guest;
+      state.used = data.used || 0;
+      state.limit = data.limit || 0;
+      state.ready = true;
+      newGuest = !!fresh;
+      paint(things());
+      then(current(t));
+      redraw();                        // the things beyond the first 300
+    }
+    ask("/api/keep/mine", { method: "POST", body: { refs: refs } }).then(function (r) {
+      if (r.ok) return yes(r.data, false);
+      if (r.status !== 401) return no(r, false);
+      ask("/api/auth/sign-in/anonymous", { method: "POST", body: {} }).then(function (d) {
+        if (d.ok) yes({}, true);
+        else no(d, true);
+      });
+    });
+  }
+
+  // While a press is on its way through the door, the two buttons wait.
+  function hold(wrap, on) {
+    if (!wrap) return;
+    var bs = wrap.querySelectorAll("button");
+    for (var i = 0; i < bs.length; i++) bs[i].disabled = !!on;
+  }
+
+  // The door said no. The words are the ones the site already uses for each
+  // case (workspace.js, library.js).
+  function refused(t, r, door) {
+    var at = live(current(t));
+    if (r.status === 0) return sayTo(at, "The Workspace could not be reached. Please try again.", "error");
+    if (door && r.status === 429) {
+      return boxUnder(t, r.data.error || "Too many people started as guests from your network in the last hour. Please try again later, or sign in with your email.",
+        [h("a", { class: "pv-button", href: WS, text: "Sign In" })]);
+    }
+    invite(current(t), at);
+  }
+
+  // After the first thing a new guest keeps, one note under it, once.
+  function welcome(t) {
+    if (!newGuest) return;
+    newGuest = false;
+    boxUnder(t, "Saved as a guest. Your work can be opened from this browser only, until you sign up.",
+      [h("a", { class: "pv-button", href: WS + "shelf.html", text: "Sign Up" })]);
+  }
+
+  // A reader who is not signed in is asked in: for "Send to Write", when the
+  // guest door says no, and when a session has ended under a press.
   function invite(t, wrap) {
     var host = t.tools || t.el;
-    if (t.el.querySelector(".pv-keep-box")) return;
+    var open = boxOf(t);
+    if (open) open.parentNode.removeChild(open);
     var box = h("div", { class: "pv-keep-box" },
       h("p", { class: "pv-keep-lede", text: "Keep it in your Workspace." }),
       h("p", { class: "pv-keep-row" },
@@ -379,12 +592,29 @@
   }
 
   // The session has ended: the page goes back to how it looks for a reader who
-  // has not signed in, and the mark in the browser is taken away.
+  // has not signed in, and the mark in the browser is taken away. Where the
+  // buttons stand for every reader they stay, as plain "Save" and "Note".
   function signedOut() {
     signedIn = false;
+    newGuest = false;
     forget(MARK);
-    var gone = document.querySelectorAll(".pv-keep, .pv-keep-line, .pv-keep-box, .pv-keep-said");
+    kept = {};
+    asked = {};
+    var gone = document.querySelectorAll((offered ? "" : ".pv-keep, ") + ".pv-keep-ask, .pv-keep-line, .pv-keep-box, .pv-keep-said");
     for (var i = 0; i < gone.length; i++) gone[i].parentNode.removeChild(gone[i]);
+    if (!offered) return;
+    state.ready = true;
+    paint(things());
+  }
+
+  // The session ended under a press. The reader was signed in a moment ago, so
+  // they are not made a guest behind their back: they are asked in, with both
+  // ways open, as a reader was before the buttons stood for everyone.
+  function ended(t) {
+    signedOut();
+    if (!offered) return;
+    var now = current(t);
+    invite(now, live(now));
   }
 
   // ------------------------------------------------------------ drawing again
@@ -474,9 +704,29 @@
   // even when the page is still empty when it starts (Fable's check of batches
   // 2 and 3, point 1).
   function start() {
-    if (!signedIn) state.ready = true;        // the Workspace is open: ask readers in
+    if (!signedIn) state.ready = true;        // nothing to ask: the buttons are drawn at once
     redraw();
     watch();
+  }
+
+  // For a reader who is not signed in nothing is asked, so a thing the page
+  // has just drawn gets its buttons in the same moment, before the browser
+  // shows the page again: no line of a list moves a moment later. Only things
+  // without buttons are touched. A chart that has since learned to draw its
+  // picture gets its "Send to Write".
+  function atOnce() {
+    if (signedIn || !state.ready || entering) return;
+    var list = things();
+    for (var i = 0; i < list.length; i++) {
+      var row = list[i].tools;
+      if (!row) continue;
+      // (a page may keep the buttons' room with two unseen ones of its own,
+      // marked data-keep-static: those do not count as drawn)
+      var has = row.querySelector(".pv-keep:not([data-keep-static])");
+      var send = list[i].kind === "chart" && typeof row.__pvFigure === "function";
+      if (!has || (send && !has.querySelector("[data-keep-send]"))) draw(list[i]);
+    }
+    if (watcher) watcher.takeRecords();
   }
 
   // The Library and the Data pages draw their lists again as a reader searches
@@ -484,6 +734,7 @@
   function watch() {
     var timer = null;
     var again = function () {
+      atOnce();
       window.clearTimeout(timer);
       timer = window.setTimeout(redraw, 150);
     };
