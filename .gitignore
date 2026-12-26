@@ -25,6 +25,8 @@
 /_front/
 # and the small file of names of The Box Asks (scripts/make_names.py)
 /library/names.json
+# and the light files of the Library's front page (scripts/make_library.py)
+/library/front/
 # and the links of Who Counts as Populist? that find no work (scripts/make_links.py)
 /data/library-links.json
 

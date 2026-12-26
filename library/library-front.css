@@ -1,0 +1,2440 @@
+/* PopuliVerse Library: the look of the Library's front page (December 2026).
+
+   Only library/index.qmd loads this file, after front.css. The frame of the
+   page and the buttons are those of the front pages (front.css), so that Home,
+   the Monitor's front, Commentary's page and this one stay one family. Here
+   stands what only this page has; every name of it starts with "pv-lf-". The
+   parts of the page are written by scripts/make_library.py from the Library's
+   files; the list is library.js, and what moves at the top library-front.js.
+
+   The colour is the section's own, umber: --sec, a tint of it in --sec-tint, a
+   middle shade in --sec-mid and a deeper one in --sec-deep (edition.scss). Each
+   kind of tag has a colour of its own, always beside its name.
+
+   Marks on the page itself (the <html> tag), set before anything is drawn:
+     pv-lf-js      scripts run. Without them the search, the filters and the
+                   buttons stay away, and every abstract is open to read
+     pv-lf-asked   a search or a filter is on: the list stands right under the
+                   search, and the cards step aside until it is taken back
+     pv-lf-waits   the list asked for is still on its way
+     pv-lf-fresh   the first seconds of the view the page opens with: the dots rise */
+
+body.pv-library.pv-full {
+  --side: max(4vw, 1.25rem);   /* the margin of the page, where a part cannot count in hundredths of the page */
+  --kind: #6B6964;
+}
+
+.pv-library .is-approach { --kind: #76465F; }
+.pv-library .is-topic { --kind: #3E5B74; }
+.pv-library .is-region { --kind: #33605F; }
+.pv-library .is-country { --kind: #56694C; }
+.pv-library .is-method { --kind: #8A4636; }
+
+html:not(.pv-lf-js) :is(.pv-lf-search, .pv-lf-under button, .pv-lf-chips, .pv-lf-head, .pv-lf-band, .pv-lf-view, .pv-lf-doors, .pv-lf-more, .pv-lf-open button),
+.pv-library.pv-full main.content [hidden] {
+  display: none !important;
+}
+
+html:not(.pv-lf-js) .pv-library.pv-full main.content :is(.pv-lf-open, .pv-lf-cards)[hidden] {
+  display: block !important;
+}
+
+html:not(.pv-lf-js) .pv-library.pv-full main.content .pv-lf-cards[hidden] {
+  display: grid !important;
+}
+
+/* The rule under the menu goes: the umber block begins right there. */
+body.pv-library.pv-full #quarto-header .navbar-nav.me-auto {
+  border-bottom-color: transparent;
+  background: none;
+}
+
+@media (max-width: 991.98px) {
+  body.pv-library.pv-full #quarto-header .navbar-container::after {
+    background: none;
+  }
+}
+
+body.pv-library.pv-full #quarto-content main.content :is(h2, h3) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.pv-library.pv-full main.content :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--sec);
+  outline-offset: 2px;
+}
+
+/* a button that reads as a quiet link, and a small framed one */
+main.content .pv-lf-quiet {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pv-soft);
+  font-size: .8125rem;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--sec-mid);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+  cursor: pointer;
+  transition: color .15s ease;
+}
+
+main.content .pv-lf-quiet:is(:hover, :focus-visible) {
+  color: var(--sec-deep);
+  text-decoration-color: var(--sec);
+}
+
+main.content .pv-lf-quiet:disabled {
+  color: #6E6E6B;
+  text-decoration: none;
+  cursor: default;
+}
+
+main.content .pv-lf-line {
+  padding: .375rem .875rem;
+  border: 1px solid var(--sec-mid);
+  background: #FFFFFF;
+  color: var(--pv-ink);
+  font-size: .8125rem;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+main.content .pv-lf-line:is(:hover, :focus-visible) {
+  background: var(--sec-tint);
+  border-color: var(--pv-ink);
+}
+
+/* ---------------------------------------------------------------- the top
+   An umber block: the title, the search and the numbers, and under them the
+   works of every year as dots, across the whole block. The title is the page's
+   own, so the block is made of the first rows of the page. */
+
+body.pv-library.pv-full #quarto-content > main.content {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  grid-template-rows: auto auto auto;
+}
+
+.pv-library.pv-full main.content > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.pv-library.pv-full main.content > .pv-lf-top {
+  display: contents;
+  color: #FFFFFF;
+}
+
+.pv-lf-top::before {
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: 1 / span 3;
+  background: var(--sec);
+}
+
+body.pv-library.pv-full #title-block-header.quarto-title-block.default {
+  position: relative;
+  z-index: 2;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: 3.5rem 1rem 0 var(--side);
+}
+
+body.pv-library.pv-full #title-block-header .title {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: clamp(2.25rem, 1.2rem + 2.4vw, 3.5rem);
+  line-height: 1.12;
+}
+
+body.pv-library.pv-full #title-block-header.quarto-title-block.default .description {
+  max-width: 35rem;
+  margin: 1.125rem 0 0;
+  padding: 0;
+  background: none;
+  color: #FFFFFF;
+  font-size: 1.1875rem;
+  font-style: normal;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* the short bar over the name of a section, which stands on paper elsewhere */
+body.pv-library.pv-full #title-block-header .quarto-title::before {
+  display: none;
+}
+
+.pv-lf-words {
+  position: relative;
+  z-index: 2;
+  grid-column: 1;
+  grid-row: 2;
+  padding: 1.75rem 1rem 0 var(--side);
+}
+
+.pv-library.pv-full main.content :is(.pv-lf-words, .pv-lf-count, .pv-lf-years) :is(a, button):focus-visible {
+  outline-color: #FFFFFF;
+}
+
+.pv-lf-search {
+  display: flex;
+  max-width: 38rem;
+  height: 3.75rem;
+  background: #FFFFFF;
+  box-shadow: 0 18px 34px -18px rgba(17, 17, 17, .55);
+}
+
+.pv-lf-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0 0 1.25rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pv-ink);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  appearance: none;
+}
+
+.pv-lf-search input::placeholder {
+  color: #6B6B6B;
+  font-style: italic;
+  opacity: 1;
+}
+
+/* the cross that empties the box, in the colour of the page. (Safari keeps its own:
+   it does not draw another one well.) */
+@supports not (background: -webkit-named-image(i)) {
+  .pv-lf-search input::-webkit-search-cancel-button {
+    width: 14px;
+    height: 14px;
+    background: linear-gradient(45deg, transparent 46%, #765A33 46%, #765A33 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, #765A33 46%, #765A33 54%, transparent 54%);
+    cursor: pointer;
+    appearance: none;
+  }
+}
+
+.pv-library.pv-full main.content .pv-lf-search input:focus-visible {
+  outline: 0;
+}
+
+.pv-lf-search:focus-within {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+.pv-lf-search button {
+  flex: 0 0 3.75rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--sec);
+  cursor: pointer;
+  transition: background-color .2s ease;
+}
+
+.pv-lf-search button:is(:hover, :focus-visible) {
+  background: var(--sec-tint);
+}
+
+.pv-lf-search svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* what the box says back: a search that cannot be read, The Box Asks */
+.pv-lf-said {
+  max-width: 38rem;
+}
+
+.pv-library.pv-full main.content .pv-lf-said p {
+  margin: .5rem 0 0;
+  color: #FFFFFF;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.pv-library.pv-full main.content .pv-lf-said .pv-lib-askpress {
+  min-height: 0;
+  color: #FFFFFF;
+  text-decoration-color: rgba(255, 255, 255, .7);
+}
+
+.pv-lf-pending {
+  font-style: italic;
+}
+
+.pv-lf-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.5rem;
+  max-width: 38rem;
+  padding-top: .875rem;
+  font-size: .8125rem;
+}
+
+main.content .pv-lf-under :is(a, button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #FFFFFF;
+  font-size: .8125rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, .55);
+  text-underline-offset: .25em;
+  cursor: pointer;
+}
+
+main.content .pv-lf-under :is(a, button):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: #FFFFFF;
+  text-decoration-color: #FFFFFF;
+}
+
+main.content .pv-lf-under a.pv-lf-ghost {
+  margin-left: auto;
+  padding: .4375rem 1rem;
+  border: 1px solid rgba(255, 255, 255, .8);
+  font-size: .875rem;
+  text-decoration: none;
+  transition: background-color .2s ease;
+}
+
+main.content .pv-lf-under a.pv-lf-ghost:is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, .16);
+}
+
+.pv-lf-howto {
+  max-width: 38rem;
+  margin-top: .75rem;
+  padding: .875rem 1.125rem;
+  background: #FFFFFF;
+  color: var(--pv-ink);
+  font-size: .8125rem;
+  line-height: 1.6;
+}
+
+.pv-lf-howto ul {
+  padding: 0;
+  list-style: none;
+}
+
+.pv-lf-howto li {
+  margin: 0 0 .4375rem;
+}
+
+.pv-lf-howto code {
+  padding: .05rem .3rem;
+  background: var(--sec-tint);
+  color: var(--pv-ink);
+  font-size: .8125rem;
+}
+
+.pv-library.pv-full main.content .pv-lf-howto a:focus-visible {
+  outline-color: var(--sec);
+}
+
+.pv-lf-names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem 1rem;
+  max-width: 38rem;
+  margin-top: .75rem;
+}
+
+html.pv-lf-named .pv-library.pv-full main.content .pv-lf-names[hidden] {
+  display: grid !important;
+}
+
+.pv-lf-names label {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .8125rem;
+}
+
+.pv-lf-names input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 .875rem;
+  border: 0;
+  border-radius: 0;
+  background: #FFFFFF;
+  color: var(--pv-ink);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.pv-lf-names p {
+  grid-column: 1 / -1;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+/* ---- the three numbers */
+
+.pv-lf-count {
+  position: relative;
+  z-index: 2;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1rem 2.75rem;
+  padding: 3.5rem var(--side) 0 0;
+}
+
+main.content .pv-lf-count a {
+  display: block;
+  color: #FFFFFF;
+  text-decoration: none;
+  transition: transform .2s ease;
+}
+
+main.content .pv-lf-count a:is(:hover, :focus-visible) {
+  color: #FFFFFF;
+  transform: translateY(-3px);
+}
+
+.pv-lf-count b {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-lf-count span {
+  display: block;
+  margin-top: .375rem;
+  font-size: .6875rem;
+  letter-spacing: .16em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+
+/* ---- the works of every year. The words stand over the quiet years, and the
+   field rises at the right. */
+
+/* The chart comes up beside the words by 7.5rem. A chart whose tallest year is
+   short comes up less far, and goes down if it must: its line "Works per Year"
+   needs 5.75rem of the dots' height to stand clear under the links. How high the
+   dots stand is their share of the chart's width, which scripts/make_library.py
+   writes on the chart (--pv-lf-rise). */
+.pv-lf-years {
+  --dots-high: calc((100vw - 2 * var(--side)) * var(--pv-lf-rise, .2));
+  position: relative;          /* no layer of its own: the box of a year stands over the three numbers */
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: max(-7.5rem, calc(5.75rem - var(--dots-high))) var(--side) 0;
+  padding-bottom: 2.75rem;     /* the room of the line of years under the dots, kept from the first moment */
+}
+
+.pv-lf-years.is-phone {
+  display: none;
+}
+
+/* Each year has its place from the first moment: as many columns as there are
+   years (--pv-lf-n, from scripts/make_library.py). So nothing moves if a slow line
+   shows the page before all of its years have arrived. */
+.pv-lf-years-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--pv-lf-n, 37), minmax(0, 1fr));
+  align-items: end;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-lf-years-cols li {
+  min-width: 0;
+  margin: 0;
+}
+
+.pv-lf-yr {
+  position: relative;
+  display: block;
+  text-decoration: none;
+}
+
+.pv-lf-yr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: rgba(255, 255, 255, .46);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke .15s ease;
+}
+
+.pv-library.pv-full main.content .pv-lf-yr:is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, .09);
+  outline: 0;
+}
+
+.pv-lf-yr:is(:hover, :focus-visible, .is-on) svg {
+  stroke: #FFFFFF;
+}
+
+/* The dots rise once when the page opens, year by year, in about two seconds.
+   Their finished look is their own; only the start is written here. */
+@keyframes pv-lf-rise {
+  from { clip-path: inset(100% 0 0 0); }
+}
+
+html.pv-lf-fresh .pv-lf-yr svg {
+  animation: pv-lf-rise .9s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 34ms) backwards;
+}
+
+/* While a search or a filter is on: the works that fit stand bright at the foot of
+   each year, the others step back. After a round: the works just added stand white
+   at the top. The bright and the white dots are drawn over the year's own. */
+.pv-lf-yr .is-over {
+  stroke: #FFFFFF;
+}
+
+.pv-lf-years.is-answering .pv-lf-yr svg {
+  stroke: rgba(255, 255, 255, .2);
+}
+
+.pv-lf-years.is-answering .pv-lf-yr:is(:hover, :focus-visible, .is-on) svg {
+  stroke: rgba(255, 255, 255, .42);
+}
+
+.pv-lf-years.is-new .pv-lf-yr:not(:hover, :focus-visible, .is-on) svg {
+  stroke: rgba(255, 255, 255, .36);
+}
+
+/* ---- the small box that says what a year or a country holds */
+
+.pv-lf-tip {
+  position: absolute;
+  z-index: 12;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  padding: .375rem .75rem .4375rem;
+  background: #FFFFFF;
+  box-shadow: 0 10px 24px -8px rgba(17, 17, 17, .45);
+  color: var(--pv-ink);
+  font-size: .75rem;
+  line-height: 1.55;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .15s ease, visibility 0s linear .15s;
+}
+
+.pv-lf-tip.is-in {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .15s ease;
+}
+
+.pv-library.pv-full main.content .pv-lf-tip p {
+  margin: 0;
+}
+
+.pv-lf-tip-n {
+  font-size: .8125rem;
+}
+
+.pv-lf-tip-key {
+  color: var(--pv-soft);
+  font-size: .625rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+/* the three topics in one line; on a phone one under the other */
+.pv-lf-tip-more {
+  display: flex;
+  align-items: baseline;
+}
+
+.pv-lf-tip-more p + p {
+  padding-left: .5rem;
+}
+
+.pv-lf-tip-more p + p + p::before {
+  content: "\b7";
+  padding-right: .5rem;
+}
+
+.pv-lf-tip.is-ink {
+  background: var(--pv-ink);
+  color: #FFFFFF;
+}
+
+/* reached with a finger, the box is the place to press */
+.pv-lf-tip.is-tapped {
+  padding-right: 2.25rem;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pv-lf-tip.is-tapped::after {
+  content: "\2192";
+  position: absolute;
+  right: .75rem;
+  top: .375rem;
+  font-size: .875rem;
+}
+
+.pv-lf-years-say {
+  position: absolute;
+  left: 0;
+  bottom: 4.5rem;
+  max-width: 42rem;
+  color: #FFFFFF;
+  font-size: .8125rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.pv-lf-years-say em {
+  display: block;
+  font-size: 1.0625rem;
+}
+
+.pv-lf-axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.75rem;
+  padding-top: .5rem;
+  border-top: 1px solid rgba(255, 255, 255, .6);
+  color: #FFFFFF;
+  font-size: .6875rem;
+  line-height: 1.55;
+}
+
+.pv-lf-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.pv-lf-axis .is-first {
+  left: 0 !important;
+  transform: none;
+}
+
+.pv-lf-axis .is-last {
+  left: auto !important;
+  right: 0;
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- How It Is Organised: the tags as a way in */
+
+.pv-lf-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 2rem;
+  padding: 4rem var(--side) 0;
+}
+
+html.pv-lf-asked .pv-lf-how {
+  display: none;
+}
+
+body.pv-library.pv-full main.content .pv-lf-how h2 {
+  color: var(--sec);
+  font-size: 1.875rem;
+  line-height: 1.4;
+}
+
+.pv-lf-how-words p {
+  max-width: 46rem;
+  padding-top: .5rem;
+  color: var(--pv-soft);
+  font-size: .9375rem;
+}
+
+.pv-lf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: start;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+main.content .pv-lf-chips button {
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--sec);
+  background: #FFFFFF;
+  color: var(--sec-deep);
+  font-size: .875rem;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+main.content .pv-lf-chips button:hover {
+  background: var(--sec-tint);
+}
+
+main.content .pv-lf-chips button[aria-pressed="true"] {
+  background: var(--sec);
+  color: #FFFFFF;
+}
+
+.pv-lf-cards {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 1.75rem;
+  padding: 0;
+  border-top: 1px solid var(--pv-ink);
+  border-left: 1px solid #DDD7CC;
+  list-style: none;
+}
+
+.pv-library.pv-full main.content .pv-lf-cards {
+  margin-top: 1.75rem;
+}
+
+.pv-lf-cards.is-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.pv-lf-cards li {
+  position: relative;
+  margin: 0;
+  border-right: 1px solid #DDD7CC;
+  border-bottom: 1px solid #DDD7CC;
+}
+
+main.content .pv-lf-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 100%;
+  min-height: 8.75rem;
+  padding: 1rem 1rem .875rem;
+  background: var(--pv-paper);
+  color: var(--pv-ink);
+  text-decoration: none;
+  transition: opacity .25s ease, background-color .2s ease;
+}
+
+.pv-lf-card-name {
+  display: block;
+  font-size: .9375rem;
+  line-height: 1.35;
+}
+
+.pv-lf-card-name small {
+  display: block;
+  margin-top: .25rem;
+  color: var(--pv-soft);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.pv-lf-card-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.pv-lf-card-n {
+  flex: 0 0 auto;
+  color: var(--sec);
+  font-size: 1.75rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-lf-card-foot svg {
+  flex: 0 1 5.5rem;
+  min-width: 0;
+  height: 1.75rem;
+  fill: none;
+  stroke: var(--sec-mid);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke .2s ease;
+}
+
+main.content .pv-lf-card:is(:hover, :focus-visible) {
+  background: #FFFFFF;
+  color: var(--pv-ink);
+}
+
+/* ---- the large card of a tag. It comes forward over its own card, and the others
+   step back; no card moves (library-front.js gives it its place inside the window).
+   The mouse goes through it to the cards that lie under it. */
+
+.pv-lf-cards.has-open li:not(.is-open) .pv-lf-card {
+  opacity: .45;
+}
+
+.pv-lf-cards li.is-open {
+  z-index: 16;                 /* over the band of filters */
+}
+
+.pv-lf-fw {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: 21.5rem;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(17, 17, 17, .14), 0 44px 84px rgba(17, 17, 17, .4);
+  color: var(--pv-ink);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(.7);
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), opacity .16s ease, visibility 0s linear .16s;
+}
+
+html:not(.pv-lf-js) .pv-lf-fw {
+  display: none;
+}
+
+.pv-lf-cards li.is-open .pv-lf-fw {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: transform .42s cubic-bezier(.2, .7, .2, 1) .06s, opacity .2s ease .06s, visibility 0s linear .06s;
+}
+
+.pv-lf-cards li.is-tapped .pv-lf-fw {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pv-lf-fw-top {
+  padding: 1rem 1.125rem .75rem;
+  background: var(--sec);
+  color: #FFFFFF;
+}
+
+.pv-lf-fw-name {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.pv-lf-fw-name small {
+  display: block;
+  font-size: .75rem;
+}
+
+.pv-library.pv-full main.content .pv-lf-fw-n {
+  margin-top: .25rem;
+  font-size: 2rem;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-lf-fw-n small {
+  margin-left: .25em;
+  font-size: .6875rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.pv-lf-fw-top svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: .5rem;
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 6.4;
+  stroke-linecap: round;
+}
+
+.pv-library.pv-full main.content .pv-lf-fw-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .25rem;
+  font-size: .6875rem;
+  line-height: 1.55;
+}
+
+.pv-lf-fw-low {
+  padding: .875rem 1.125rem 1.125rem;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+.pv-library.pv-full main.content .pv-lf-fw-key {
+  margin-top: .75rem;
+  padding-top: .625rem;
+  border-top: 1px solid #DDD7CC;
+  color: var(--pv-soft);
+  font-size: .625rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.pv-lf-fw-low ul {
+  padding: 0;
+  list-style: none;
+}
+
+.pv-library.pv-full main.content .pv-lf-fw-low li {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: .3125rem 0 0;
+  border: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pv-lf-fw-low li span {
+  margin-right: .25em;
+  color: var(--sec);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* the same card in the middle of a narrow screen, in the layer of front.css */
+.pv-lf-fw-holder {
+  position: relative;
+  width: min(21.5rem, 88vw);
+}
+
+.pv-fp-tray .pv-lf-fw {
+  position: relative;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(.92);
+}
+
+.pv-fp-tray.is-in .pv-lf-fw {
+  transform: none;
+}
+
+.pv-fp-tray .pv-lf-fw-name {
+  padding-right: 1.75rem;
+}
+
+.pv-fp-tray .pv-lf-fw-low {
+  font-size: .875rem;
+}
+
+.pv-library.pv-full main.content .pv-lf-fw-go {
+  padding: 0 1.125rem 1.25rem;
+}
+
+main.content .pv-lf-fw-go .pv-fp-button {
+  display: block;
+  text-align: center;
+}
+
+.pv-library.pv-full main.content .pv-fp-close:focus-visible {
+  outline-color: #FFFFFF;
+  outline-offset: -6px;
+}
+
+/* ---- the countries studied: the site's dotted map on paper, the more works the
+   darker, and beside it the countries of most works as bars */
+
+.pv-lf-where {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
+  align-items: center;
+  gap: 1.25rem 4rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--pv-ink);
+}
+
+.pv-library.pv-full main.content .pv-lf-where {
+  margin-top: 1.75rem;
+}
+
+html:not(.pv-lf-js) .pv-library.pv-full main.content .pv-lf-where[hidden] {
+  display: grid !important;
+}
+
+.pv-lf-world {
+  position: relative;
+}
+
+.pv-lf-world svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.pv-lf-world svg.is-over {
+  cursor: pointer;
+}
+
+.pv-lf-world path { stroke: #DEDCD6; transition: stroke .15s ease; }
+.pv-lf-world .is-1 { stroke: #CDBFA8; }
+.pv-lf-world .is-2 { stroke: #AB936C; }
+.pv-lf-world .is-3 { stroke: #866A40; }
+.pv-lf-world .is-4 { stroke: #523D1F; }
+.pv-lf-world path.is-on { stroke: var(--pv-ink); }
+
+.pv-lf-bars {
+  padding: 0;
+  list-style: none;
+}
+
+.pv-lf-bars li {
+  margin: 0;
+}
+
+main.content .pv-lf-bars a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 .75rem;
+  padding: .375rem .5rem .4375rem;
+  color: var(--pv-ink);
+  font-size: .9375rem;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+
+main.content .pv-lf-bars a:is(:hover, :focus-visible) {
+  background: #FFFFFF;
+  color: var(--pv-ink);
+}
+
+.pv-lf-bars .is-n {
+  color: var(--pv-soft);
+  font-size: .8125rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-lf-bars i {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  margin-top: .25rem;
+  background: #E8E3DA;
+}
+
+.pv-lf-bars b {
+  display: block;
+  height: 100%;
+  background: var(--sec);
+}
+
+.pv-lf-where-say {
+  grid-column: 1 / -1;
+  max-width: 46rem;
+  color: var(--pv-soft);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.pv-lf-where-say b {
+  margin-right: .25em;
+  color: var(--pv-ink);
+  font-weight: 400;
+}
+
+.pv-lf-card:is(:hover, :focus-visible) svg {
+  stroke: var(--sec);
+}
+
+/* ---------------------------------------------------------------- the list */
+
+.pv-lf-list {
+  position: relative;
+  padding: 3.5rem var(--side) 0;
+  scroll-margin-top: 1rem;
+}
+
+.pv-lf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--pv-ink);
+}
+
+.pv-lf-total {
+  color: var(--sec);
+  font-size: 1.875rem;
+  line-height: 1.3;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-lf-order {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--pv-soft);
+  font-size: .8125rem;
+}
+
+.pv-library.pv-full main.content select {
+  height: 2.75rem;
+  padding: 0 2.25rem 0 1rem;
+  border: 1px solid var(--pv-ink);
+  border-radius: 0;
+  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23111'/%3E%3C/svg%3E") no-repeat right .875rem center / .5625rem;
+  color: var(--pv-ink);
+  font-family: inherit;
+  font-size: .875rem;
+  appearance: none;
+}
+
+/* ---- the band of filters. It stays at the top of the window while the list
+   goes by. (The site's masthead goes away with the page and does not come back,
+   so nothing stands over the band.) */
+
+.pv-lf-band {
+  position: sticky;
+  z-index: 15;
+  top: 0;
+  margin-top: 1rem;
+  border-top: 3px solid var(--sec);
+  background: var(--sec-tint);
+}
+
+.pv-lf-band-phone {
+  display: none;
+}
+
+.pv-lf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4375rem;
+  padding: .875rem 1rem;
+}
+
+.pv-lf-bar-name {
+  margin-right: .375rem;
+  color: var(--sec-deep);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.pv-library.pv-full main.content .pv-lf-bar-name {
+  margin-right: .375rem;
+}
+
+.pv-lf-f {
+  position: relative;
+}
+
+main.content .pv-lf-f > button {
+  display: flex;
+  align-items: center;
+  gap: .4375rem;
+  height: 2.75rem;
+  padding: 0 .5625rem;
+  border: 1px solid var(--sec);
+  background: #FFFFFF;
+  color: var(--pv-ink);
+  font-size: .8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.pv-lf-f > button::after {
+  content: "";
+  border: .32em solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+  opacity: .75;
+}
+
+main.content .pv-lf-f > button:is(:hover, [aria-expanded="true"], .is-picked) {
+  background: var(--sec);
+  color: #FFFFFF;
+}
+
+.pv-lf-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: .5rem;
+  height: .5rem;
+  background: var(--kind);
+}
+
+.pv-lf-f > button:is(:hover, [aria-expanded="true"], .is-picked) .pv-lf-dot,
+.pv-lf-chip .pv-lf-dot {
+  outline: 1px solid rgba(255, 255, 255, .7);
+}
+
+.pv-lf-panel-f {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 19rem;
+  max-height: 23rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .5rem 0;
+  border: 1px solid var(--pv-ink);
+  background: #FFFFFF;
+  box-shadow: 0 24px 44px -16px rgba(17, 17, 17, .4);
+  color: var(--pv-soft);
+  font-size: .875rem;
+  text-indent: 1rem;
+}
+
+.pv-lf-panel-f > * {
+  text-indent: 0;
+}
+
+.pv-lf-panel-f.is-left {
+  left: auto;
+  right: 0;
+}
+
+.pv-lf-options {
+  padding: 0;
+  list-style: none;
+}
+
+.pv-lf-options li {
+  margin: 0;
+}
+
+.pv-lf-options label {
+  display: flex;
+  align-items: baseline;
+  gap: .625rem;
+  padding: .375rem 1rem;
+  color: var(--pv-ink);
+  font-size: .875rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.pv-lf-options label:hover {
+  background: var(--sec-tint);
+}
+
+.pv-lf-options input {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--kind);
+  transform: translateY(.15rem);
+}
+
+.pv-lf-opt-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pv-lf-opt-n {
+  color: var(--pv-soft);
+  font-size: .75rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-lf-options li:has(input:checked) .pv-lf-opt-name {
+  font-weight: 700;
+}
+
+.pv-lf-options .is-empty label {
+  color: #6E6E6B;
+  cursor: default;
+}
+
+.pv-lf-narrow {
+  padding: .25rem 1rem .5rem;
+}
+
+.pv-lf-narrow input {
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 .75rem;
+  border: 1px solid var(--sec-mid);
+  border-radius: 0;
+  background: #FFFFFF;
+  color: var(--pv-ink);
+  font-family: inherit;
+  font-size: .875rem;
+}
+
+main.content .pv-lf-all {
+  padding: .5rem 1rem .25rem;
+  color: var(--sec-deep);
+}
+
+.pv-library.pv-full main.content .pv-lf-nomatch {
+  padding: .375rem 1rem;
+}
+
+.pv-lf-from-to {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  padding: .5rem 1rem .625rem;
+}
+
+.pv-lf-from-to label {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .8125rem;
+}
+
+.pv-lf-from-to select {
+  width: 100%;
+}
+
+/* ---- what is picked, and the tools of the view */
+
+.pv-lf-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+  min-height: 2.875rem;
+  padding: .75rem 0;
+  border-bottom: 1px solid #DDD7CC;
+}
+
+.pv-lf-picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .625rem;
+  font-size: .8125rem;
+}
+
+.pv-lf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  max-width: 100%;
+  padding-left: .75rem;
+  background: var(--sec);
+  color: #FFFFFF;
+}
+
+.pv-lf-chip > span {
+  overflow-wrap: anywhere;
+}
+
+main.content .pv-lf-chip button {
+  align-self: stretch;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #FFFFFF;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+main.content .pv-lf-chip button:is(:hover, :focus-visible) {
+  background: var(--sec-deep);
+}
+
+.pv-library.pv-full main.content .pv-lf-chip button:focus-visible {
+  outline-color: #FFFFFF;
+  outline-offset: -3px;
+}
+
+.pv-lf-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+  margin-left: auto;
+}
+
+html:not(.pv-lf-marked) #pv-lf-screen {
+  display: none;
+}
+
+.pv-library.pv-full main.content .pv-lf-boxes > * {
+  margin: 1rem 0;
+}
+
+.pv-lf-boxes select {
+  max-width: 100%;
+}
+
+/* ---- the line that says the Library is on its way */
+
+.pv-library.pv-full main.content .pv-lf-wait {
+  display: none;
+  padding: 1.5rem 0;
+  color: var(--pv-soft);
+  font-style: italic;
+}
+
+html.pv-lf-js.pv-lf-waits .pv-library.pv-full main.content .pv-lf-wait {
+  display: block;
+  min-height: 120vh;           /* what stands under the list does not come into sight and go again */
+}
+
+html.pv-lf-js.pv-lf-busy:not(.pv-lf-waits) .pv-library.pv-full main.content .pv-lf-wait {
+  display: block;
+}
+
+html.pv-lf-js.pv-lf-waits :is(.pv-lf-rows, .pv-lf-more, .pv-lf-total) {
+  visibility: hidden;
+}
+
+html.pv-lf-js.pv-lf-waits :is(.pv-lf-rows, .pv-lf-more) {
+  display: none;
+}
+
+.pv-lf-none {
+  padding: 2rem 0;
+  color: var(--pv-soft);
+}
+
+.pv-lf-none p + p {
+  padding-top: .5rem;
+}
+
+.pv-lf-plain {
+  padding-bottom: 1.5rem;
+  color: var(--pv-soft);
+}
+
+/* ---- a work */
+
+.pv-lf-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-lf-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 11rem;
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 1.25rem 1rem 1.25rem 0;
+  border-bottom: 1px solid #DDD7CC;
+  transition: background-color .2s ease;
+}
+
+.pv-lf-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  bottom: -1px;
+  width: 3px;
+  background: var(--sec);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.pv-lf-row:is(:hover, :focus-within) {
+  background: #FFFFFF;
+}
+
+.pv-lf-row:is(:hover, :focus-within)::before {
+  opacity: 1;
+}
+
+.pv-lf-when {
+  padding-left: 1rem;
+  color: var(--sec);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+body.pv-library.pv-full main.content .pv-lf-title {
+  max-width: 62rem;
+  color: var(--pv-ink);
+  font-size: 1.1875rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+main.content .pv-lf-title a {
+  color: var(--pv-ink);
+  text-decoration: none;
+}
+
+main.content .pv-lf-title a:is(:hover, :focus-visible) {
+  color: var(--sec-deep);
+  text-decoration: underline;
+  text-decoration-color: var(--sec-mid);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+
+.pv-lf-kind {
+  display: inline-block;
+  margin-left: .25em;
+  padding: .0625rem .5rem;
+  border: 1px solid var(--sec-mid);
+  color: var(--sec-deep);
+  font-size: .6875rem;
+  letter-spacing: .1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  vertical-align: .15em;
+  white-space: nowrap;
+}
+
+.pv-lf-facts {
+  max-width: 46rem;
+  padding-top: .375rem;
+  color: var(--pv-soft);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.pv-lf-fy {
+  display: none;
+}
+
+.pv-lf-rows.is-plain .pv-lf-fy {
+  display: inline;
+}
+
+.pv-lf-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .125rem 1.25rem;
+  max-width: 62rem;
+  padding-top: .5rem;
+  font-size: .8125rem;
+  line-height: 1.55;
+}
+
+.pv-lf-tags p::before {
+  content: "";
+  display: inline-block;
+  width: .5rem;
+  height: .5rem;
+  margin-right: .5em;
+  background: var(--kind);
+}
+
+.pv-lf-tags p > span {
+  margin-right: .5em;
+  color: var(--kind);
+  font-size: .6875rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+main.content .pv-lf-tags button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pv-ink);
+  font-size: .8125rem;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: .25em;
+  cursor: pointer;
+  transition: color .15s ease, text-decoration-color .15s ease;
+}
+
+main.content .pv-lf-tags button:is(:hover, :focus-visible) {
+  color: var(--kind);
+  text-decoration-color: var(--kind);
+}
+
+main.content .pv-lf-tags button[aria-pressed="true"] {
+  color: var(--kind);
+  font-weight: 700;
+  text-decoration-color: var(--kind);
+}
+
+.pv-lf-doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .125rem 1.25rem;
+  padding-top: .625rem;
+  font-size: .8125rem;
+}
+
+main.content .pv-lf-doors [aria-expanded="true"] {
+  color: var(--pv-ink);
+  text-decoration-color: var(--sec);
+  text-decoration-thickness: 2px;
+}
+
+main.content .pv-lf-doors .pv-findit-link {
+  color: var(--pv-soft);
+  font-size: .8125rem;
+  text-decoration-color: var(--sec-mid);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+}
+
+.pv-lf-open {
+  max-width: 46rem;
+  margin-top: .75rem;
+  padding: .875rem 1rem;
+  background: var(--sec-tint);
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+.pv-lf-open p + p {
+  padding-top: .75rem;
+}
+
+main.content .pv-lf-open a {
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--sec-mid);
+  text-underline-offset: .2em;
+}
+
+.pv-lf-acts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .5rem;
+  font-size: .8125rem;
+}
+
+.pv-lf-oa {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  color: var(--sec-deep);
+  font-size: .6875rem;
+  letter-spacing: .14em;
+  line-height: 1.55;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pv-lf-oa::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--sec);
+}
+
+/* "Save" and "Note", which keep.js draws for a reader of the Workspace, and the
+   reader's own note under the work */
+.pv-lf-acts .pv-keep {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 .5rem;
+  margin: 0;
+}
+
+main.content .pv-lf-acts .pv-keep-b {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pv-soft);
+  font-size: .8125rem;
+  text-decoration: underline;
+  text-decoration-color: var(--sec-mid);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+}
+
+main.content .pv-lf-acts .pv-keep-b:is(:hover, :focus-visible, .is-on) {
+  color: var(--sec-deep);
+  text-decoration-color: var(--sec);
+}
+
+.pv-lf-acts .pv-keep-said {
+  text-align: right;
+}
+
+.pv-lf-row > .pv-lf-when { grid-area: 1 / 1; }
+.pv-lf-row > .pv-lf-work { grid-area: 1 / 2; }
+.pv-lf-row > .pv-lf-acts { grid-area: 1 / 3; }
+.pv-lf-row > .pv-keep-line { grid-area: 2 / 2; }
+.pv-lf-row > .pv-keep-box { grid-area: 3 / 2; }
+
+.pv-library.pv-full main.content .pv-lf-row > .pv-keep-line {
+  margin-top: .75rem;
+}
+
+.pv-library.pv-full main.content .pv-lf-row > .pv-keep-box {
+  margin-top: .75rem;
+}
+
+.pv-lf-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2rem;
+  color: var(--pv-soft);
+  font-size: .875rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pv-lf-more.is-empty > span {
+  display: none;
+}
+
+main.content .pv-lf-more .pv-fp-button {
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- lower: how to cite, how it is built */
+
+.pv-lf-low {
+  margin-top: 5rem;
+  padding: 4rem var(--side) 4.5rem;
+  background: var(--sec-tint);
+}
+
+/* "What Goes In" is the longest and gets the most room, so that the four end near
+   each other */
+.pv-lf-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.5fr) minmax(0, 1.05fr) minmax(0, 1.13fr);
+  gap: 3rem 2.25rem;
+}
+
+/* the photo of the reading room, and beside it two panels. The photo crosses the
+   lower edge of the band. Without a photo the two panels stand side by side. */
+.pv-lf-place {
+  padding-top: 3.5rem;
+}
+
+.pv-lf-place-words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 2.25rem;
+}
+
+.pv-lf-place:has(.pv-lf-photo) {
+  display: grid;
+  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+  align-items: start;
+  gap: 2.5rem 3.5rem;
+}
+
+.pv-lf-photo ~ .pv-lf-place-words {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pv-lf-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 30px 50px -24px rgba(17, 17, 17, .45);
+}
+
+.pv-lf-photo figcaption {
+  padding-top: .625rem;
+  color: var(--pv-soft);
+  font-size: .75rem;
+  line-height: 1.55;
+}
+
+main.content .pv-lf-photo figcaption a {
+  color: var(--pv-soft);
+  text-decoration-color: var(--sec-mid);
+  text-underline-offset: .2em;
+}
+
+@media (min-width: 992px) {
+  .pv-lf-low:has(.pv-lf-photo) {
+    margin-bottom: 10rem;
+    padding-bottom: 2rem;
+  }
+
+  /* at every width it reaches as far under the edge: where the two panels beside it
+     are the higher ones, the photo grows with them and is cut at its sides */
+  .pv-library.pv-full main.content .pv-lf-photo {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    margin-bottom: -8rem;
+  }
+
+  .pv-lf-photo img {
+    flex: 1 0 auto;
+    object-fit: cover;
+  }
+}
+
+.pv-lf-panel {
+  padding-top: 1rem;
+  border-top: 4px solid var(--sec);
+}
+
+/* the box Quarto puts around a heading and its words changes nothing */
+.pv-lf-panel section {
+  margin: 0;
+  scroll-margin-top: 2rem;
+}
+
+body.pv-library.pv-full main.content .pv-lf-panel h2 {
+  color: var(--sec);
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+.pv-lf-panel p {
+  max-width: 46rem;
+  padding-top: .75rem;
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+main.content .pv-lf-panel a {
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--sec-mid);
+  text-underline-offset: .2em;
+}
+
+.pv-lf-cite {
+  margin-top: .875rem;
+  padding: .875rem 1rem;
+  background: #FFFFFF;
+  overflow-wrap: anywhere;
+}
+
+.pv-lf-panel .pv-lf-cite p {
+  padding: 0;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.pv-lf-panel .pv-lf-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* ---------------------------------------------------------------- narrower screens */
+
+/* All nine filters stand in one row from 1200 pixels on */
+@media (min-width: 1200px) and (max-width: 1419.98px) {
+  .pv-lf-bar {
+    gap: .3125rem;
+    padding: .75rem .75rem;
+  }
+
+  .pv-library.pv-full main.content .pv-lf-bar-name {
+    margin-right: .125rem;
+    letter-spacing: .1em;
+  }
+
+  main.content .pv-lf-f > button {
+    gap: .3125rem;
+    padding: 0 .375rem;
+    font-size: .75rem;
+  }
+}
+
+/* The narrower the screen, the lower the field of dots, and the less it may reach
+   up beside the search. */
+@media (max-width: 1199.98px) {
+  .pv-lf-years {
+    margin-top: max(-4.5rem, calc(5.75rem - var(--dots-high)));
+  }
+
+  .pv-lf-cards,
+  .pv-lf-cards.is-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pv-lf-row {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+
+  .pv-lf-acts {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .25rem 1.25rem;
+    padding-top: .5rem;
+  }
+
+  .pv-lf-acts:empty {
+    display: none;
+  }
+
+  .pv-lf-acts .pv-keep,
+  .pv-lf-acts .pv-keep-said {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .pv-lf-row > .pv-keep-line { grid-area: 2 / 2; }
+  .pv-lf-row > .pv-lf-acts { grid-area: 3 / 2; }
+  .pv-lf-row > .pv-keep-box { grid-area: 4 / 2; }
+
+  .pv-lf-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A phone or a tablet: one button "Filters" beside the order, which opens the
+   nine as a list; the tools of the view stand under the list of works. */
+@media (max-width: 991.98px) {
+  body.pv-library.pv-full #title-block-header.quarto-title-block.default {
+    padding-top: 2.25rem;
+  }
+
+  .pv-lf-count {
+    padding-top: 2.25rem;
+  }
+
+  .pv-lf-how {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 2.25rem;
+  }
+
+  .pv-lf-chips {
+    justify-content: flex-start;
+    padding-top: 1rem;
+  }
+
+  .pv-lf-list {
+    padding-top: 2.5rem;
+  }
+
+  /* here a card opens in the middle of the screen */
+  .pv-lf-cards .pv-lf-fw {
+    display: none;
+  }
+
+  .pv-lf-where {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 1.25rem;
+  }
+
+  .pv-library.pv-full main.content .pv-lf-where {
+    margin-top: 1.25rem;
+  }
+
+  main.content .pv-lf-bars a {
+    padding: .5rem 0 .5625rem;
+  }
+
+  .pv-lf-bars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.5rem;
+  }
+
+  .pv-lf-head {
+    padding-bottom: .5rem;
+  }
+
+  .pv-lf-order {
+    display: none;
+  }
+
+  .pv-lf-band-phone {
+    display: flex;
+    gap: .5rem;
+    padding: .75rem;
+  }
+
+  main.content .pv-lf-band-phone button {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    height: 2.75rem;
+    padding: 0 .75rem;
+    border: 1px solid var(--sec);
+    background: var(--sec);
+    color: #FFFFFF;
+    font-size: .875rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .pv-lf-band-phone button::after {
+    content: "+";
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .pv-lf-band-phone button[aria-expanded="true"]::after {
+    content: "\2212";
+  }
+
+  .pv-library.pv-full main.content .pv-lf-band-phone select {
+    flex: 1 1 0;
+    min-width: 0;
+    border-color: var(--sec);
+  }
+
+  .pv-lf-bar {
+    display: none;
+  }
+
+  .pv-lf-band.is-open .pv-lf-bar {
+    position: absolute;
+    z-index: 20;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: block;
+    max-height: calc(100vh - 6.5rem);
+    max-height: calc(100dvh - 6.5rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 .75rem .75rem;
+    background: var(--sec-tint);
+    box-shadow: 0 24px 44px -16px rgba(17, 17, 17, .4);
+  }
+
+  .pv-library.pv-full main.content .pv-lf-bar-name {
+    display: none;
+  }
+
+  .pv-lf-f + .pv-lf-f {
+    margin-top: .375rem;
+  }
+
+  main.content .pv-lf-f > button {
+    width: 100%;
+    padding: 0 1rem;
+    font-size: .9375rem;
+  }
+
+  .pv-lf-f > button::after {
+    margin-left: auto;
+  }
+
+  .pv-lf-panel-f {
+    position: static;
+    width: auto;
+    max-height: none;
+    border-top: 0;
+    border-color: var(--sec);
+    box-shadow: none;
+  }
+
+  .pv-lf-options label {
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: .9375rem;
+  }
+
+  .pv-lf-options input {
+    transform: none;
+  }
+
+  main.content .pv-lf-quiet,
+  main.content .pv-lf-doors .pv-findit-link,
+  main.content .pv-lf-acts .pv-keep-b {
+    padding: .5rem 0;
+    font-size: .875rem;
+  }
+
+  main.content .pv-lf-all {
+    padding: .75rem 1rem;
+  }
+
+  main.content .pv-lf-chip button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .pv-lf-view {
+    min-height: 0;
+    padding: .625rem 0;
+  }
+
+  .pv-lf-view:has(.pv-lf-picked[hidden]) {
+    padding: 0;
+  }
+
+  .pv-lf-view > .pv-lf-tools {
+    display: none;
+  }
+
+  .pv-lf-doors {
+    gap: 0 1.25rem;
+    padding-top: .25rem;
+  }
+
+  .pv-lf-more .pv-lf-tools {
+    flex: 1 1 100%;
+    gap: 0 1.25rem;
+    margin: 0;
+  }
+
+  .pv-lf-low {
+    margin-top: 3.5rem;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .pv-lf-words {
+    grid-column: 1 / -1;
+  }
+
+  .pv-lf-count {
+    grid-row: 1;
+    gap: 1rem 1.75rem;
+  }
+
+  .pv-lf-count b {
+    font-size: 2rem;
+  }
+
+  /* a little air between the button "How to Cite" and the tallest years under it;
+     more under a short chart, whose line of words may have two lines here */
+  .pv-lf-years {
+    margin-top: max(.75rem, calc(7rem - var(--dots-high)));
+  }
+
+  /* The line of words keeps to the quiet years. A longer line (the white dots
+     after a round) goes on to a second line and never runs into the dots. */
+  .pv-lf-years-say {
+    max-width: 56%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  body.pv-library.pv-full #quarto-content > main.content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+  }
+
+  .pv-lf-top::before {
+    grid-row: 1 / span 4;
+  }
+
+  body.pv-library.pv-full #title-block-header.quarto-title-block.default,
+  .pv-lf-words {
+    padding-right: var(--side);
+  }
+
+  body.pv-library.pv-full #title-block-header.quarto-title-block.default .description {
+    font-size: 1.0625rem;
+  }
+
+  .pv-lf-words {
+    padding-top: 1.5rem;
+  }
+
+  .pv-lf-search {
+    height: 3.5rem;
+  }
+
+  .pv-lf-search input {
+    font-size: 1rem;
+  }
+
+  main.content .pv-lf-under :is(a, button):not(.pv-lf-ghost) {
+    padding: .5rem 0;
+  }
+
+  main.content .pv-lf-under a.pv-lf-ghost {
+    margin-left: 0;
+  }
+
+  .pv-lf-under {
+    gap: .25rem 1.25rem;
+    padding-top: .5rem;
+  }
+
+  .pv-lf-count {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+    gap: 1rem 1.25rem;
+    padding: 1.5rem var(--side) 0;
+  }
+
+  .pv-lf-count b {
+    font-size: 1.75rem;
+  }
+
+  /* "of 8,035 works" keeps the three in one row */
+  .pv-lf-count span {
+    letter-spacing: .08em;
+  }
+
+  .pv-lf-years {
+    display: none;
+  }
+
+  .pv-lf-years.is-phone {
+    display: block;
+    grid-row: 4;
+    margin: 1.25rem var(--side) 0;
+    padding-bottom: 2.25rem;     /* the room of its line of years, which is lower here */
+  }
+
+  .pv-lf-yr svg {
+    stroke-width: 6.6;
+  }
+
+  .pv-library.pv-full main.content .pv-lf-years-say {
+    position: static;
+    margin-bottom: .5rem;
+  }
+
+  .pv-lf-years-say em {
+    font-size: .9375rem;
+  }
+
+  .pv-lf-axis {
+    height: 2.25rem;
+  }
+
+  body.pv-library.pv-full main.content .pv-lf-how h2 {
+    font-size: 1.625rem;
+  }
+
+  /* the cards say it themselves here */
+  .pv-lf-how-words p {
+    display: none;
+  }
+
+  /* the three in one row */
+  .pv-lf-chips {
+    flex-wrap: nowrap;
+    gap: .375rem;
+  }
+
+  main.content .pv-lf-chips button {
+    flex: 1 1 auto;
+    padding: 0 .5rem;
+    font-size: .8125rem;
+    line-height: 1.3;
+  }
+
+  main.content .pv-lf-bars a {
+    font-size: .875rem;
+  }
+
+  .pv-lf-tip-more {
+    display: block;
+  }
+
+  .pv-library.pv-full main.content .pv-lf-tip-more p {
+    padding: 0;
+  }
+
+  .pv-library.pv-full main.content .pv-lf-tip-more p::before {
+    display: none;
+  }
+
+  .pv-lf-cards,
+  .pv-lf-cards.is-8 {
+    display: flex;
+    gap: .625rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: var(--side);
+    padding: 0 var(--side) .75rem;
+    border: 0;
+    scrollbar-width: none;
+  }
+
+  .pv-library.pv-full main.content .pv-lf-cards {
+    margin: 1.25rem calc(var(--side) * -1) 0;
+  }
+
+  .pv-lf-cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pv-lf-cards li {
+    flex: 0 0 10.25rem;
+    scroll-snap-align: start;
+    border: 1px solid #DDD7CC;
+    border-top: 2px solid var(--sec);
+  }
+
+  main.content .pv-lf-card {
+    min-height: 7.75rem;
+    background: #FFFFFF;
+  }
+
+  .pv-lf-total {
+    font-size: 1.5rem;
+  }
+
+  .pv-lf-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.125rem 0;
+  }
+
+  .pv-lf-row::before,
+  .pv-lf-when {
+    display: none;
+  }
+
+  .pv-lf-fy {
+    display: inline;
+  }
+
+  .pv-lf-row > .pv-lf-work { grid-area: 1 / 1; }
+  .pv-lf-row > .pv-keep-line { grid-area: 2 / 1; }
+  .pv-lf-row > .pv-lf-acts { grid-area: 3 / 1; }
+  .pv-lf-row > .pv-keep-box { grid-area: 4 / 1; }
+
+  body.pv-library.pv-full main.content .pv-lf-title {
+    font-size: 1.0625rem;
+  }
+
+  main.content .pv-lf-more .pv-fp-button {
+    flex: 1 1 100%;
+  }
+
+  .pv-lf-panels,
+  .pv-lf-place-words,
+  .pv-lf-place:has(.pv-lf-photo) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  .pv-lf-place {
+    padding-top: 2.25rem;
+  }
+
+  /* the words first, then the photo */
+  .pv-lf-photo {
+    order: 2;
+  }
+}
+
+/* ---------------------------------------------------------------- less motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-library.pv-full main.content *,
+  .pv-library.pv-full main.content *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  main.content .pv-lf-count a:is(:hover, :focus-visible),
+  .pv-library .pv-lf-fw {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- paper
+   One column: the title, the works, how to cite and how the Library is built. */
+
+@media print {
+  body.pv-library.pv-full #quarto-content > main.content {
+    display: block;
+  }
+
+  .pv-library.pv-full main.content > .pv-lf-top {
+    display: block;
+    color: var(--pv-ink);
+  }
+
+  .pv-lf-top::before,
+  .pv-lf-words,
+  .pv-lf-years,
+  .pv-lf-years.is-phone,
+  .pv-lf-how,
+  .pv-lf-photo,
+  .pv-lf-order,
+  .pv-lf-band,
+  .pv-lf-tools,
+  .pv-lf-boxes,
+  .pv-lf-doors,
+  .pv-lf-chip button,
+  .pv-lf-open button,
+  .pv-lf-acts .pv-keep,
+  main.content .pv-lf-more .pv-fp-button,
+  .pv-lf-buttons,
+  main.content .pv-lf-picked .pv-lf-quiet {
+    display: none !important;
+  }
+
+  body.pv-library.pv-full #title-block-header.quarto-title-block.default {
+    padding: 0;
+  }
+
+  body.pv-library.pv-full #title-block-header .title,
+  body.pv-library.pv-full #title-block-header.quarto-title-block.default .description,
+  main.content .pv-lf-count a {
+    color: var(--pv-ink);
+  }
+
+  .pv-lf-count {
+    justify-content: flex-start;
+    padding: 1rem 0 0;
+  }
+
+  .pv-lf-list {
+    padding: 1.5rem 0 0;
+  }
+
+  .pv-lf-chip {
+    background: none;
+    border: 1px solid var(--pv-ink);
+    color: var(--pv-ink);
+    padding: 0 .5rem;
+  }
+
+  .pv-lf-row {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    padding: .625rem 0;
+    break-inside: avoid;
+  }
+
+  .pv-lf-low {
+    margin-top: 1.5rem;
+    padding: 0;
+    background: none;
+  }
+
+  .pv-lf-panels,
+  .pv-lf-place,
+  .pv-lf-place:has(.pv-lf-photo),
+  .pv-lf-place-words {
+    display: block;
+    padding: 0;
+  }
+
+  .pv-lf-panel {
+    margin-top: 1.25rem;
+    border-top-width: 1px;
+  }
+}

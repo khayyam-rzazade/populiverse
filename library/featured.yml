@@ -1,0 +1,24 @@
+# ============================================================================
+# PopuliVerse Library: exceptions for the works the front page opens with.
+#
+# The first 15 works of the Library's page are chosen by a rule at every build
+# (scripts/make_library.py): the newest work of each of PopuliVerse's authors,
+# then of the Editor, then of the Advisory Board while there is room. A person
+# is found by the full name, as this site writes it. The build prints whom it
+# found and which work it took.
+#
+# Two things can go wrong, and each has a list here:
+#
+# leave-out      a work that belongs to somebody else of the same name.
+#                  - "First Surname: the work's mark"
+#                The mark is what stands after "work-" in the page, for example
+#                SKWRU256.
+# also-written   a name that stands in the Library in another way.
+#                  - "First Surname: the other spelling"
+#
+# Both lists start empty.
+# ============================================================================
+
+leave-out: []
+
+also-written: []

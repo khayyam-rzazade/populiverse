@@ -1,44 +1,151 @@
 ---
 title: "Library"
 # The name in the browser tab and in search results. The heading on the page
-# itself stays "Library".
+# itself stays "Library". The number here and in "description-meta" is brought up
+# to date in the built page by scripts/finish_site.py, from the Library itself,
+# rounded down to the thousand.
 pagetitle: "Library: Populism Research and Literature, 8,000 Scholarly Works"
 description: "A database of research on populism, built for understanding the field."
 # What a search engine shows under the page's name in its results. It is not
 # shown on the page. The line above is: it stands under the heading, and on
 # the card when the page is shared.
 description-meta: "A free database of research on populism, built for understanding the field. More than 8,000 scholarly articles, books and book reviews, tagged by approach, topic and country, with BibTeX."
+# The short words beside the names of the tags, on the cards of "How It Is
+# Organised". Change only what stands between the quotation marks. A tag without
+# a line here shows its name alone.
+glosses:
+  approach:
+    ideational: "Mudde"
+    discursive: "Laclau, the Essex school"
+    political-strategic: "Weyland"
+    performative: "Moffitt"
+    socio-cultural: "Ostiguy"
+    measurement: "how populism is measured"
+  topic:
+    international: "the EU, international organisations, multilateralism"
+    parties: "the supply side"
+    voters: "the demand side"
+    spatial: "geography, urban-rural divides, regions"
 page-layout: full
-body-classes: pv-library pv-front
-# The files the page needs next to it on the site: the code that draws the list,
-# and the data. The nightly sync writes library.json, the complete file; from it
-# scripts/split_library.py makes the two lighter files that the page loads:
-# the list first, the abstracts and BibTeX entries right after. ask.js and
-# names.json are The Box Asks; names.json is written before every build by
-# scripts/make_names.py.
+anchor-sections: false
+# The marks of the page: the Library, and a page that runs from edge to edge of
+# the screen, as Home, the Monitor's front and Commentary's page do (front.css).
+body-classes: pv-library pv-full
+# The look: that of the front pages, and what only this page has.
+css:
+  - ../front.css
+  - library-front.css
+# Puts the parts that are made from the Library in their places: the lines
+# "front" below. scripts/make_library.py writes them before every build, so a
+# sync of the Library needs no change here.
+shortcodes:
+  - ../front.lua
+# The files the page needs next to it on the site. library.js draws the list, the
+# search and the filters; ask.js and names.json are The Box Asks (names.json is
+# written before every build by scripts/make_names.py); library-front.js is what
+# moves at the top of the page. The folder front/ holds the light files that a
+# reader's browser fetches (written before every build by scripts/make_library.py).
+# The nightly sync writes library.json, the complete file, and
+# scripts/split_library.py the two beside it: the Workspace, the downloads and
+# everyone outside the site read those three.
 resources:
   - library.js
+  - library-front.js
   - search.js
   - ask.js
   - names.json
+  - front/rows.json
+  - front/abstracts.json
+  - front/parts/*.json
   - library-list.json
   - library-text.json
   - library.json
+# An address with a search, a filter or an order: the page is told before
+# anything is drawn, so that the works it opens with never flash before the works
+# that were asked for. "pv-lf-js" says that scripts run at all: without them the
+# search and the filters stay away and every abstract is open to read. "pv-lf-fresh"
+# stands for the first seconds of the view the page opens with: the dots rise.
+include-in-header:
+  text: |
+    <script>
+    (function () {
+      var h = document.documentElement, p = new URLSearchParams(location.search), has = function (k) { return !!(p.get(k) || "").trim(); };
+      h.classList.add("pv-lf-js");
+      if (["search", "name", "surname", "approach", "topic", "region", "country", "method", "type", "journal", "from", "to", "oa"].some(has)) h.classList.add("pv-lf-asked", "pv-lf-waits");
+      else h.classList.add("pv-lf-fresh");
+      if (has("sort")) h.classList.add("pv-lf-waits");
+      if (has("name") || has("surname")) h.classList.add("pv-lf-named");
+      try { if (localStorage.getItem("pv-workspace") === "in") h.classList.add("pv-lf-marked"); } catch (e) {}
+    })();
+    </script>
 ---
 
-<!-- "How to cite the Library" stands at the top of the page, above the search,
-     so that it is seen. The box fills in today's date by itself. -->
+<!-- The top of the page: the title and the line under it come from "title" and
+     "description" above. Then the search, the three numbers and the works per
+     year. The hidden line before it is what the site's own search (the magnifier)
+     reads of this page; without it the search would read the years and the
+     numbers of the top. -->
 
 ```{=html}
-<div class="pv-cite pv-cite-top" id="pv-cite">
-  <p class="pv-cite-label">How to cite the Library</p>
+<div class="pv-lf-start" hidden>A database of research on populism, built for understanding the field.</div>
+```
+
+{{< front library-top >}}
+
+<!-- The tags and the countries as a way in. The words beside the names of the
+     tags stand at the top of this file, under "glosses"; what a large card says of
+     a tag is its definition in the tagging rules. -->
+
+:::: {.pv-lf-how}
+
+::: {.pv-lf-how-words}
+## How It Is Organised
+
+Entries are tagged on two axes, where their own text supports it. The first says how the work defines populism. The second says what populism is studied with. Each name below opens the Library with that filter.
+:::
+
+{{< front library-ways >}}
+
+::::
+
+<!-- The list. Its first 15 works stand in the page itself (the rule is in
+     scripts/make_library.py); library.js does the rest. -->
+
+```{=html}
+<section id="library-app" class="pv-lf-list" aria-label="Works in the Library" data-rows="front/rows.json" data-parts="front/parts/" data-abstracts="front/abstracts.json" data-source="library-list.json" data-text="library-text.json" data-full="library.json" data-names="names.json" data-zotero="https://www.zotero.org/groups/6697881/populiverse_library">
+<noscript><p class="pv-lf-plain">The search and the filters need JavaScript. Without it, the full list is in the <a href="https://www.zotero.org/groups/6697881/populiverse_library">Populi<em>Verse</em> Library group on Zotero</a>.</p></noscript>
+<h2 class="pv-fp-unseen">Works in the Library</h2>
+```
+
+{{< front library-list >}}
+
+```{=html}
+</section>
+<script src="../data/pv-get.js" defer></script>
+<script src="search.js" defer></script>
+<script src="ask.js" defer></script>
+<script src="../workspace/findit.js" defer></script>
+<script src="library.js" defer></script>
+<script src="library-front.js" defer></script>
+```
+
+<!-- Lower: how to cite, and how the Library is built. -->
+
+:::::: {#how-built .pv-lf-low}
+
+:::: {.pv-lf-panels}
+
+::: {.pv-lf-panel}
+## How to Cite the Library {#how-to-cite}
+
+```{=html}
+<div class="pv-lf-cite" id="pv-cite">
   <p id="pv-cite-text">Rzazade, Khayyam, ed. 2026–. <em>PopuliVerse Library</em>. https://populiverse.com/library/. Accessed <span id="pv-cite-date">[the date of your visit]</span>.</p>
-  <p class="pv-lib-tools">
-    <button type="button" class="pv-lib-link" id="pv-cite-copy" hidden>Copy Citation</button>
-    <button type="button" class="pv-lib-link" id="pv-cite-bib" hidden>Copy BibTeX</button>
-  </p>
-  <p class="pv-cite-how"><a href="#how-built">How Populi<em>Verse</em> Library Is Built</a></p>
 </div>
+<p class="pv-lf-buttons">
+  <button type="button" class="pv-lf-line" id="pv-cite-copy" hidden>Copy Citation</button>
+  <button type="button" class="pv-lf-line" id="pv-cite-bib" hidden>Copy BibTeX</button>
+</p>
 <script>
 // Fills in today's date and makes the two "copy" buttons work. Without JavaScript
 // the citation above stays readable and the buttons stay hidden.
@@ -86,67 +193,9 @@ resources:
 })();
 </script>
 ```
-
-```{=html}
-<!-- The list is drawn here by library.js from library.json. -->
-<div id="library-app" class="pv-lib" data-source="library-list.json" data-text="library-text.json" data-full="library.json" data-names="names.json" data-zotero="https://www.zotero.org/groups/6697881/populiverse_library">
-  <noscript>
-    <div class="pv-lib-message">
-      <p>The search and the filters need JavaScript. Without it, the full list is in the <a href="https://www.zotero.org/groups/6697881/populiverse_library">Populi<em>Verse</em> Library group on Zotero</a>.</p>
-    </div>
-  </noscript>
-</div>
-<script src="../data/pv-get.js" defer></script>
-<script src="search.js" defer></script>
-<script src="ask.js" defer></script>
-<script src="../workspace/findit.js" defer></script>
-<script src="library.js" defer></script>
-```
-
-::: {#how-built .pv-prose}
-
-## How It Is Organised
-
-Entries are tagged on two axes, where their own text supports it. The first says how the work defines populism. The second says what populism is studied with. Each name below opens the Library with that filter.
-
-::: {.pv-axes}
-
-::: {.pv-axis}
-### Approaches to Populism
-
-- [Ideational](?approach=ideational) (Mudde)
-- [Discursive](?approach=discursive) (Laclau, the Essex school)
-- [Politico-Strategic](?approach=political-strategic) (Weyland)
-- [Performative or Stylistic](?approach=performative) (Moffitt)
-- [Socio-Cultural](?approach=socio-cultural) (Ostiguy)
-- [Economic or Structural](?approach=economic)
-- [Measurement and Methods](?approach=measurement): how populism is measured
-- [Other or Multiple](?approach=other)
 :::
 
-::: {.pv-axis}
-### Populism and…
-
-- [Foreign Policy](?topic=foreign-policy)
-- [Defence and Security](?topic=defence-security)
-- [The International Sphere](?topic=international): the EU, international organisations, multilateralism
-- [Parties, Leaders and Movements](?topic=parties): the supply side
-- [Voters and Attitudes](?topic=voters): the demand side
-- [Populists in Government](?topic=government)
-- [Spatial Populism](?topic=spatial): geography, urban-rural divides, regions
-- [Economy and Welfare](?topic=economy-welfare)
-- [Media and Communication](?topic=media-communication)
-- [Gender](?topic=gender)
-- [Religion](?topic=religion)
-- [Migration](?topic=migration)
-- [Democracy and Institutions](?topic=democracy-institutions)
-- [Other](?topic=other)
-:::
-
-:::
-
-Entries can also be filtered by region, country, method, type of publication, year, journal and open access.
-
+::: {.pv-lf-panel}
 ## What Goes In
 
 Works on populism, in English. Journal articles, books and book reviews. Chapters and other kinds of work enter only when they have proved significant over time. The rule that anyone can check is simple. "Populism" or "populist" is in the title, or in the abstract when there is one.
@@ -156,27 +205,51 @@ Works enter in two ways. They come from the reference lists of handbooks and rev
 From the search, a piece in a journal enters when Scopus covered the journal in the year of the work. There is no citation threshold. Every DOI is checked in a second catalogue, Crossref.
 
 The Library is not complete. If a work is missing or wrongly tagged, or if you see any other problem, tell the editor: editor@populiverse.com
+:::
 
+::: {.pv-lf-panel}
 ## How the Tags Are Given
 
 A tag is given only when the work's own title or abstract supports it. The wordings that count are public, with the codebook, as a citable dataset: [PopuliVerse Library: The Tagging Rules](https://doi.org/10.5281/zenodo.23224055), on Zenodo. Nothing is guessed. A missing tag means "not stated in the title or the abstract", not "does not apply".
 
 The tags are given by a script, not by hand. The editor checks them at random, not every work.
+:::
 
+::: {.pv-lf-panel}
 ## What Each Entry Gives You
 
 The full citation, the abstract when the publisher provides one, a link to the DOI or to an open-access copy, the tags, and a BibTeX reference in one click. The works shown can be downloaded as a BibTeX or a CSV file. PopuliVerse links to papers. It does not host them.
 
-If you use the Library in your research or teaching, please cite it. The reference stands at the top of this page. Cite the works themselves as usual, as each entry gives its reference and its BibTeX.
+If you use the Library in your research or teaching, please cite it. The reference stands under "How to Cite the Library" on this page. Cite the works themselves as usual, as each entry gives its reference and its BibTeX.
+:::
 
+::::
+
+<!-- The photo comes from photos/photos.csv. Without its line there the two panels
+     stand alone. -->
+
+::::: {.pv-lf-place}
+
+{{< front library-photo >}}
+
+:::: {.pv-lf-place-words}
+
+::: {.pv-lf-panel}
 ## Suggest a Paper
 
 Is something missing? Send the title or the DOI, with one line on why it belongs here, to the editor: editor@populiverse.com
+:::
 
+::: {.pv-lf-panel}
 ## The Zotero Group
 
 The Library lives in a public Zotero group, "PopuliVerse Library". Anyone can read it and use it in their own Zotero. Scholars who contribute regularly are invited to join it as editors.
 
 [Open the PopuliVerse Library on Zotero](https://www.zotero.org/groups/6697881/populiverse_library)
-
 :::
+
+::::
+
+:::::
+
+::::::

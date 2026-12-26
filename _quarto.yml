@@ -11,10 +11,12 @@ project:
     - "!server/"
   # Before every render: writes the actor and country pages from the Monitor's
   # tags. See scripts/make_pages.py. Then the drawings and the bands of the
-  # front pages, from the same files. See scripts/make_front.py.
+  # front pages, from the same files. See scripts/make_front.py. Then the
+  # Library's front page and its light files. See scripts/make_library.py.
   pre-render:
     - python3 scripts/make_pages.py
     - python3 scripts/make_front.py
+    - python3 scripts/make_library.py
   # After every render: tidies sitemap.xml (the hidden pages out, every front page
   # under the address the page itself names) and writes robots.txt with a
   # User-agent line. See scripts/finish_site.py.

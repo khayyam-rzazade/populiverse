@@ -1569,7 +1569,19 @@ def piece_monitor_issues(issues, world):
 # ---------------------------------------------------------------- the Library, Data and the Workspace
 
 WORKS_FROM = 1990      # the first year of the Library's chart
-WORKS_A_DOT = 25       # one dot is so many works
+WORKS_ROWS = 32        # the chart is never higher than so many dots
+DOT_SIZES = (10, 20, 25, 50, 100, 200, 250, 500)   # what one dot can stand for, in works
+
+
+def dots_of(works, size):
+    """The dots of a year. A year that has any work has one dot at least."""
+    return max(1, int(works / float(size) + .5)) if works else 0
+
+
+def works_a_dot(most, across, rows):
+    """How many works one dot is: the smallest size that keeps the largest year
+    at so many rows of dots. So a chart keeps its height as the Library grows."""
+    return next((s for s in DOT_SIZES if -(-dots_of(most, s) // across) <= rows), DOT_SIZES[-1])
 
 
 def piece_figures():
@@ -1631,8 +1643,8 @@ def dot_chart(mark, columns, says, under):
 
 
 def piece_works(library):
-    """The works of the Library by the year they came out: one dot for 25 works,
-    and one dot at least for a year that has any."""
+    """The works of the Library by the year they came out. How many works one dot
+    is follows the largest year (works_a_dot)."""
     entries = library["entries"]
     count = collections.Counter(e.get("year") for e in entries)
     last = max(y for y in count if y and y <= int((library["meta"].get("updated") or "9999")[:4]))
@@ -1644,14 +1656,15 @@ def piece_works(library):
         sys.exit("make_front: the works of the years do not add up to the Library, so the build stops here.")
     note("the Library: %s works, of them %s from %d to %d, %d before, %d dated later, %d without a year." % (
         nice(len(entries)), nice(shown), WORKS_FROM, last, before, later, count[None]))
-    columns = [{"year": y, "dots": [("", max(1, int(count[y] / float(WORKS_A_DOT) + .5)) if count[y] else 0)],
+    size = works_a_dot(max(count[y] for y in years), 1, WORKS_ROWS)
+    columns = [{"year": y, "dots": [("", dots_of(count[y], size))],
                 "label": "%d · %s %s" % (y, nice(count[y]), "work" if count[y] == 1 else "works"),
                 "href": "library/index.html?from=%d&to=%d" % (y, y)} for y in years]
     title = "Works per Year, %d to %d" % (WORKS_FROM, last)
     return '<h3 class="pv-fp-inhead">%s</h3>\n' % title + dot_chart(
         "is-works", columns, "Dot chart of the Library's works per year from %d to %d. The largest year is %d, with %s works." % (
             WORKS_FROM, last, max(years, key=lambda y: count[y]), nice(max(count[y] for y in years))),
-        "One dot is %d works." % WORKS_A_DOT)
+        "One dot is %d works." % size)
 
 
 def piece_power(power):

@@ -71,6 +71,13 @@
    time the reader follows a link inside the page. A list with one issue or
    more is not touched, so nothing has to change when the first issue comes.
 
+8. The count of works in the name of the Library's page and in the line search
+   engines show for it ("8,000 Scholarly Works", "More than 8,000 scholarly
+   articles"). library/index.qmd holds a number, and this script writes the one
+   that is true at the build into the head of the built page: the Library's own
+   count, rounded down to the thousand. So it goes on by itself when the
+   Library grows.
+
 Nothing else in _site is touched. If a file is missing the script says so and
 lets the build carry on: none of these changes is worth failing a deploy over.
 """
@@ -264,6 +271,33 @@ def write_library_cite():
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"works": works}, f, ensure_ascii=False, separators=(",", ":"))
     print("finish_site: library-cite.json written with %d works." % len(works))
+
+
+# The count in the head of the Library's page (point 8): a number with its comma,
+# right before "Scholarly Works" or "scholarly articles".
+LIBRARY_COUNT = re.compile(r"\b\d{1,3}(?:,\d{3})+(?= (?:Scholarly Works|scholarly articles))")
+
+
+def library_count():
+    """The Library's count, rounded down to the thousand, in the name of its page."""
+    page = os.path.join(OUT, "library", "index.html")
+    source = os.path.join(OUT, "library", "library-list.json")
+    if not os.path.exists(page) or not os.path.exists(source):
+        print("finish_site: no Library page or no library-list.json, so its count stays as it is written.")
+        return
+    with open(source, encoding="utf-8") as f:
+        works = len(json.load(f).get("entries", []))
+    if works < 1000:
+        print("finish_site: the Library holds fewer than 1,000 works, so its count stays as it is written.")
+        return
+    count = "{:,}".format(works // 1000 * 1000)
+    with open(page, encoding="utf-8") as f:
+        html = f.read()
+    head, end, rest = html.partition("</head>")
+    head, n = LIBRARY_COUNT.subn(count, head)
+    with open(page, "w", encoding="utf-8") as f:
+        f.write(head + end + rest)
+    print("finish_site: the Library's page says %s works, in %d places of its head." % (count, n))
 
 
 # A <script src="..."> or a <link href="..."> of a file on this site, with no
@@ -511,6 +545,10 @@ if __name__ == "__main__":
         write_library_cite()
     except Exception as err:  # a build is not worth failing over this
         print("finish_site: library-cite.json could not be written (%s)." % err)
+    try:
+        library_count()
+    except Exception as err:  # a build is not worth failing over this
+        print("finish_site: the count of the Library could not be written (%s)." % err)
     try:
         stamp_files()
     except Exception as err:  # a build is not worth failing over this

@@ -12,6 +12,8 @@ and it needs OpenCV and numpy (pip install opencv-python-headless numpy).
                monitor                     the photo of the month (1640 x 1040)
                europe, north-america, latin-america, asia-pacific, mena, ssa
                                            a region of the Monitor (856 x 536)
+               library                     the reading room on the Library's page
+                                           (1520 x 880)
                person-talks, person-field, person-commentary
                                            a portrait in that section (920 x 1150)
                person-about                a portrait on an About page, of the editor or of a
@@ -56,6 +58,7 @@ KINDS = {
     "asia-pacific": ("pv-asia-pacific", 428, 268, "place"),
     "mena": ("pv-mena", 428, 268, "place"),
     "ssa": ("pv-ssa", 428, 268, "place"),
+    "library": ("pv-sec-library", 760, 440, "place"),
     "person-talks": ("pv-sec-talks", 460, 575, "person"),
     "person-field": ("pv-sec-field", 460, 575, "person"),
     "person-commentary": ("pv-sec-commentary", 460, 575, "person"),
