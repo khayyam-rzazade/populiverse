@@ -586,6 +586,7 @@ class Photos:
     def __init__(self):
         name = path("photos", "photos.csv")
         self.rows = {}
+        self.told = set()       # the photos whose missing small file has been said once
         if os.path.exists(name):
             for r in pages.rows(name):
                 self.rows[r["file"].strip()] = {k: (v or "").strip() for k, v in r.items() if k}
@@ -608,6 +609,64 @@ class Photos:
                 note("NOTE: %s says \"%s\" of the photo %s, photos/photos.csv says \"%s\". The list holds." % (
                     whose, value, file, row.get(key)))
         return row
+
+    def two_sizes(self, row, needs):
+        """What the <img> of a large photo says beside its address: the photo's
+        small file and its large one, each with its width, and how wide the
+        picture is needed on the page ("needs", in the words of the "sizes" of
+        an <img>). A browser then fetches the small file wherever it is enough,
+        and the large one on a sharp or a large screen.
+
+        A photo wider than SMALL_FROM pixels has a second file at half its
+        width and height, NAME-s.jpg, which scripts/photo_style.py makes with
+        it. Without that file the photo is shown in its one size, and the build
+        says so. The addresses start at the top folder of the site: Quarto
+        turns the address in "src" into the right one for each page, but leaves
+        these as they are. scripts/finish_site.py then gives them the same way
+        as "src" has (its point 11)."""
+        file = row["file"]
+        large = jpeg_size(path("photos", file))
+        if not large or large[0] <= SMALL_FROM or not file.endswith(".jpg"):
+            return ""
+        little = file[:-len(".jpg")] + "-s.jpg"
+        small = jpeg_size(path("photos", little))
+        if not small or (small[0] * 2, small[1] * 2) != large:
+            if file not in self.told:
+                self.told.add(file)
+                note("NOTE: the photo %s has no small file at half its size (photos/%s). It is shown in its one size." % (file, little))
+            return ""
+        return ' srcset="/photos/%s %dw, /photos/%s %dw" sizes="%s"' % (esc(little), small[0], esc(file), large[0], esc(needs))
+
+
+# A photo wider than this has a second, small file (see Photos.two_sizes).
+SMALL_FROM = 1000
+
+# How wide each large photo is needed on its page, measured at 37 widths of the
+# window (claude/site-speed-round-1-section18.md). A photo fills its box and is
+# cut, so a box that is higher than the photo's shape needs more width of
+# picture than the box is wide. Each line says a little more than was measured,
+# never less: no screen gets a picture less sharp than it needs.
+NEEDS_HOME = "(min-width: 992px) max(53vw, 1100px), max(92vw, 606px)"     # the Monitor's band on Home
+NEEDS_MONITOR = "(min-width: 992px) max(54vw, 800px), 100vw"             # the top of the Monitor's front
+
+
+def jpeg_size(name):
+    """The width and the height of a JPEG file, read from the file's own head.
+    None if the file is not there or is no JPEG."""
+    try:
+        with open(name, "rb") as f:
+            data = f.read()
+    except OSError:
+        return None
+    at = 2
+    while data[:2] == b"\xff\xd8" and at + 9 <= len(data) and data[at] == 0xFF:
+        kind, size = data[at + 1], int.from_bytes(data[at + 2:at + 4], "big")
+        if kind in (0xC0, 0xC1, 0xC2):      # the line of a JPEG that gives its size
+            return int.from_bytes(data[at + 7:at + 9], "big"), int.from_bytes(data[at + 5:at + 7], "big")
+        if kind == 0xDA:                    # the picture itself begins: no size was given
+            return None
+        at += 2 + size
+    return None
 
 
 def licence(name):
@@ -1331,7 +1390,8 @@ def photo_of(issue, photos):
 def piece_monitor(issue, world, photos):
     row = photo_of(issue, photos)
     if row:
-        picture = '<img src="photos/%s" alt="%s" loading="lazy" decoding="async">' % (esc(row["file"]), esc(row.get("shows", "")))
+        picture = '<img src="photos/%s"%s alt="%s" loading="lazy" decoding="async">' % (
+            esc(row["file"]), photos.two_sizes(row, NEEDS_HOME), esc(row.get("shows", "")))
         label, under = "Photo of the Month", '<p class="pv-fp-credit">%s</p>' % credit(row)
     else:
         # An issue without a photo: the slate block stands alone, on the issue's
@@ -1397,8 +1457,8 @@ def piece_monitor_top(issues, world, photos):
             "</div>"])
     row = photo_of(newest, photos)
     if row:
-        picture = '<figure class="pv-mo-photo"><img src="photos/%s" alt="%s" fetchpriority="high" decoding="async"><figcaption>%s</figcaption></figure>' % (
-            esc(row["file"]), esc(row.get("shows", "")), credit(row))
+        picture = '<figure class="pv-mo-photo"><img src="photos/%s"%s alt="%s" fetchpriority="high" decoding="async"><figcaption>%s</figcaption></figure>' % (
+            esc(row["file"]), photos.two_sizes(row, NEEDS_MONITOR), esc(row.get("shows", "")), credit(row))
     else:
         # An issue without a photo: the slate block stands alone, on the issue's
         # own map in white dots, as in the Monitor's band on Home.

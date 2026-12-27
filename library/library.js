@@ -256,8 +256,8 @@
   //   ROWS       every work in short, fetched once the page stands
   //   PARTS      the abstract, citation and BibTeX of 100 works each
   //   ABSTRACTS  every abstract, for the search
-  //   SOURCE     the Library's own list with every citation: for a reader of the
-  //              Workspace in place of ROWS, for the CSV file and Get This, and
+  //   SOURCE     the Library's own list with every citation: for the CSV file,
+  //              Get This and Screen These Works, fetched at their press, and
   //              the way back if ROWS does not come
   //   TEXT       its abstracts and BibTeX entries: for Download BibTeX, and the
   //              way back for the two files above
@@ -1614,7 +1614,9 @@
   // picks, with the view's own address, the words searched, the filters in
   // words, the day, and the Library's own count and date. The list is sent
   // only once the abstracts are here, since a search looks inside them, so
-  // the count sent is the count the reader sees.
+  // the count sent is the count the reader sees. Each work goes with its
+  // citation, and the list of citations is fetched at the press on "Send"
+  // (the speed round, 26 December 2026): no reader carries it before.
   var WS_MARK = "pv-workspace";
   var WS_API = location.hostname === "populiverse.com" ? "https://api.populiverse.com"
     : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : null;
@@ -1744,7 +1746,14 @@
         if (!pick.value) { said.textContent = "Please pick a project."; pick.focus(); return; }
         send.disabled = true;
         said.textContent = "Loading the abstracts first, so that the count is the one you see\u2026";
-        var go = function () { sendView(pick.value, limit, guest, said, function () { send.disabled = false; }); };
+        var done = function () { send.disabled = false; };
+        var go = function () {
+          cites.when(function () {
+            // without the citations the works would go with their titles alone
+            if (cites.state !== "ready") { said.textContent = "The works could not be sent."; done(); return; }
+            sendView(pick.value, limit, guest, said, done);
+          });
+        };
         if (textState === "idle" || textState === "loading") whenText(go); else go();
       });
     });
@@ -2065,15 +2074,17 @@
     });
   }
 
-  // The works: in short for everyone; for a reader of the Workspace the Library's
-  // own list, since "Save", "Note" and "Screen These Works" need every citation
-  // at the press. What does not come has a way back.
+  // The works: in short for every reader, a reader of the Workspace too (the
+  // speed round, 26 December 2026; before it such a reader took the Library's
+  // own list, twice the weight). "Save" and "Note" ask the page for a work's
+  // citation at the press ("pv:keep-card", above), and "Screen These Works"
+  // fetches the citations at its own press. What does not come has a way back.
   var loading = false;
   function load() {
     if (loading) return;
     loading = true;
     var whole = function () { return loadList(SOURCE).then(function () { cites.state = "ready"; textState = TEXT ? "idle" : "none"; }); };
-    (marked() ? whole() : loadRows().then(function () { textState = TEXT ? "idle" : "none"; }, function (err) { complain(err); return whole(); }))
+    loadRows().then(function () { textState = TEXT ? "idle" : "none"; }, function (err) { complain(err); return whole(); })
       .catch(function (err) {
         complain(err);
         // the lists did not come: the complete file still holds everything

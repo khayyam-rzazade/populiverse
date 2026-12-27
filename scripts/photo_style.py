@@ -5,6 +5,7 @@ Claude runs this when a photo is added. It never runs when the site is built,
 and it needs OpenCV and numpy (pip install opencv-python-headless numpy).
 
     python3 scripts/photo_style.py  SOURCE  NAME.jpg  KIND  [setting=value ...]
+    python3 scripts/photo_style.py  small  NAME.jpg
 
   SOURCE     the photo as it was downloaded. It stays outside the repository.
   NAME.jpg   the name of the styled photo. It is written into photos/.
@@ -38,6 +39,16 @@ THE FIVE RULES for a photo (his decision 8):
      it was made with. A photo without a line is not shown.
   5. A photo comes down the same day if anyone objects: delete its line.
 A photo tinted from a file under CC BY-SA is itself under CC BY-SA.
+
+THE SMALL FILE (the speed round of 26 December 2026). A photo wider than 1,000
+pixels gets a second file beside it, NAME-s.jpg, at half the width and half the
+height: each of its pixels is the average of four of the large file. The pages
+offer both, and a browser fetches the small one wherever it is enough (a plain
+screen, many phones) and the large one on a sharp or a large screen
+(scripts/make_front.py, Photos.two_sizes). The small file is made here together
+with the photo. The second line above makes it for a photo that is there
+already. It has no line of its own in photos/photos.csv: it is the same photo.
+scripts/test_photos.js checks that no large photo is without it.
 """
 
 import os
@@ -70,6 +81,7 @@ PERSON = dict(pitch=3.2, dot=0, deepk=.42, lightk=.05, under=.92, clahe=0, gamma
 SCALE = 2       # twice the size on the page, for sharp screens
 QUALITY = 82
 PAPER = "FCFCFB"
+SMALL_FROM = 1000   # a photo wider than this gets its small file
 
 
 def colour(name):
@@ -121,8 +133,32 @@ def styled(photo, code, w, h, pitch, dot, deepk, lightk, under, clahe, gamma, ax
     return np.clip(out, 0, 255).astype(np.uint8)[..., ::-1]
 
 
+def small(name):
+    """Writes photos/NAME-s.jpg, the photo at half its width and height, if the
+    photo is wider than SMALL_FROM pixels. Always made from the photo's own
+    file, so the two never differ in anything but their size."""
+    full = os.path.join(ROOT, "photos", name)
+    photo = cv2.imread(full)
+    if photo is None:
+        sys.exit("photo_style: photos/%s could not be read." % name)
+    high, wide = photo.shape[:2]
+    if wide <= SMALL_FROM:
+        print("photo_style: photos/%s is %d wide and needs no small file." % (name, wide))
+        return
+    if wide % 2 or high % 2:
+        sys.exit("photo_style: photos/%s is %d x %d, which cannot be halved evenly." % (name, wide, high))
+    out = full[:-len(".jpg")] + "-s.jpg"
+    half = cv2.resize(photo, (wide // 2, high // 2), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(out, half, [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
+    print("photo_style: photos/%s, %d x %d, %d KB, the small file of photos/%s." % (
+        os.path.basename(out), wide // 2, high // 2, os.path.getsize(out) // 1024, name))
+
+
 def main(args):
-    if len(args) < 3 or args[2] not in KINDS or not args[1].endswith(".jpg"):
+    if len(args) == 2 and args[0] == "small" and args[1].endswith(".jpg") and not args[1].endswith("-s.jpg"):
+        small(os.path.basename(args[1]))
+        return
+    if len(args) < 3 or args[2] not in KINDS or not args[1].endswith(".jpg") or args[1].endswith("-s.jpg"):
         sys.exit(__doc__)
     source, name, kind = args[0], os.path.basename(args[1]), args[2]
     photo = cv2.imread(source)
@@ -142,6 +178,7 @@ def main(args):
     cv2.imwrite(out, styled(photo, colour(shade), w, h, **settings), [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
     print("photo_style: photos/%s, %d x %d, %d KB, made with \"%s\"." % (
         name, w * SCALE, h * SCALE, os.path.getsize(out) // 1024, " ".join([kind] + own)))
+    small(name)
     print("photo_style: now give it its line in photos/photos.csv, or the pages will not show it.")
 
 

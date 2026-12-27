@@ -102,6 +102,11 @@ ROUND_WORKS, ROUND_NEAR, ROUND_SHOWN = 20, 3, 42   # a round: works on its day, 
 MAP_STEPS = (10, 50, 200)       # works from which a country is darker on the map
 MOST_COUNTRIES = 10     # countries beside the map
 PHOTO = "reading-room.jpg"
+# How wide the photo is needed on the page, as measured (make_front.py says how,
+# at NEEDS_HOME): beside the two panels on a wide screen, where it grows with
+# them and is cut at its sides; half the window on a tablet; nearly all of it on
+# a phone. A browser then takes the photo's small file where that is enough.
+PHOTO_NEEDS = "(min-width: 1366px) max(52.5vw, 740px), (min-width: 992px) 830px, (min-width: 768px) 51vw, 92vw"
 
 KEYS = ("approach", "topic", "region", "country", "method")     # the kinds of tags a row shows, in this order
 SHORT = {"approach": "Approach", "topic": "Topic", "region": "Region", "country": "Country", "method": "Method"}
@@ -746,11 +751,12 @@ def piece_ways(lib):
 def piece_photo():
     """The reading room, in the house style, with its credit. A photo that has no
     line in photos/photos.csv is not shown, and nothing looks missing."""
-    row = front.Photos().get(PHOTO, "the Library's page")
+    photos = front.Photos()
+    row = photos.get(PHOTO, "the Library's page")
     if not row:
         return ""
-    return ('<figure class="pv-lf-photo"><img src="photos/%s" width="1520" height="880" alt="%s" loading="lazy" decoding="async">'
-            '<figcaption>%s</figcaption></figure>' % (PHOTO, esc(row.get("shows", "")), front.credit(row)))
+    return ('<figure class="pv-lf-photo"><img src="photos/%s"%s width="1520" height="880" alt="%s" loading="lazy" decoding="async">'
+            '<figcaption>%s</figcaption></figure>' % (PHOTO, photos.two_sizes(row, PHOTO_NEEDS), esc(row.get("shows", "")), front.credit(row)))
 
 
 # ---------------------------------------------------------------- the pieces: the list
