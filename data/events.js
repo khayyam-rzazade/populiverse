@@ -48,7 +48,7 @@
     prepare();
     build();
   }).catch(function () {
-    host.innerHTML = "";
+    PV.first(host);
     host.appendChild(el("p", { class: "pv-lib-nomatch", text: "The dataset could not be loaded. The whole file stands under “The Whole Dataset” below." }));
   });
 
@@ -130,7 +130,7 @@
     if (["time", "kinds", "table"].indexOf(S.view) < 0) S.view = DEF.view;
     if (["new", "old", "type", "country"].indexOf(S.sort) < 0) S.sort = DEF.sort;
     if (!/^\d+$/.test(S.period)) S.period = "";
-    host.innerHTML = "";
+    var back = PV.first(host, S);
 
     ui.stats = el("div");
     host.appendChild(ui.stats);
@@ -189,6 +189,7 @@
     ui.view = el("div", { class: "pv-wc-view" });
     host.appendChild(ui.view);
     run();
+    back();
 
     var timer = null;
     window.addEventListener("resize", function () {

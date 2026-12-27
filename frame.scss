@@ -208,6 +208,74 @@ body.nav-fixed {
   }
 }
 
+// The foot's room, for the same reason. On a page shorter than the window the
+// foot stands at the window's end: Quarto gives the page's middle the height
+// that is left. Its own style sheet reckons 132 pixels for the masthead and the
+// foot together, and its script then writes the true number, so the foot jumped
+// up into the window (0.038 on "Page not found" and the Newsletter page). The
+// numbers here are those its script writes, and the widths those at which the
+// words of the foot take a line more or less. If the masthead or the foot is
+// changed, change them too. The Workspace's pages keep Quarto's own room: they
+// open with one line and grow when the server has answered, so there the foot
+// would stand in the window first and then be pushed out. (The speed round 2,
+// 27 December 2026.)
+body.nav-fixed:not(.pv-ws) .quarto-container {
+  min-height: calc(100vh - 524px);
+}
+
+@media (min-width: 692px) {
+  body.nav-fixed:not(.pv-ws) .quarto-container {
+    min-height: calc(100vh - 436px);
+  }
+}
+
+@media (min-width: 992px) {
+  body.nav-fixed:not(.pv-ws) .quarto-container {
+    min-height: calc(100vh - 471px);
+  }
+}
+
+@media (min-width: 1126px) {
+  body.nav-fixed:not(.pv-ws) .quarto-container {
+    min-height: calc(100vh - 411px);
+  }
+}
+
+// Measured by Fable's check of the same day, at every width from 320 to 2560:
+// the four numbers above are the script's from 371 pixels on, but for 687 to 691.
+// Narrower, the foot takes a line or two more, and nothing moves: such a page is
+// longer than the window. WHEN THE INTERVIEWS SECTION OPENS the foot holds one
+// link more, and the numbers have to be measured again (foot.py, in the project's
+// claude/site-speed-round-2-fable-check-tests.py): the foot is then 409 pixels
+// tall from 688 to 847 (480 in place of 524 and of 436) and stays 301 pixels tall
+// up to 1279 (1280 in place of 1126). Until that is done the foot of the four
+// short pages moves a little at those widths (0.013 to 0.019; before this round
+// 0.038 on a computer).
+
+// ---- a heading reached by a link
+//
+// Quarto's script keeps room over the part of a page that a link points at, as
+// high as the masthead, for a masthead that stays in the window. Ours scrolls
+// away with the page (edition.scss, "#quarto-header"), so that room is not
+// wanted. It did no harm while the foot's room was wrong at first: the browser
+// had put the heading at the top before the script made the room, and did not
+// move it again. With the foot's room right from the start Chrome and Firefox
+// did follow the script, and a heading reached from another page came to stand
+// 100 to 214 pixels under the top of the window, or at its very edge, on every
+// page of the site. So the room is taken out, and each part keeps one line of
+// air over its heading: it stands 16 pixels under the top, as it did, in every
+// browser. The page marks of an issue (section.pv-page-here, edition.scss) draw
+// something of their own in that place and are left alone. :where() gives the
+// second rule no weight, so that a page's own rule for its parts still decides.
+// (Fable's check of the speed round 2, 27 December 2026.)
+section:target:not(.pv-page-here)::before {
+  content: none !important;
+}
+
+:where(main.content section[id]) {
+  scroll-margin-top: 1rem;
+}
+
 // ---- the icons, without the icon font (the speed round, 26 December 2026)
 //
 // Quarto draws its few icons with a font of 176 KB, which every page fetched

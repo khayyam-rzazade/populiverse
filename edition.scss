@@ -2995,6 +2995,82 @@ $pv-s1: #B9C4C8;
   height: 9px;
 }
 
+// ---- the first view, which stands in the built page (the speed round 2, 27
+// December 2026)
+//
+// The pages a script draws used to arrive with one line, "Loading…", and all
+// under it jumped down when the script had read its files. Now
+// scripts/make_first.py writes their first view into the page, and the script
+// puts its own in that place a moment later. While it waits, the page's host
+// carries aria-busy.
+
+.pv-wc[aria-busy="true"],
+.pv-ip[aria-busy="true"] {
+  position: relative;
+  cursor: progress;
+}
+
+// Where the cards, the table or the chart will stand: the line "Loading…", and
+// so much room that no text under it is in the window before they are drawn.
+// The chart of Events in Monitor is as tall as here (data/events.js: 280 pixels
+// and the line under it).
+.pv-first-room {
+  min-height: 100vh;
+}
+
+.pv-first-room.is-chart {
+  min-height: 20.5rem;
+}
+
+// The globe of the two maps, in the room of the map: half as tall as wide, and
+// never narrower than 320 pixels, as their scripts draw it
+.pv-first-map {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > svg {
+    width: 100%;
+    min-width: 320px;
+    height: auto;
+  }
+
+  > .pv-lib-loading {
+    place-self: center;
+    margin: 0;
+  }
+}
+
+// The row of tools holds only things to press, and the two buttons of keep.js
+// are its own: both are unseen until they can answer, and hold their room.
+.pv-first-off,
+.pv-keep[data-keep-static] {
+  visibility: hidden;
+}
+
+// The address asks for something, a filter or a year: the first view of the
+// built page is that of the plain page, so it holds its room and is not shown.
+.pv-asked [aria-busy="true"] > [data-first] {
+  visibility: hidden;
+}
+
+.pv-asked [aria-busy="true"]::before {
+  content: attr(data-wait);
+  position: absolute;
+  color: $pv-muted;
+  font-style: italic;
+}
+
+// Without scripts nothing here could answer, and nothing would come.
+html:not(.pv-js) :is([aria-busy="true"] > [data-first], .pv-first-js, .pv-first-off) {
+  display: none;
+}
+
+// (A heading reached by a link keeps one line of air over it, on every page and
+// at every width: frame.scss, "a heading reached by a link".)
+
 // The list of those links, under the table and under the map
 .pv-links {
   margin-top: 2.5rem;
@@ -6336,9 +6412,17 @@ a.pv-cite,
   border: 1px solid $pv-hairline;
 }
 
-// The button that pauses the film, close under it and small.
+// The button that pauses the film, close under it and small. It comes when the
+// film plays; until then it is unseen and holds its room (the speed round 2).
 .pv-guide-film-tools {
   margin: 0.25rem 0 0;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .pv-guide-film-tools[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
 }
 
 // A reader who turns less motion on after the page has opened keeps the still.

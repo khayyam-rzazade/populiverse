@@ -44,7 +44,7 @@
     start();
   })
     .catch(function () {
-      app.innerHTML = "";
+      PV.first(app);
       app.appendChild(el("div", { class: "pv-lib-message" }, [el("p", { text: "The data could not be loaded. Please try again later." })]));
     });
 
@@ -61,8 +61,10 @@
     ROWS.forEach(prepare);
     var st = PV.state.get();
     Object.keys(S).forEach(function (k) { if (st[k] !== undefined) S[k] = st[k]; });
+    var back = PV.first(app, S);
     build();
     run();
+    back();
     var h = decodeURIComponent((window.location.hash || "").slice(1));
     if (h && BY[h]) openRow(BY[h]);
     window.addEventListener("hashchange", function () {
@@ -183,7 +185,6 @@
   // ============================================================ the page
 
   function build() {
-    app.innerHTML = "";
     // The numbers at the top, each a filter
     var nPop = ROWS.filter(function (r) { return r.pop; }).length;
     var nAgree = ROWS.filter(function (r) { return r.m === "agree"; }).length;

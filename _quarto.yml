@@ -10,11 +10,14 @@ project:
     # The Workspace's server is code for Cloudflare, not pages of the site.
     - "!server/"
   # Before every render: writes the actor and country pages from the Monitor's
-  # tags. See scripts/make_pages.py. Then the drawings and the bands of the
-  # front pages, from the same files. See scripts/make_front.py. Then the
+  # tags. See scripts/make_pages.py. Then the first view of the pages that a
+  # script draws (the lists of Data, each actor and country), so that they do
+  # not arrive empty and jump. See scripts/make_first.py. Then the drawings and
+  # the bands of the front pages, from the same files. See scripts/make_front.py. Then the
   # Library's front page and its light files. See scripts/make_library.py.
   pre-render:
     - python3 scripts/make_pages.py
+    - python3 scripts/make_first.py
     - python3 scripts/make_front.py
     - python3 scripts/make_library.py
   # After every render: tidies sitemap.xml (the hidden pages out, every front page

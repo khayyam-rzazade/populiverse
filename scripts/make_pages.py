@@ -311,6 +311,7 @@ def page(title, description, body, wide=False, pagetitle="", description_meta=""
         ["description-meta: " + yaml_text(description_meta)] if description_meta else []) + [
         "google-scholar: false",
         "citation: false",
+    ] + (["shortcodes:", "  - ../front.lua"] if any(line.startswith("{{< front ") for line in body) else []) + [
         "toc: true" if parts else "toc: false",
     ] + (["page-layout: full"] if wide else []) + [
         "body-classes: " + " ".join((["pv-data"] if wide else []) + (["fullcontent", "pv-list-wide"] if parts else [])
@@ -357,14 +358,10 @@ def remove_old(folder, written):
 def app(kind, key="", world=False):
     """The box that data/monitor-pages.js fills: on a list, the cards with search,
     filters and views; on one actor's or one country's page, the datasets, the
-    items over time and the tools. Without JavaScript the plain page stays."""
-    out = ["```{=html}"]
-    if key:
-        out += ['<div class="pv-ma-one" data-%s="%s" data-monitor="../data/monitor.json"></div>' % (kind, key)]
-    else:
-        out += ['<div id="ma-app" class="pv-wc pv-ma" data-kind="%s" data-monitor="../data/monitor.json"%s>' % (
-            kind, ' data-map="../data/world.json"' if world else ""),
-            '  <p class="pv-lib-loading">Loading…</p>', "</div>"]
+    items over time and the tools. Its first view is written into _front/ by
+    scripts/make_first.py, which runs after this script, and front.lua puts it
+    here. Without JavaScript the plain page stays."""
+    out = ["{{< front first-%s >}}" % (kind + "-" + key if key else kind), "", "```{=html}"]
     if world:
         out += ['<script src="../data/vendor/d3.min.js" defer></script>',
                 '<script src="../data/vendor/topojson-client.min.js" defer></script>']

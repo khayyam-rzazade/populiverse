@@ -11,6 +11,10 @@ page-layout: full
 body-classes: pv-data pv-sec-data
 google-scholar: false
 citation: false
+# The first view of this page is written at every build by scripts/make_first.py
+# and stands in the page as one line, "front first-who-counts". See front.lua.
+shortcodes:
+  - ../front.lua
 # The files the page needs next to it on the site. who-counts.json and
 # sources.txt are written by scripts/make_data.py (run by hand when a dataset
 # comes out in a new version); monitor.json is written at every build by
@@ -37,15 +41,9 @@ Researchers do not always agree on who is populist. Here four datasets speak sid
 Search for a party, a leader or a country. Click a name to see everything the datasets hold on it.
 :::
 
+{{< front first-who-counts >}}
+
 ```{=html}
-<div id="wc-app" class="pv-wc" data-source="who-counts.json" data-monitor="monitor.json" data-links="library-links.json">
-  <p class="pv-lib-loading">Loading the datasets…</p>
-  <noscript>
-    <div class="pv-lib-message">
-      <p>This page needs JavaScript. The data are also in <a href="who-counts.json">one file</a>, with <a href="sources.txt">their sources and licences</a>.</p>
-    </div>
-  </noscript>
-</div>
 <script src="vendor/d3.min.js" defer></script>
 <script src="pv-data.js" defer></script>
 <script src="pv-get.js" defer></script>

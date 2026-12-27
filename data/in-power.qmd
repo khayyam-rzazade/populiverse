@@ -10,6 +10,10 @@ page-layout: full
 body-classes: pv-data pv-sec-data
 google-scholar: false
 citation: false
+# The first view of this page is written at every build by scripts/make_first.py
+# and stands in the page as one line, "front first-in-power". See front.lua.
+shortcodes:
+  - ../front.lua
 # in-power.json and sources.txt are written by scripts/make_data.py; monitor.json
 # at every build by scripts/make_pages.py. links.csv is the checked list of the
 # links that PopuliVerse made itself. The map is world.json, from Natural
@@ -36,15 +40,9 @@ Where do populists govern, and since when? The map follows them from 1990 to tod
 Move through the years, or press Play. Click a country, or choose it from the list, to see its governments and leaders.
 :::
 
+{{< front first-in-power >}}
+
 ```{=html}
-<div id="ip-app" class="pv-ip" data-source="in-power.json" data-monitor="monitor.json" data-map="world.json">
-  <p class="pv-lib-loading">Loading the map…</p>
-  <noscript>
-    <div class="pv-lib-message">
-      <p>This page needs JavaScript. The data are also in <a href="in-power.json">one file</a>, with <a href="sources.txt">their sources and licences</a>.</p>
-    </div>
-  </noscript>
-</div>
 <script src="vendor/d3.min.js" defer></script>
 <script src="vendor/topojson-client.min.js" defer></script>
 <script src="pv-data.js" defer></script>

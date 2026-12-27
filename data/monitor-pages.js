@@ -4,6 +4,9 @@
    classes each, who holds power today and what the datasets say, in short), the
    items with their dates and types, and the countries. Every verdict shown is
    the dataset's own. Without JavaScript the plain pages stay as they are.
+   The first view of each page stands in the built page, written by
+   scripts/make_first.py with the same words and marks; if something at the top
+   of a page changes here, it changes there too.
 
    On the two lists the cards come 20 at a time, with a button for the next 20,
    and a period filter stands first, "Last 12 months", counted back from the
@@ -55,7 +58,7 @@
     if (host) (host.getAttribute("data-kind") === "countries" ? countries : actors)();
     Array.prototype.forEach.call(ones, one);
   }).catch(function () {
-    if (host) { host.innerHTML = ""; host.appendChild(el("p", { class: "pv-lib-nomatch", text: "The cards could not be loaded. The full list is below." })); }
+    if (host) { PV.first(host); host.appendChild(el("p", { class: "pv-lib-nomatch", text: "The cards could not be loaded. The full list is below." })); }
   });
 
   // ============================================================ the data
@@ -301,10 +304,14 @@
   function Controls(defaults, onChange) {
     var S = Object.assign({}, defaults), st = PV.state.get(), f = {};
     Object.keys(S).forEach(function (k) { if (st[k] !== undefined) S[k] = st[k]; });
+    // The first view of the built page goes out, with what was typed into its
+    // search box kept; back() puts the cursor into the new box (pv-data.js)
+    var back = PV.first(host, S);
     var q = el("input", { type: "search", id: "ma-q", autocomplete: "off", value: S.q });
     q.addEventListener("input", function () { S.q = q.value; onChange(); });
     return {
       S: S,
+      back: back,
       search: function (placeholder) {
         q.setAttribute("placeholder", placeholder);
         return el("div", { class: "pv-wc-search" }, [el("label", { for: "ma-q", class: "pv-wc-label", text: "Search" }), q]);
@@ -347,7 +354,6 @@
     var C = Controls({ q: "", period: "12", kind: "", region: "", country: "", power: "", src: "", fam: "", sort: "items", view: "cards" }, run), S = C.S;
     var srcs = {}, lands = {}, regs = {};
     ACTORS.forEach(function (a) { srcs[a.src] = 1; lands[a.iso] = a.c; if (a.reg) regs[a.reg] = 1; });
-    host.innerHTML = "";
     ui.stats = el("div");
     host.appendChild(ui.stats);
     host.appendChild(C.search("An actor or a country"));
@@ -388,6 +394,7 @@
     ui.view = el("div", { class: "pv-wc-view" });
     host.appendChild(ui.view);
     run();
+    C.back();
 
     function stats() {
       ui.stats.innerHTML = "";
@@ -600,7 +607,6 @@
     var C = Controls({ q: "", period: "12", region: "", power: "", fam: "", sort: "items", map: "items" }, run), S = C.S;
     var regs = {};
     PLACES.forEach(function (c) { if (c.reg) regs[c.reg] = 1; });
-    host.innerHTML = "";
     ui.stats = el("div");
     host.appendChild(ui.stats);
     ui.modes = el("div", { class: "pv-ma-modes" }, [["items", "Monitor items"], ["power", "Actors in power today"]].map(function (m) {
@@ -637,6 +643,7 @@
     ui.view = el("div", { class: "pv-wc-view" });
     host.appendChild(ui.view);
     run();
+    C.back();
     if (WORLD) window.addEventListener("resize", function () { drawMap(); });
 
     function stats() {
@@ -833,8 +840,12 @@
     var kids = [];
     // "Save" and "Note" under the name: to save an actor or a country is to
     // follow it (master plan, section 18, stage 2, batch 2). keep.js reads
-    // these marks and draws the two buttons here.
-    var keep = el("p", { class: "pv-keep-row" });
+    // these marks and draws the two buttons here. The row stands in the built
+    // page already, with the same marks, so it stays as it is, with the buttons
+    // and with a note a reader may be writing under it. The other parts of the
+    // built page are taken out, and those drawn here take their place.
+    var keep = box.querySelector(".pv-keep-row") || el("p", { class: "pv-keep-row" });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-first]"), function (n) { n.parentNode.removeChild(n); });
     keep.setAttribute("data-keep-kind", a ? "actor" : "country");
     keep.setAttribute("data-keep-ref", a ? a.id : c.iso);
     keep.setAttribute("data-keep-title", name);
@@ -846,7 +857,7 @@
     } else {
       keep.setAttribute("data-keep-country", c.iso);
     }
-    kids.push(keep);
+    if (!keep.parentNode) kids.push(keep);
     if (a) kids.push(el("section", {}, [el("h2", { text: "In the Datasets" }), a.bl ? el("p", {}, [PV.pill("On the list as a borderline case", "is-out")]) : null, datasets(a, true)]));
     else if (c.actors.length) kids.push(el("section", {}, [el("h2", { text: "Actors Followed Here" }), el("div", { class: "pv-ma-grid" }, c.actors.map(function (x) {
       return el("article", { class: "pv-ma-card" }, [el("div", { class: "pv-ma-row" }, [label(x.kind === "leader" ? "Leader" : "Party"), powerPill(x.power)]),

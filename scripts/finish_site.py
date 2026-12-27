@@ -122,6 +122,15 @@
    anything else. The sheet itself stays where it stands, and nothing changes
    in what it does.
 
+13. "Save" and "Note" have their room from the start (the speed round 2, 27
+   December 2026). Under each item of the Monitor keep.js draws two buttons
+   when the page has been read, and at some widths the line under the item then
+   took one line more. Now two buttons that look the same stand there unseen
+   (edition.scss hides them), and keep.js puts its own in their place. The
+   Library's rows have them from make_library.py, an actor's and a country's
+   page from make_first.py. They are written here, and not by the template of
+   an issue, so that the site's search never reads the two words.
+
 Nothing else in _site is touched. If a file is missing the script says so and
 lets the build carry on: none of these changes is worth failing a deploy over.
 """
@@ -576,6 +585,41 @@ def near_photos():
           % (photos, pages))
 
 
+# ---- "Save" and "Note" have their room from the start (point 13)
+
+# The line under a Monitor item, up to its end: "Report an Error" is its last
+# part (_templates/issue.lua, item_tags).
+ITEM_LINE = re.compile(r'(<div class="pv-item-tags"[^>]*?\sdata-keep-kind="item".*?<details class="pv-item-report">.*?</details>\s*)(</div>)', re.S)
+# As keep.js draws them (make_library.py and make_first.py write the same)
+KEEP_ROOM = ('<span class="pv-keep" data-keep-static="" aria-hidden="true"><button type="button" class="pv-keep-b">Save</button>'
+             '<span class="pv-keep-dot">\u00b7</span><button type="button" class="pv-keep-b">Note</button></span>')
+
+
+def keep_room():
+    """Gives every item of the Monitor the room of its two buttons (point 13)."""
+    root = os.path.abspath(OUT)
+    pages = items = marked = 0
+    for folder, _dirs, files in os.walk(root):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            page = os.path.join(folder, name)
+            with open(page, encoding="utf-8") as f:
+                html = f.read()
+            if 'data-keep-kind="item"' not in html or "data-keep-static" in html:
+                continue
+            marked += html.count('data-keep-kind="item"')
+            new, n = ITEM_LINE.subn(lambda m: m.group(1) + KEEP_ROOM + m.group(2), html)
+            if n:
+                with open(page, "w", encoding="utf-8") as f:
+                    f.write(new)
+                pages += 1
+                items += n
+    print("finish_site: %d items of the Monitor in %d issue(s) hold the room of Save and Note." % (items, pages))
+    if items != marked:
+        print("finish_site: NOTE %d item(s) were left without it: the line under an item has changed (ITEM_LINE)." % (marked - items))
+
+
 # ---- the main style sheet is asked for first (point 12)
 
 # Quarto's own line for its main style sheet, and the first line of a head.
@@ -814,6 +858,10 @@ if __name__ == "__main__":
         near_photos()
     except Exception as err:  # a build is not worth failing over this
         print("finish_site: the two sizes of the photos could not be given their way (%s)." % err)
+    try:
+        keep_room()
+    except Exception as err:  # a build is not worth failing over this
+        print("finish_site: Save and Note could not be given their room (%s)." % err)
     try:
         sheet_first()
     except Exception as err:  # a build is not worth failing over this

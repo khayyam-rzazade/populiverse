@@ -3,6 +3,7 @@
    D3, which is kept in this folder (vendor/), as is the map.
 
    PVData.el        builds a piece of the page
+   PVData.first     takes the first view of the built page out, for the script's own
    PVData.state     reads and writes the address, so every view has a link
    PVData.panel     the side panel that opens on a click
    PVData.tip       the small box on hover
@@ -85,6 +86,29 @@
     return from + " to " + to;
   };
 
+  // The first view of a page stands in the built page (scripts/make_first.py),
+  // so that the page does not arrive empty and jump. The script of the page
+  // calls this when its data are here: it takes that view out, and the script
+  // puts its own in the same place, before the browser shows the page again.
+  // Only the search box could be used until then. What a reader has typed
+  // there goes into S, the page's state, unless the address says something
+  // else. The function given back is called when the new search box stands, and
+  // puts the cursor where it was.
+  PV.first = function (host, S) {
+    var box = host.querySelector('input[type="search"]');
+    var there = !!box && document.activeElement === box, a = 0, z = 0;
+    if (there) { a = box.selectionStart; z = box.selectionEnd; }
+    if (box && box.value && S && !S.q) S.q = box.value;
+    host.innerHTML = "";
+    host.removeAttribute("aria-busy");
+    return function () {
+      var now = there && host.querySelector('input[type="search"]');
+      if (!now) return;
+      now.focus({ preventScroll: true });
+      try { now.setSelectionRange(a, z); } catch (e) { /* a browser that does not allow it */ }
+    };
+  };
+
   PV.load = function (url) {
     return fetch(url, { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error(url + " " + r.status);
@@ -110,16 +134,24 @@
 
   // ------------------------------------------------------------ the address
 
+  // The word a reader searches for stands in the address as "search", as in the
+  // Library, and not as "q", its name in the pages' scripts. "q" is taken: the
+  // site's own search uses it for the words it marks on a page, and its script
+  // takes "q" out of every address as the page opens. So a link to a view with
+  // a word in the search box, and a reload, lost the word (found and mended in
+  // the speed round 2, 27 December 2026).
+  function inAddress(k) { return k === "q" ? "search" : k; }
+
   PV.state = {
     get: function () {
       var p = new URLSearchParams(window.location.search), o = {};
-      p.forEach(function (v, k) { o[k] = v; });
+      p.forEach(function (v, k) { o[k === "search" ? "q" : k] = v; });
       return o;
     },
     set: function (o, keepHash) {
       var p = new URLSearchParams();
       Object.keys(o).forEach(function (k) {
-        if (o[k] !== "" && o[k] !== null && o[k] !== undefined && o[k] !== false) p.set(k, o[k]);
+        if (o[k] !== "" && o[k] !== null && o[k] !== undefined && o[k] !== false) p.set(inAddress(k), o[k]);
       });
       var q = p.toString();
       var url = window.location.pathname + (q ? "?" + q : "") + (keepHash === false ? "" : window.location.hash);
@@ -195,7 +227,7 @@
     var page = (window.location.pathname.split("/").pop() || "index").replace(/\.html$/, "");
     tools.setAttribute("data-keep-kind", "chart");
     tools.setAttribute("data-keep-ref", page + "#" + name);
-    tools.setAttribute("data-keep-query", (counts || []).join(","));
+    tools.setAttribute("data-keep-query", (counts || []).map(inAddress).join(","));
     tools.setAttribute("data-keep-title", title);
     // The reference of the chart is this page's own "How to cite" line, so that
     // a draft in Write cites it exactly as the page does (batch 3).
@@ -205,7 +237,7 @@
   };
 
   PV.keepCounts = function (tools, counts) {
-    if (tools) tools.setAttribute("data-keep-query", (counts || []).join(","));
+    if (tools) tools.setAttribute("data-keep-query", (counts || []).map(inAddress).join(","));
     return tools;
   };
 

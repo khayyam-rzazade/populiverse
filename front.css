@@ -374,6 +374,16 @@ body.pv-full.pv-home #title-block-header.quarto-title-block.default .description
   pointer-events: auto;
 }
 
+/* "Play" and the years are shown by front.js. Until then, where scripts are on,
+   they are unseen and hold their room, so that the year does not jump up (the
+   speed round 2, 27 December 2026). */
+@media (scripting: enabled) {
+  .pv-fp-bar[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
+}
+
 .pv-fp-year {
   width: fit-content;
 }

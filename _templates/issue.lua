@@ -1339,6 +1339,8 @@ main.content .pv-listen-label { margin: 0 0 0.5rem; font-size: 0.8125rem; letter
 .pv-listen-len { color: #4A4A4A; font-size: 0.875rem; }
 .pv-listen audio { display: block; width: 100%; height: 2.5rem; }
 .pv-listen-parts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin: 0.15rem 0 0; padding: 0; list-style: none; }
+/* the buttons of the parts are shown by a script a moment later: until then they are unseen and hold their room */
+@media (scripting: enabled) { .pv-listen-parts[hidden] { display: flex !important; visibility: hidden; } }
 main.content .pv-listen-parts li { margin: 0; }
 .pv-listen-parts button { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0.2rem 0.7rem; background: #FCFCFB; border: 1px solid #D9D9D6; border-radius: 0; color: #111111; font: inherit; font-size: 0.8125rem; line-height: 1.3; text-align: left; cursor: pointer; }
 .pv-listen-parts button:hover { border-color: #111111; }

@@ -639,7 +639,8 @@ if (fs.existsSync(path.join(LIB, "library-list.json")) && fs.existsSync(path.joi
       /var search = librarySearch\(r\);\s*if \(!EMPTY \|\| !EMPTY\[search\]\) \{\s*kids\.push\(el\("p", \{\}, \[el\("a", \{ href: "\.\.\/library\/(?:index\.html)?\?search=" \+ encodeURIComponent\(search\)/, wcPage],
     ["who-counts.js reads the file, and without it draws every link",
       /PV\.load\(app\.getAttribute\("data-links"\)\)\.catch\(function \(\) \{ return null; \}\)/, wcPage],
-    ["who-counts.qmd names the file", /data-links="library-links\.json"/, wcQmd],
+    // the page's box is written by make_first.py since 27 December 2026
+    ["the page's first view (make_first.py) names the file", /data-links="library-links\.json"/, fs.readFileSync(path.join(ROOT, "scripts", "make_first.py"), "utf8")],
     ["who-counts.qmd carries the file into the site", /\n  - library-links\.json\n/, wcQmd],
     ["make_pages.py runs make_links.py before every build",
       /runpy\.run_path\(os\.path\.join\(ROOT, "scripts", "make_links\.py"\), run_name="__main__"\)[\s\S]*\n    library_links\(\)\n    names\(\)\n/, pages],

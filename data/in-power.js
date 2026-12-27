@@ -51,7 +51,7 @@
     PV.load(app.getAttribute("data-map"))
   ]).then(function (res) { P = res[0]; MON = res[1]; WORLD = res[2]; start(); })
     .catch(function () {
-      app.innerHTML = "";
+      PV.first(app);
       app.appendChild(el("div", { class: "pv-lib-message" }, [el("p", { text: "The data could not be loaded. Please try again later." })]));
     });
 
@@ -244,7 +244,7 @@
   // ============================================================ the page
 
   function build() {
-    app.innerHTML = "";
+    PV.first(app);
     // Controls
     var lens = el("select", { id: "ip-lens" });
     Object.keys(LENSES).forEach(function (k) { lens.appendChild(el("option", { value: k, text: LENSES[k] })); });
