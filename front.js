@@ -620,16 +620,12 @@
         put(a);
       }
 
-      // The box is as high as its longest item needs, so that nothing on the
-      // page moves while the mouse goes from dot to dot.
-      function measure() {
-        if (!box || !links.length || narrow.matches) return;
-        var on = table.querySelector("li a.is-on") || links[0], most = 0;
-        box.style.minHeight = "";
-        links.forEach(function (a) { put(a); most = Math.max(most, box.offsetHeight); });
-        put(on);
-        box.style.minHeight = most + "px";
-      }
+      // The box has one height for every item, so that nothing on the page moves
+      // while the mouse goes from dot to dot. The style sheet gives it (front.css,
+      // ".pv-fp-reading": two lines of words). Until 27 December 2026 this script
+      // put every item of every month into the box, one after the other, to find the
+      // highest: the browser worked out the whole page 200 times as it opened, and
+      // the page stood still for seconds on an older computer.
 
       links.forEach(function (a) {
         a.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch" && !narrow.matches) read(a); });
@@ -643,7 +639,6 @@
         });
       });
       if (links.length) read(links[0]);
-      steady(measure);
 
       // Narrower than 992 pixels: a region opens into the list of its items
       function names() {

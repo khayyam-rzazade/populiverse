@@ -79,7 +79,13 @@ KINDS = {
 PLACE = dict(pitch=3.2, dot=.5, deepk=.78, lightk=.06, under=.5, clahe=2.2, gamma=1.0, ax=.5, ay=.5, zoom=1.0)
 PERSON = dict(pitch=3.2, dot=0, deepk=.42, lightk=.05, under=.92, clahe=0, gamma=.9, ax=.5, ay=.2, zoom=1.0)
 SCALE = 2       # twice the size on the page, for sharp screens
-QUALITY = 82
+# How a photo is stored (JPEG): the quality of its light and dark, and of its colour.
+# The screen of dots is what makes a place heavy. Stored with less care for the dots
+# and all care for the colour it weighs a little over half as much and looks the same;
+# with less care for the colour too, patches of blue and red come into the sky
+# (27 December 2026, claude/monitor-front-light-section18.md). A portrait has no
+# dots and stays at 82.
+QUALITY = {"place": (58, 85), "person": (82, 82)}
 PAPER = "FCFCFB"
 SMALL_FROM = 1000   # a photo wider than this gets its small file
 
@@ -133,7 +139,15 @@ def styled(photo, code, w, h, pitch, dot, deepk, lightk, under, clahe, gamma, ax
     return np.clip(out, 0, 255).astype(np.uint8)[..., ::-1]
 
 
-def small(name):
+def store(name, photo, what):
+    """Writes a photo as a JPEG file: light first in rough, then finer ("progressive"),
+    so that on a slow line the whole picture stands early."""
+    light, tint = QUALITY[what]
+    cv2.imwrite(name, photo, [cv2.IMWRITE_JPEG_LUMA_QUALITY, light, cv2.IMWRITE_JPEG_CHROMA_QUALITY, tint,
+                              cv2.IMWRITE_JPEG_PROGRESSIVE, 1, cv2.IMWRITE_JPEG_OPTIMIZE, 1])
+
+
+def small(name, what="place"):
     """Writes photos/NAME-s.jpg, the photo at half its width and height, if the
     photo is wider than SMALL_FROM pixels. Always made from the photo's own
     file, so the two never differ in anything but their size."""
@@ -149,7 +163,7 @@ def small(name):
         sys.exit("photo_style: photos/%s is %d x %d, which cannot be halved evenly." % (name, wide, high))
     out = full[:-len(".jpg")] + "-s.jpg"
     half = cv2.resize(photo, (wide // 2, high // 2), interpolation=cv2.INTER_AREA)
-    cv2.imwrite(out, half, [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
+    store(out, half, what)
     print("photo_style: photos/%s, %d x %d, %d KB, the small file of photos/%s." % (
         os.path.basename(out), wide // 2, high // 2, os.path.getsize(out) // 1024, name))
 
@@ -175,10 +189,10 @@ def main(args):
         own.append(a)
     out = os.path.join(ROOT, "photos", name)
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    cv2.imwrite(out, styled(photo, colour(shade), w, h, **settings), [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
+    store(out, styled(photo, colour(shade), w, h, **settings), what)
     print("photo_style: photos/%s, %d x %d, %d KB, made with \"%s\"." % (
         name, w * SCALE, h * SCALE, os.path.getsize(out) // 1024, " ".join([kind] + own)))
-    small(name)
+    small(name, what)
     print("photo_style: now give it its line in photos/photos.csv, or the pages will not show it.")
 
 

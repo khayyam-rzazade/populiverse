@@ -1761,9 +1761,11 @@ body.pv-full main.content .pv-fp-right > h2 {
   outline-offset: 6px;
 }
 
+/* One height for every item: the line of facts and two lines of words. Nothing on
+   the page moves while the mouse goes from dot to dot, and no script has to measure. */
 .pv-fp-reading {
   margin-top: .875rem;
-  min-height: 6.125rem;
+  min-height: 5.75rem;
   padding: .75rem 1rem;
   background: #FFFFFF;
   border-left: 4px solid var(--reg);
@@ -1774,20 +1776,37 @@ body.pv-full main.content .pv-fp-right > h2 {
   font-size: .6875rem;
   letter-spacing: .12em;
   line-height: 1.55;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-/* four lines at most, then three dots: the item itself holds the whole text */
+/* two lines at most, then three dots: the item itself holds the whole text */
 .pv-fp-reading .is-title {
   display: -webkit-box;
   overflow: hidden;
-  max-width: 46rem;
+  max-width: 60rem;
   margin-top: .375rem;
   font-size: 1rem;
   line-height: 1.4;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* on Home the box is about half as wide: three lines of words */
+.pv-fp-monitor .pv-fp-reading {
+  min-height: 7.15rem;
+}
+
+.pv-fp-monitor .pv-fp-reading .is-meta {
+  letter-spacing: .05em;
+}
+
+.pv-fp-monitor .pv-fp-reading .is-title {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .pv-fp-monitor .pv-fp-right .pv-fp-doors {
