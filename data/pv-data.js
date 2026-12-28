@@ -856,4 +856,48 @@
       PV.el("p", { class: "pv-lib-tools" }, [b1])
     ]);
   };
+
+  // ------------------------------------------------------------ a heading reached by a link
+  //
+  // A link from another page can lead to a heading that stands under a list or
+  // a chart. The browser goes to the heading while the page is still short;
+  // then the list is drawn and pushes the heading away. Chrome, Edge and Firefox
+  // hold the page in place by themselves. Safari does not (it does not know
+  // "overflow-anchor"), and the reader landed far from the heading. So there the
+  // page goes to the heading again whenever its height changes, until the reader
+  // scrolls, presses or types, and for half a minute at most. A page opened again
+  // with Back or Reload is left alone: the browser goes to where the reader was.
+  (function () {
+    var id = "";
+    try { id = decodeURIComponent((window.location.hash || "").slice(1)); } catch (e) { return; }
+    if (!id || !document.getElementById(id)) return;
+    if (!window.ResizeObserver || !window.CSS || !CSS.supports || CSS.supports("overflow-anchor", "auto")) return;
+    var came = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (came && came.type !== "navigate") return;
+
+    var root = document.documentElement, high = root.scrollHeight, at = null;
+    var ACTS = ["wheel", "touchstart", "pointerdown", "mousedown", "keydown"];
+    function go() {
+      var part = document.getElementById(id);
+      if (!part) return;
+      part.scrollIntoView();
+      high = root.scrollHeight;
+      at = window.pageYOffset;
+    }
+    function moved() {             // the reader pulled the scroll bar: the page moved and is as tall as before
+      if (at !== null && Math.abs(root.scrollHeight - high) < 3 && Math.abs(window.pageYOffset - at) > 3) stop();
+    }
+    function stop() {
+      watch.disconnect();
+      window.clearTimeout(end);
+      ACTS.forEach(function (k) { window.removeEventListener(k, stop, true); });
+      window.removeEventListener("scroll", moved);
+    }
+    var watch = new ResizeObserver(function () { if (root.scrollHeight !== high) go(); });
+    var end = window.setTimeout(stop, 30000);
+    ACTS.forEach(function (k) { window.addEventListener(k, stop, { capture: true, passive: true }); });
+    window.addEventListener("scroll", moved, { passive: true });
+    go();
+    watch.observe(document.body);
+  })();
 })();

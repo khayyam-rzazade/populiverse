@@ -144,7 +144,7 @@
 
   function powerPill(pw) {
     if (!pw) return PV.pill("Not in government", "is-out");
-    return PV.pill(POWER[pw], pw === "leads" ? "is-p3" : pw === "partner" ? "is-p2" : "is-p1", "Today, as of PopuliVerse Monitor " + M.issue);
+    return PV.pill(POWER[pw], pw === "leads" ? "is-p3" : pw === "partner" ? "is-p2" : "is-p1", "As of PopuliVerse Monitor " + M.issue);
   }
 
   function popuPill(word) {
@@ -362,7 +362,7 @@
       C.select("kind", "Parties or leaders", [["", "Both"], ["party", "Parties"], ["leader", "Leaders"]]),
       C.select("region", "Region", [["", "All regions"]].concat(Object.keys(REG).filter(function (k) { return regs[k]; }).map(function (k) { return [k, REG[k]]; }))),
       C.select("country", "Country", [["", "All countries"]].concat(Object.keys(lands).sort(function (a, b) { return lands[a].localeCompare(lands[b]); }).map(function (k) { return [k, lands[k]]; }))),
-      C.select("power", "Power today", [["", "All"], ["any", "In power today"], ["leads", "Leads the government"], ["partner", "Partner in government"], ["none", "Not in government"]]),
+      C.select("power", "Power", [["", "All"], ["any", "In power"], ["leads", "Leads the government"], ["partner", "Partner in government"], ["none", "Not in government"]]),
       C.select("src", "On the list by", [["", "Any source"]].concat(Object.keys(srcs).sort().map(function (k) { return [k, k]; }))),
       C.select("fam", "Kind of news", [["", "Any"]].concat(FAMS.map(function (k) { return [k, k]; }))),
       C.select("sort", "Order", [["items", "Most reported first"], ["name", "Name"], ["country", "Country, then name"], ["latest", "Latest item first"]])
@@ -402,7 +402,7 @@
         [ACTORS.length, "actors", {}],
         [ACTORS.filter(function (a) { return a.kind === "party"; }).length, "parties", { kind: "party" }],
         [ACTORS.filter(function (a) { return a.kind === "leader"; }).length, "leaders", { kind: "leader" }],
-        [ACTORS.filter(function (a) { return a.power; }).length, "in power today", { power: "any" }],
+        [ACTORS.filter(function (a) { return a.power; }).length, "in power, as of " + M.issue, { power: "any" }],
         [ITEMS.length, ITEMS.length === 1 ? "Monitor item" : "Monitor items", {}]
       ], C.reset));
     }
@@ -491,14 +491,14 @@
         tb.appendChild(el("tr", {}, [
           el("th", { scope: "row" }, [el("a", { class: "pv-wc-n", href: a.id + ".html", text: a.name }), el("span", { class: "pv-wc-meta", text: (a.kind === "leader" ? "Leader" : "Party") + " · " + a.c })]),
           el("td", { "data-label": "On the list by", text: a.src + (a.bl ? ", borderline" : "") }),
-          el("td", { "data-label": "Power today" }, [powerPill(a.power)]),
+          el("td", { "data-label": "Power" }, [powerPill(a.power)]),
           el("td", { "data-label": "The datasets" }, [datasets(a)]),
           el("td", { "data-label": "Items" }, [el("span", { text: String(a.its.length) }), strip(a.its, 150, 22, 3.5, false), typeBar(a.its)]),
           el("td", { "data-label": "Latest item" }, last ? [el("span", { class: "pv-ma-dim", text: when(last.date) + " · " }), el("a", { href: itemLink(last), text: cut(heading(last), 70) })] : [])
         ]));
       });
       ui.view.appendChild(el("div", { class: "pv-wc-scroll" }, [el("table", { class: "pv-wc-table pv-ma-table" }, [
-        el("thead", {}, [el("tr", {}, ["Actor", "On the list by", "Power today", "The datasets", "Items", "Latest item"].map(function (h) { return el("th", { scope: "col", text: h }); }))]), tb])]));
+        el("thead", {}, [el("tr", {}, ["Actor", "On the list by", "Power", "The datasets", "Items", "Latest item"].map(function (h) { return el("th", { scope: "col", text: h }); }))]), tb])]));
     }
 
     function listRows() {
@@ -513,7 +513,7 @@
       return rows;
     }
     function listNote() {
-      return "Power today as of PopuliVerse Monitor " + M.issue + ". Every verdict is the dataset's own; for a leader, The PopuList and V-Party speak of the party. Sources and licences: " + SITE + "data/sources.txt";
+      return "Power as of PopuliVerse Monitor " + M.issue + ". Every verdict is the dataset's own; for a leader, The PopuList and V-Party speak of the party. Sources and licences: " + SITE + "data/sources.txt";
     }
     function listCsv() {
       var rows = listRows();
@@ -529,7 +529,7 @@
       if (S.kind) bits.push(S.kind === "party" ? "Parties Only" : "Leaders Only");
       if (S.region) bits.push("Region: " + (REG[S.region] || S.region));
       if (S.country) bits.push("Country: " + (lands[S.country] || S.country));
-      if (S.power) bits.push({ any: "In Power Today", leads: "Leading the Government", partner: "Partner in Government", none: "Not in Government" }[S.power] || S.power);
+      if (S.power) bits.push({ any: "In Power", leads: "Leading the Government", partner: "Partner in Government", none: "Not in Government" }[S.power] || S.power);
       if (S.src) bits.push("On the List by " + S.src);
       if (S.fam) bits.push("Kind of News: " + S.fam);
       if (S.q.trim()) bits.push("Search: \u201c" + S.q.trim() + "\u201d");
@@ -609,7 +609,7 @@
     PLACES.forEach(function (c) { if (c.reg) regs[c.reg] = 1; });
     ui.stats = el("div");
     host.appendChild(ui.stats);
-    ui.modes = el("div", { class: "pv-ma-modes" }, [["items", "Monitor items"], ["power", "Actors in power today"]].map(function (m) {
+    ui.modes = el("div", { class: "pv-ma-modes" }, [["items", "Monitor items"], ["power", "Actors in power"]].map(function (m) {
       var b = el("button", { type: "button", "data-mode": m[0], text: m[1] });
       b.addEventListener("click", function () { S.map = m[0]; run(); });
       return b;
@@ -626,7 +626,7 @@
     host.appendChild(el("div", { class: "pv-wc-filters" }, [
       C.select("period", "Period", PERIODS),
       C.select("region", "Region", [["", "All regions"]].concat(Object.keys(REG).filter(function (k) { return regs[k]; }).map(function (k) { return [k, REG[k]]; }))),
-      C.select("power", "Actors", [["", "All countries"], ["listed", "With an actor on the list"], ["any", "With an actor in power today"]]),
+      C.select("power", "Actors", [["", "All countries"], ["listed", "With an actor on the list"], ["any", "With an actor in power"]]),
       C.select("fam", "Kind of news", [["", "Any"]].concat(FAMS.map(function (k) { return [k, k]; }))),
       C.select("sort", "Order", [["items", "Most reported first"], ["name", "Name"], ["latest", "Latest item first"], ["works", "Fewest works in the Library first"]])
     ]));
@@ -651,7 +651,7 @@
       ui.stats.appendChild(tiles([
         [PLACES.length, "countries", {}],
         [PLACES.filter(function (c) { return c.actors.length; }).length, "with an actor on the list", { power: "listed" }],
-        [PLACES.filter(function (c) { return c.power.length; }).length, "with an actor in power today", { power: "any" }],
+        [PLACES.filter(function (c) { return c.power.length; }).length, "with one in power, as of " + M.issue, { power: "any" }],
         [ITEMS.length, ITEMS.length === 1 ? "Monitor item" : "Monitor items", {}]
       ], C.reset));
     }
@@ -676,7 +676,7 @@
     function mapChart(box, width, pic) {
       var height = Math.round(width * 0.5);
       var svg = d3.select(box).append("svg").attr("width", width).attr("height", height).attr("viewBox", "0 0 " + width + " " + height).attr("class", "pv-ip-svg").attr("role", "img")
-        .attr("aria-label", "World map of the countries in PopuliVerse Monitor, by " + (S.map === "power" ? "actors in power today" : "the number of items"));
+        .attr("aria-label", "World map of the countries in PopuliVerse Monitor, by " + (S.map === "power" ? "actors in power" : "the number of items"));
       var proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [width - 4, height - 4]], { type: "Sphere" }), path = d3.geoPath(proj);
       svg.append("path").datum({ type: "Sphere" }).attr("d", path).attr("class", "pv-ip-sphere");
       var byNum = {};
@@ -739,7 +739,7 @@
       ui.tools.appendChild(tool("Copy the link to this view", function (b) { PV.copy(window.location.href, b); }));
       if (PV.getThis) PV.getThis(ui.tools, function () {
         return getSpec(TITLE + ", the list as the page shows it.", ["country", "countries"], "populiverse-countries-in-monitor", getRows(),
-          [periodNote(), "Power today as of PopuliVerse Monitor " + M.issue + ". " + POWER_NOTE], PV.citation(TITLE, URL));
+          [periodNote(), "Power as of PopuliVerse Monitor " + M.issue + ". " + POWER_NOTE], PV.citation(TITLE, URL));
       });
       shown = STEP;
       render();
@@ -792,7 +792,7 @@
     var POWER_NOTE = "A country without an actor in power here is not a country without populists in power: only the actors on the Monitor's list are followed.";
     function listCsv() {
       var rows = listRows();
-      rows.push([], [periodNote()], ["library_works: the works of the PopuliVerse Library tagged with the country, as of its last update."], ["Power today as of PopuliVerse Monitor " + M.issue + ". " + POWER_NOTE], [PV.citation(TITLE, URL)]);
+      rows.push([], [periodNote()], ["library_works: the works of the PopuliVerse Library tagged with the country, as of its last update."], ["Power as of PopuliVerse Monitor " + M.issue + ". " + POWER_NOTE], [PV.citation(TITLE, URL)]);
       PV.save.csv("populiverse-countries-in-monitor.csv", rows);
     }
     // The Library's tags stay out of Get This (batch 8b, F2): the count of the
@@ -813,7 +813,7 @@
       return {
         host: host,
         chart: function (holder, w) { return mapChart(holder, w, true); },
-        title: S.map === "power" ? "Where an Actor on the Monitor's List Is in Power Today" : "The Countries in PopuliVerse Monitor, " + span(),
+        title: S.map === "power" ? "Where an Actor on the Monitor's List Is in Power" : "The Countries in PopuliVerse Monitor, " + span(),
         lines: [S.map === "power" ? "As of PopuliVerse Monitor " + M.issue + ". Only the actors on the Monitor's list are followed." : plural(PLACES.length, "country", "countries") + ", shaded by the number of items that name each. " + plural(ITEMS.length, "item", "items") + " in all; an item can name more than one country."],
         legend: mapKey().map(function (k) { return { fill: k[0], label: k[1] }; }),
         lists: order.filter(function (k) { return groups[k]; }).map(function (k) {

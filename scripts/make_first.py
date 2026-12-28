@@ -295,10 +295,10 @@ def actors(mon):
     recent = len(mon.recent())
     return "\n".join(start('id="ma-app" class="pv-wc pv-ma" data-kind="actors" data-monitor="../data/monitor.json"', "Loading…") + [
         numbers([(len(kinds), "actors"), (kinds.count("party"), "parties"), (kinds.count("leader"), "leaders"),
-                 (sum(1 for a in mon.actors if a["power"]), "in power today"), (recent, "Monitor item" if recent == 1 else "Monitor items")]),
+                 (sum(1 for a in mon.actors if a["power"]), "in power, as of " + mon.issue), (recent, "Monitor item" if recent == 1 else "Monitor items")]),
         search("ma", "An actor or a country"),
         filters("ma", [("period", "Period", "Last 12 months", "12"), ("kind", "Parties or leaders", "Both", ""), ("region", "Region", "All regions", ""),
-                       ("country", "Country", "All countries", ""), ("power", "Power today", "All", ""), ("src", "On the list by", "Any source", ""),
+                       ("country", "Country", "All countries", ""), ("power", "Power", "All", ""), ("src", "On the list by", "Any source", ""),
                        ("fam", "Kind of news", "Any", ""), ("sort", "Order", "Most reported first", "items")]),
         '<div class="pv-wc-head" data-first="" inert="">%s%s%s</div>' % (
             tabs([("cards", "Cards"), ("table", "Table"), ("timeline", "Timeline")]), count_line(shown(len(kinds), "actor", "actors")),
@@ -315,9 +315,9 @@ def countries(mon):
            ("#F1EFEA", "no item yet"), ("#FFFFFF", "not in the Monitor yet")]
     return "\n".join(start('id="ma-app" class="pv-wc pv-ma" data-kind="countries" data-monitor="../data/monitor.json" data-map="../data/world.json"', "Loading…") + [
         numbers([(n, "countries"), (sum(1 for iso in mon.places if iso in here), "with an actor on the list"),
-                 (sum(1 for iso in mon.places if iso in power), "with an actor in power today"), (recent, "Monitor item" if recent == 1 else "Monitor items")]),
+                 (sum(1 for iso in mon.places if iso in power), "with one in power, as of " + mon.issue), (recent, "Monitor item" if recent == 1 else "Monitor items")]),
         '<div class="pv-ma-maphead" data-first="" inert=""><div class="pv-ma-modes"><button type="button" data-mode="items" class="is-on">Monitor items</button>'
-        '<button type="button" data-mode="power">Actors in power today</button></div><p class="pv-ma-legend">%s</p></div>' % "".join(
+        '<button type="button" data-mode="power">Actors in power</button></div><p class="pv-ma-legend">%s</p></div>' % "".join(
             '<span class="pv-key"><span class="pv-key-sw" style="background:%s"></span>%s</span>' % k for k in key),
         globe("World map of the countries in PopuliVerse Monitor, by the number of items"),
         tools(["Map as a picture (PNG)", "Map (SVG)", "Download the list (CSV)", "Their items (CSV)", "Copy the link to this view", GET_THIS], SEND),
@@ -405,7 +405,7 @@ def pill(words, cls, title=""):
 def power_pill(power, mon):
     if not power:
         return pill("Not in government", "is-out")
-    return pill(POWER[power][0], POWER[power][1], "Today, as of PopuliVerse Monitor " + mon.issue)
+    return pill(POWER[power][0], POWER[power][1], "As of PopuliVerse Monitor " + mon.issue)
 
 
 def datasets(a, wide):

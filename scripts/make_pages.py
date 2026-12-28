@@ -371,10 +371,13 @@ def app(kind, key="", world=False):
     return out
 
 
+# The actor's place, as its page says it: "Leads the government, as of PopuliVerse
+# Monitor 2026/3." Without "today": between two issues a government can change,
+# and the line has to stay true (28 December 2026).
 POWER_WORDS = {
-    "leads": "Leads the government today.",
-    "partner": "In the government today, as a partner.",
-    "supports": "Supports the government from outside today.",
+    "leads": "Leads the government",
+    "partner": "A partner in the government",
+    "supports": "Supports the government from outside",
 }
 
 
@@ -960,7 +963,7 @@ def main():
             "",
         ]
         if a.get("in_power") in POWER_WORDS:
-            body += [POWER_WORDS[a["in_power"]] + " As of " + latest + ".", ""]
+            body += [POWER_WORDS[a["in_power"]] + ", as of " + latest + ".", ""]
         body += app("actor", a["id"])
         body += ["## In the Monitor", ""] + items_part(mine) + [
             "",
