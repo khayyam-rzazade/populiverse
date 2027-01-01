@@ -38,6 +38,14 @@
 --      its own address (#listen). The PDF has nothing of it.
 --  10. Long links (2026-12-04): on the web page a link that is too long for
 --      its line may break, so the page is never wider than a phone's screen.
+--  11. Links that last (2027-01-01): scripts/check_links.py keeps a copy of
+--      every source page at the Internet Archive and writes the addresses
+--      into archived.json next to the text. On the web page "archived copy"
+--      stands behind each link that has one. When the header has the line
+--      "links-checked:", a small line at the foot of the web page says when
+--      the links were checked and how many copies were replaced. Neither is
+--      in the PDF, and neither is counted as text of the issue, so the page
+--      numbers stay as they are.
 --
 -- It only acts on a page whose header has the line "issue:". Every other
 -- page of the site passes through untouched.
@@ -511,6 +519,11 @@ local function issue_info(meta)
     info.year = info.number:match("^(%d%d%d%d)") or ""
   end
   info.published = (info.doi ~= "" and info.date_iso ~= "")
+  -- the source links (11): the day of the last check, and how many copies
+  -- were replaced since the issue came out
+  local cy, cm, cd = parse_date(meta_text(meta, "links-checked"))
+  info.links_checked = cy and string.format("%d %s %d", cd, MONTHS[cm], cy) or ""
+  info.links_replaced = tonumber(meta_text(meta, "links-replaced")) or 0
   info.url = SITE .. "/monitor/" .. info.slug .. "/"
   info.pdf = "populiverse-monitor-" .. info.slug .. ".pdf"
   info.pdf_url = info.url .. info.pdf
@@ -1280,6 +1293,40 @@ local function cite_block(info, pages)
   return raw_html_block(table.concat(h, "\n"))
 end
 
+-- ------------------------------------------------- 11: links that last
+
+-- archived.json -> { address of the source = address of its archived copy }.
+-- Only addresses of the Internet Archive are taken.
+local function read_archived(dir)
+  local out = {}
+  local raw = read_file(pandoc.path.join({ dir, "archived.json" }))
+  if not raw then return out end
+  local ok, decoded = pcall(pandoc.json.decode, raw, false)
+  if ok and type(decoded) == "table" and type(decoded.links) == "table" then
+    for _, row in ipairs(decoded.links) do
+      if type(row) == "table" and type(row.source) == "string" and type(row.archived) == "string"
+        and row.archived:match("^https://web%.archive%.org/web/%d+/%S+$") then
+        out[row.source] = row.archived
+      end
+    end
+  else
+    io.stderr:write("\n[PopuliVerse] archived.json cannot be read. The archived copies are left out. "
+      .. "Run scripts/check_links.py with the word archive again.\n\n")
+  end
+  return out
+end
+
+-- The line at the foot of the web page, when the header has "links-checked:".
+local function links_block(info)
+  local n = math.floor(info.links_replaced)
+  local replaced = ""
+  if n == 1 then replaced = "1 copy was replaced. "
+  elseif n > 1 then replaced = n .. " copies were replaced. " end
+  return raw_html_block('<p class="pv-issue-note pv-links-checked">Source links checked on '
+    .. info.links_checked .. ". " .. replaced
+    .. "The PDF keeps the links of the day it was published.</p>")
+end
+
 -- The full list of the month's works, folded shut under the short account.
 local function research_block(info)
   local list = info.research_list
@@ -1535,8 +1582,15 @@ local function make_html(doc, info)
   -- the sources that the items cite (8)
   info.sources_line = source_mix(doc.blocks)
 
+  local archived = read_archived(dir)
   doc = doc:walk({
     Link = function(l)
+      -- a source that has an archived copy gets a second link behind it (11)
+      local copy = archived[l.target]
+      if copy then
+        return { l, pandoc.Str(","), pandoc.Space(),
+          pandoc.Link("archived copy", copy, "", pandoc.Attr("", { "pv-archived" })) }
+      end
       -- a link into the site's own Library works on any copy of the site
       local rest = l.target:match("^https://populiverse%.com/library/(.*)$")
       if rest then
@@ -1562,6 +1616,7 @@ local function make_html(doc, info)
   while last > 0 and is_quarto_part(doc.blocks[last]) do last = last - 1 end
   doc.blocks:insert(last + 1, cite_block(info, state == "ok" and map.pages or nil))
   if item_script then doc.blocks:insert(last + 2, item_script) end
+  if info.links_checked ~= "" then doc.blocks:insert(last + 2, links_block(info)) end
   doc.blocks:insert(1, facts_block(info, has_pdf, state))
   -- the issue read aloud, under the facts (9); added after the page numbers
   -- are placed, so the text of the issue that they are counted on is unchanged

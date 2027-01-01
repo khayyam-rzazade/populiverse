@@ -33,6 +33,12 @@ author: "Khayyam Rzazade"            # the editor
 date: "2026-10-02"        # the day of publication, as year-month-day, for example "2026-10-05"
 doi: "10.5281/zenodo.23100316"         # the DOI reserved at Zenodo
 
+# ---- THE SOURCE LINKS: the day they were last checked (scripts/check_links.py)
+#      and how many copies were replaced since the issue came out. The two
+#      lines make the small line at the foot of the web page. Not in the PDF.
+links-checked: "2027-01-01"
+links-replaced: "8"
+
 # ---- Leave these lines as they are.
 # The first gives the page the look of an issue. The second keeps the name
 # that the PDF of this issue prints for the editor; later issues say "Editor".
@@ -65,7 +71,7 @@ Sweden elected a new parliament on 13 September. The complete count of 17 Septem
 The Alternative for Germany (AfD) won the election to the state parliament of Saxony-Anhalt on 6 September. Preliminary figures gave it 43.8 per cent of the vote and 39 seats. It has no majority of its own. The Christian Democrats (CDU) of the state premier, Sven Schulze, fell from 37.1 to 17.2 per cent and 15 seats. The Social Democrats, the Greens and The Left (a borderline case in The PopuList) won eight seats each, and the BSW party five. The state's Office for the Protection of the Constitution classifies the AfD in Saxony-Anhalt as confirmed right-wing extremist. The other parties had ruled out cooperation with the AfD. Its top candidate, Ulrich Siegmund, called the result a mandate to form a government. He said that a new election would be an option if no government can be formed. Schulze's cabinet stays in office as caretaker until a new premier is elected.
 
 *Actors:* Alternative for Germany (The PopuList 4.0); The Left (The PopuList 4.0, borderline).
-*Sources:* dpa, 7 September 2026.
+*Sources:* dpa, 7 September 2026 (read in the copy of deutschland.de, [archived copy](https://web.archive.org/web/20260908105746/https://www.deutschland.de/en/news/afd-wins-state-election-in-saxony-anhalt)).
 *Research on this:* [Library: parties, leaders and movements; voters and attitudes; Germany](https://populiverse.com/library/?topic=parties,voters&country=germany)
 
 #### Russia: United Russia wins 349 of the 450 seats in the State Duma

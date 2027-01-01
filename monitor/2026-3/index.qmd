@@ -31,6 +31,12 @@ author: "Khayyam Rzazade"            # the editor
 date: "2026-12-03"        # the day of publication, as year-month-day
 doi: "10.5281/zenodo.24786464"  # the DOI reserved at Zenodo
 
+# ---- THE SOURCE LINKS: the day they were last checked (scripts/check_links.py)
+#      and how many copies were replaced since the issue came out. The two
+#      lines make the small line at the foot of the web page. Not in the PDF.
+links-checked: "2027-01-01"
+links-replaced: "15"
+
 # ---- THE PHOTO OF THE MONTH, on Home and on the Monitor's front page: the file
 #      in the folder photos/, what it shows, its author, its licence and its
 #      page on Wikimedia Commons. The same facts stand in photos/photos.csv.
@@ -96,7 +102,7 @@ On 15 November hundreds of thousands of people rallied in Letná Park in Prague 
 On 17 November the authorities raided the Istanbul headquarters of Sözcü TV, one of Türkiye's last major opposition-aligned television stations. Several executives were detained, and trustees were appointed to run the station. AP gives no number of detainees. The Istanbul Chief Public Prosecutor's office said the action is part of an investigation into alleged violations of laws against the financing of terrorism, citing suspected links to a network led by the late cleric Fethullah Gülen. Prosecutors also suspect that Sözcü TV and other outlets linked to its owner, Burak Akbay, were financed through overseas accounts. The government denies any involvement in legal actions against the opposition and says the courts are independent. AP says some critics linked the trusteeship to Sözcü's coverage of a scandal over an investment fund. The raid follows the appointment of trustees at Halk TV weeks earlier.
 
 *Actor:* Recep Tayyip Erdoğan, president, and the Justice and Development Party (Global Populism Database 2.1).
-*Sources:* AP, 17 November 2026.
+*Sources:* AP, 17 November 2026 (read in the copy of WRAL, [archived copy](https://web.archive.org/web/20261119080953/https://www.wral.com/news/ap/8f690-turkish-authorities-raid-another-opposition-television-station-and-appoint-trustees/)).
 *Research on this:* [Library: media and communication; democracy and institutions; Turkey](https://populiverse.com/library/?topic=media-communication,democracy-institutions&country=turkey)
 
 #### Czech Republic, Slovakia and Hungary: the three stand apart from the €45 billion Ukraine loan, and the EU budget summit ends without a deal

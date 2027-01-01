@@ -31,6 +31,12 @@ author: "Khayyam Rzazade"            # the editor
 date: "2026-11-02"        # the day of publication, as year-month-day
 doi: "10.5281/zenodo.23880551"         # the DOI reserved at Zenodo
 
+# ---- THE SOURCE LINKS: the day they were last checked (scripts/check_links.py)
+#      and how many copies were replaced since the issue came out. The two
+#      lines make the small line at the foot of the web page. Not in the PDF.
+links-checked: "2027-01-01"
+links-replaced: "5"
+
 # ---- Leave these lines as they are.
 body-classes: pv-issue
 editor-label: "Editor"
