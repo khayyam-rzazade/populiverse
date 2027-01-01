@@ -181,11 +181,12 @@ local function csv_records(text)
   return out
 end
 
--- The list of new research: only the lines that carry a reference and a DOI.
+-- The list of new research: only the lines that carry a reference and a title.
+-- A work without a DOI stays in the list and gets no link.
 local function read_csv(text)
   local out = {}
   for _, rec in ipairs(csv_records(text)) do
-    if (rec.reference or "") ~= "" and (rec.doi or "") ~= "" then out[#out + 1] = rec end
+    if (rec.reference or "") ~= "" and (rec.title or "") ~= "" then out[#out + 1] = rec end
   end
   return out
 end
@@ -482,6 +483,10 @@ local function issue_info(meta)
   info.number = meta_text(meta, "issue")                 -- "2026/1"
   info.slug = info.number:gsub("/", "-")                 -- "2026-1"
   info.month = meta_text(meta, "subtitle")               -- "September 2026"
+  -- "New research" of a whole quarter: the header's line "research-period:"
+  -- ("October to December 2026"). Without the line it is the month of the issue.
+  info.research_period = meta_text(meta, "research-period")
+  if info.research_period == "" then info.research_period = info.month end
   info.period = meta_text(meta, "period")
   info.rules = meta_text(meta, "rules-version")
   info.editor = meta_text(meta, "author")
@@ -1167,7 +1172,10 @@ local function facts_block(info, has_pdf, state)
     row("Rules", '<a href="../rules.html">Version ' .. html_escape(info.rules) .. "</a>")
   end
   if info.sources_line then row("Sources", info.sources_line) end
-  row(html_escape(info.editor_label), '<a href="../../about/editor.html">' .. html_escape(info.editor) .. "</a>")
+  -- the editor's surname in capitals, as everywhere on the site but in a citation
+  local first, last = info.editor:match("^(.-)%s+(%S+)$")
+  local editor = first and (first .. " " .. pandoc.text.upper(last)) or info.editor
+  row(html_escape(info.editor_label), '<a href="../../about/editor.html">' .. html_escape(editor) .. "</a>")
   row("Published", info.date_long ~= "" and html_escape(info.date_long) or "<em>not yet</em>")
   if info.doi ~= "" then
     row("DOI", '<a href="https://doi.org/' .. html_escape(info.doi) .. '">' .. html_escape(info.doi) .. "</a>")
@@ -1227,7 +1235,7 @@ local function cite_block(info, pages)
     .. "}\n"
   local h = {
     '<section id="how-to-cite" class="level2 pv-issue-cite">',
-    '<h2 class="anchored" data-anchor-id="how-to-cite">How to cite this issue</h2>',
+    '<h2 class="anchored" data-anchor-id="how-to-cite">How to Cite This Issue</h2>',
     '<div class="pv-cite" id="pv-cite">',
     '<p id="pv-cite-text">' .. ref_html .. "</p>",
     '<p class="pv-lib-tools">',
@@ -1277,7 +1285,8 @@ local function research_block(info)
   local list = info.research_list
   local h = {
     '<details class="pv-research">',
-    "<summary>The full list: " .. #list .. " works published in " .. html_escape(info.month) .. "</summary>",
+    "<summary>The full list: " .. #list .. " works published "
+      .. (info.research_period == info.month and "in " or "from ") .. html_escape(info.research_period) .. "</summary>",
   }
   local shown = {}
   local function group(kind, heading)
@@ -1294,8 +1303,11 @@ local function research_block(info)
           body = "\226\128\156" .. title .. (title:match("[%?%!%.]$") and "" or ".") .. "\226\128\157"
             .. (where ~= "" and (" <em>" .. where .. "</em>.") or "")
         end
-        items[#items + 1] = "<li>" .. html_escape(r.reference) .. ". " .. body
-          .. ' <a href="https://doi.org/' .. html_escape(r.doi) .. '">https://doi.org/' .. html_escape(r.doi) .. "</a></li>"
+        local link = ""
+        if (r.doi or "") ~= "" then
+          link = ' <a href="https://doi.org/' .. html_escape(r.doi) .. '">https://doi.org/' .. html_escape(r.doi) .. "</a>"
+        end
+        items[#items + 1] = "<li>" .. html_escape(r.reference) .. ". " .. body .. link .. "</li>"
       end
     end
     if #items > 0 then

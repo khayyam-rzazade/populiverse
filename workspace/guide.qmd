@@ -38,7 +38,8 @@ image-alt: "PopuliVerse: The Universe of Populism"
 # the tools as cards), every picture of the Workspace and the film with its
 # still were taken again, in the same way; picture 1, the Library's own page,
 # had not changed. Picture 3 was taken once more the same day, after the filled
-# panels of a project were set side by side.
+# panels of a project were set side by side. The picture of the tools was taken
+# again on 31 December 2026, with the ten tools in their three groups.
 resources:
   - guide/
 ---
@@ -111,7 +112,7 @@ The Workspace is your own place on Populi*Verse*.
   <li>
     <figure>
       <img src="guide/step-3-project.webp" width="1800" height="2831" loading="lazy" decoding="async"
-           alt="A project in the Workspace, under the six tabs. It is called Populism and Defence Policy. Its question stands on top, then its three steps. Collect holds three works under Literature and three things under Monitor Items and Charts, Think holds one note and the four tools, and Write holds the button that starts the draft.">
+           alt="A project in the Workspace, under the six tabs. It is called Populism and Defence Policy. Its question stands on top, then its three steps. Collect holds three works under Literature and three things under Monitor Items and Charts, Think holds one note and the tools, and Write holds the button that starts the draft.">
       <figcaption>Put it in a project.</figcaption>
     </figure>
   </li>
@@ -145,8 +146,8 @@ The Workspace is your own place on Populi*Verse*.
   </li>
   <li>
     <figure>
-      <img src="guide/also-tools.webp" width="1800" height="1465" loading="lazy" decoding="async"
-           alt="The Tools tab of the Workspace with its four tools as cards in two groups. Annotated Bibliography stands under Work with Your Literature, and Case Selection, Chronology Maker and Case File under Choose and Follow Your Cases, each with one line on what it does and an Open button.">
+      <img src="guide/also-tools.webp" width="1200" height="1383" loading="lazy" decoding="async"
+           alt="The Tools tab of the Workspace with its ten tools as cards in three groups. Annotated Bibliography, Bring Your Own Library and Excerpts stand under Work with Your Literature. Screen, Review Flow Figure, Research Log and Write-Up Kit stand under Screen Your Literature. Case Selection, Chronology Maker and Case File stand under Choose and Follow Your Cases. Each has one line on what it does and an Open button.">
       <figcaption>Choose cases, build a chronology or make a case file with the tools.</figcaption>
     </figure>
   </li>

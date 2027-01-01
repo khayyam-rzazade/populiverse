@@ -27,9 +27,9 @@ css:
 # each issue, so a new issue needs no change here.
 shortcodes:
   - ../front.lua
-# Two of the guidelines below stand here twice, as they are true until the first
-# issue is out ("pv-until-first-issue") and as they are true from that day on
-# ("pv-since-first-issue"). This file shows the right one.
+# One of the guidelines below, "Review", stands here twice, as it is true until
+# the first issue is out ("pv-until-first-issue") and as it is true from that day
+# on ("pv-since-first-issue"). This file shows the right one.
 filters:
   - since-first-issue.lua
 # The picture shown when a link to this page is shared stays the card of the site.
@@ -103,13 +103,7 @@ If the form does not suit you, email your piece to editor@populiverse.com and co
 
 **Cost.** None.
 
-::: {.pv-until-first-issue}
-**How a piece is published.** As a web page and as a typeset PDF, with its own DOI. It is also collected in the PDF of its issue.
-:::
-
-::: {.pv-since-first-issue}
 **How a piece is published.** In the PDF of its issue. Each issue has a DOI, and a piece is cited with that DOI and its pages.
-:::
 
 **After publication.** Corrections and the right of reply are set out in the [editorial policy](../about/editorial-policy.qmd).
 ::::

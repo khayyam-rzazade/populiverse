@@ -25,7 +25,7 @@ resources:
 <div id="ws-app" class="pv-ws-app" data-view="write">
   <p class="pv-lib-loading">Loading your drafts…</p>
   <noscript>
-    <div class="pv-lib-message"><p>The workspace needs JavaScript to run.</p></div>
+    <div class="pv-lib-message"><p>The Workspace needs JavaScript to run.</p></div>
   </noscript>
 </div>
 <script src="vendor/quill.js" defer></script>

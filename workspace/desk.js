@@ -474,7 +474,7 @@
       box.appendChild(addBtn);
       box.appendChild(msg);
       box.appendChild(list);
-      box.appendChild(h("p", { class: "pv-ws-small", text: "An invitation is a place on this list. Write to the person yourself; the workspace sends no invitations." }));
+      box.appendChild(h("p", { class: "pv-ws-small", text: "An invitation is a place on this list. Write to the person yourself; the Workspace sends no invitations." }));
       return box;
     }
 

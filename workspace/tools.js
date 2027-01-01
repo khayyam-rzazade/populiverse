@@ -359,8 +359,8 @@
 
   function linkRow(tool, state, said) {
     var btn = h("button", { class: "pv-ws-btn", type: "button", onclick: function () {
-      copyText(addressOf(tool, state), btn, "Copy the Link to This View", "Link copied");
-    } }, "Copy the Link to This View");
+      copyText(addressOf(tool, state), btn, "Copy Link to This View", "Link copied");
+    } }, "Copy Link to This View");
     return btn;
   }
 

@@ -450,7 +450,7 @@
       // their own, so there the page forgets the timeline it drew before and
       // "Send to Write" is not offered (Fable's re-check, point 3).
       PV.figureMaker(ui.tools, hasPicture ? figure : null);
-      ui.tools.appendChild(tool("Copy the link to this view", function (b) { PV.copy(window.location.href, b); }));
+      ui.tools.appendChild(tool("Copy Link to This View", function (b) { PV.copy(window.location.href, b); }));
       if (PV.getThis) PV.getThis(ui.tools, function () {
         return getSpec(TITLE + ", the list as the page shows it.", ["actor", "actors"], "populiverse-actors-in-monitor", listRows(), [periodNote(), listNote()], PV.citation(TITLE, URL));
       });
@@ -468,7 +468,7 @@
         var box = el("div", { class: "pv-wc-scroll pv-wc-chartbox" });
         ui.view.appendChild(box);
         timeline(box, Math.max(760, ui.view.clientWidth || 900), list, false);
-        ui.view.appendChild(el("p", { class: "pv-ma-dim", text: "A dot is one item, on the day of the action that gives its type. Point at a dot for its heading and click it to read the item. Click a name to open the actor." }));
+        ui.view.appendChild(el("p", { class: "pv-ma-dim", text: "A dot is one item, on the day of the action that gives its type. Point at a dot for its heading, and click or tap it to read the item. Click a name to open the actor." }));
       } else {
         ui.view.appendChild(el("div", { class: "pv-ma-grid" }, list.slice(0, shown).map(card)));
         if (list.length > shown) ui.view.appendChild(more(list.length - shown, function () { shown += STEP; render(); }));
@@ -736,7 +736,7 @@
       PV.figureMaker(ui.tools, figure);
       ui.tools.appendChild(tool("Download the list (CSV)", listCsv));
       ui.tools.appendChild(tool("Their items (CSV)", function () { itemsCsv("populiverse-monitor-items.csv", ITEMS.filter(function (it) { return list.some(function (c) { return it.iso.indexOf(c.iso) >= 0; }); })); }));
-      ui.tools.appendChild(tool("Copy the link to this view", function (b) { PV.copy(window.location.href, b); }));
+      ui.tools.appendChild(tool("Copy Link to This View", function (b) { PV.copy(window.location.href, b); }));
       if (PV.getThis) PV.getThis(ui.tools, function () {
         return getSpec(TITLE + ", the list as the page shows it.", ["country", "countries"], "populiverse-countries-in-monitor", getRows(),
           [periodNote(), "Power as of PopuliVerse Monitor " + M.issue + ". " + POWER_NOTE], PV.citation(TITLE, URL));
@@ -867,7 +867,7 @@
       var k = counts(items), max = Math.max.apply(null, FAMS.map(function (f) { return k[f] || 0; }));
       kids.push(el("section", {}, [
         el("h2", { text: "Over Time" }),
-        el("p", { class: "pv-ma-dim", text: plural(items.length, "item", "items") + " in the Monitor, " + span() + ". Each dot is one item. Point at it for its heading and click it to read the item." }),
+        el("p", { class: "pv-ma-dim", text: plural(items.length, "item", "items") + " in the Monitor, " + span() + ". Each dot is one item. Point at it for its heading, and click or tap it to read the item." }),
         strip(items, Math.max(280, Math.min(720, box.clientWidth || 720)), 40, 6),
         el("div", { class: "pv-ma-kinds" }, FAMS.filter(function (f) { return k[f]; }).map(function (f) {
           return el("div", {}, [el("span", { text: f }), el("span", { class: "pv-ma-kbar" }, [el("span", { style: "width:" + Math.round(100 * k[f] / max) + "%;background:" + FC[f] })]), el("span", { class: "pv-ma-dim", text: String(k[f]) })]);

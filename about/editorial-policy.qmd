@@ -6,15 +6,11 @@ toc: true
 # Interviews section. While the section is closed, the live site leaves such a
 # part out (scripts/finish_site.py, point 5). The preview on this computer
 # always shows it.
-# "Version of Record" stands here twice, as it is true until the first issue of
-# Commentary is out and from that day on. This file shows the right one.
-filters:
-  - ../commentary/since-first-issue.lua
 ---
 
 ## Voice
 
-PopuliVerse is neutral and sourced. The Monitor describes what happened. It does not particularly analyse or judge. Commentary pieces carry the views of their authors, and say so explicitly. PopuliVerse itself does not advocate. Populism is the object of study, never the target.
+PopuliVerse is neutral and sourced. The Monitor describes what happened. It does not analyse or judge. Commentary pieces carry the views of their authors, and say so explicitly. PopuliVerse itself does not advocate. Populism is the object of study, never the target.
 
 ::: {.pv-iv-when-open}
 A PopuliVerse Talk carries the views of its guest. A Field Interview carries the views of the person interviewed, and publishing it does not mean that PopuliVerse agrees with it.
@@ -46,13 +42,7 @@ PopuliVerse is made with the help of an AI assistant. The editor reads every wor
 
 ## Version of Record
 
-::: {.pv-until-first-issue}
-Every Monitor issue and every Commentary piece is published as a web page and as a typeset PDF. The PDF is the version of record. Citations use its page numbers, and the web page shows the same numbers in the margin. Each issue and each piece has its own DOI, registered through Zenodo.
-:::
-
-::: {.pv-since-first-issue}
 Every Monitor issue is published as a web page and as a typeset PDF. Every Commentary issue is published as a typeset PDF. The PDF is the version of record. Citations use its page numbers, and the web page of a Monitor issue shows the same numbers in the margin. Each issue has its own DOI, registered through Zenodo.
-:::
 
 ::: {.pv-iv-when-open}
 Every Talk and every Field Interview is published in the same way, as a web page and as a PDF with its own DOI.

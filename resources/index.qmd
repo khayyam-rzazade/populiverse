@@ -53,7 +53,7 @@ Each link goes to the project's own site. A line with a plus sign opens a list.
 <details class="pv-fold">
 <summary>Journals With the Most Articles on Populism</summary>
 
-The ten journals with the most articles in the [Library](../library/index.qmd), counted in October 2026. Each name opens the Library with that journal.
+The ten journals with the most articles in the [Library](../library/index.qmd), counted in December 2026. Each name opens the Library with that journal.
 
 - [Politics and Governance](../library/index.html?journal=Politics%20and%20Governance)
 - [Populism](../library/index.html?journal=Populism)

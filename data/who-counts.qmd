@@ -58,7 +58,7 @@ Every verdict is the dataset's own. The PopuList classes parties in 31 European 
 
 The datasets are linked through the IDs of [Party Facts](https://partyfacts.herokuapp.com), the field's own way of linking parties across datasets. In a few places an ID was missing or pointed to another party. There the link was made by hand and the reason was written down. Such a row is marked "linked by Populi*Verse*". [The list of these links](#links) stands under the table and can be downloaded. A link is used only to find a party in The PopuList. It is never used to call a party not populist. Where there is no ID and no link, a row stands alone.
 
-The mark compares the datasets that give a verdict in their own categories, year by year. A leader's speeches are compared with the party in the same years. A borderline year of The PopuList counts as populist for the mark, and the label says borderline. V-Party gives a score and no category, so it is shown and never counted.
+"Agree" and "Differ" compare the datasets that give a verdict in their own categories, year by year. A leader's speeches are compared with the party in the same years. A borderline year of The PopuList counts as populist here, and the label says borderline. V-Party gives a score and no category, so it is shown and never counted.
 
 For the Global Populism Database, the words for a term are those of its paper, Hawkins et al. 2019. An average below 0.5 is not populist. From 0.5 to 0.99 it is somewhat populist, from 1.0 to 1.49 populist, and from 1.5 very populist. On this page a term counts as populist from 0.5. The Monitor uses the same line. The database's file marks some terms as current. That was so in November 2025, when the file was made, and says nothing about today.
 

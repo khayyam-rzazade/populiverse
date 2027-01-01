@@ -3,6 +3,7 @@
 # New in version 3: the type "Book review".
 # 2026-10-03: the names shown on the site (the labels) are capitalised, and
 #   "Political-strategic" is now "Politico-Strategic" (the editor). No tag changed.
+# 2026-12-31: the definition of the topic "Other" is one clause shorter. No tag changed.
 #
 # This file lists every tag the Library is allowed to use.
 # Lines that start with # are notes for people. The scripts ignore them.
@@ -134,7 +135,7 @@ facets:
         definition: "Populism and democracy: effects on liberal democracy, the rule of law, courts, parliaments and constitutions, democratic backsliding, and direct democracy."
       - tag: "topic:other"
         label: "Other"
-        definition: "A subject not listed here, such as climate, health or science. Recurring subjects become new tags, added to this file first."
+        definition: "A subject not listed here, such as climate, health or science. Recurring subjects become new tags."
 
   # ------------------------------------------------------------------
   # Region: the six regions of the Monitor, plus one for everything

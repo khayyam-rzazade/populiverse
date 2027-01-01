@@ -1,6 +1,6 @@
 ---
 title: "Licence"
-description: "How you may reuse what PopuliVerse publishes, and what the Library's tags are not covered by."
+description: "How you may reuse what PopuliVerse publishes, and what the licence does not cover."
 # "On this page", the list of the page's parts, stands at the right on a wide
 # screen only (edition.scss, "The wide-screen round").
 toc: true
@@ -9,13 +9,9 @@ body-classes: fullcontent pv-list-wide
 # Interviews section. While the section is closed, the live site leaves such a
 # part out (scripts/finish_site.py, point 5). The preview on this computer
 # always shows it.
-# The words on CC BY-ND stand here twice, as they are true until the first issue
-# of Commentary is out and from that day on. This file shows the right ones.
-filters:
-  - ../commentary/since-first-issue.lua
 ---
 
-Last updated: 23 December 2026
+Last updated: 31 December 2026
 
 PopuliVerse Monitor and PopuliVerse Commentary are published under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0).
 
@@ -31,17 +27,11 @@ You may copy and share the text in any medium or format, and you may adapt it an
 
 ## What You Must Do
 
-Give appropriate credit, link to the licence, and say if you changed anything. The simplest way to give credit is the reference in the "How to cite" box on each issue or piece, with its DOI.
+Give appropriate credit, link to the licence, and say if you changed anything. The simplest way to give credit is the reference in the "How to cite" box of each issue, with its DOI.
 
 ## What the Licence Does Not Cover
 
-::: {.pv-until-first-issue}
-**Commentary under CC BY-ND.** A Commentary author may ask for the [CC BY-ND 4.0 licence](https://creativecommons.org/licenses/by-nd/4.0/) instead. Such a piece can be shared but not adapted, and it says so on its page.
-:::
-
-::: {.pv-since-first-issue}
 **Commentary under CC BY-ND.** A Commentary author may ask for the [CC BY-ND 4.0 licence](https://creativecommons.org/licenses/by-nd/4.0/) instead. Such a piece can be shared but not adapted, and it says so in the PDF.
-:::
 
 **The Library.** Citations and abstracts are shown as published and belong to their authors and publishers. PopuliVerse links to papers and does not host them.
 

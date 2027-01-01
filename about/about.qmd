@@ -7,6 +7,9 @@ description-meta: "PopuliVerse is the universe of populism: one place to study p
 # screen only (edition.scss, "The wide-screen round").
 toc: true
 body-classes: fullcontent pv-list-wide
+# The short address populiverse.com/about/ comes on to this page.
+aliases:
+  - index.html
 ---
 
 PopuliVerse is the universe of populism. It is one place to study populism, to follow what populist actors do and to publish on it. It is in English, it is global in scope, it is academic in standard and it is readable by anyone.
@@ -33,8 +36,14 @@ PopuliVerse is the universe of populism. It is one place to study populism, to f
 [PopuliVerse Commentary](../commentary/index.qmd)
 : Short commentary by scholars, four times a year.
 
+[Data](../data/index.qmd)
+: Who counts as populist, populists in power, and the actors, countries and events of the Monitor.
+
+[The Workspace](../workspace/index.qmd)
+: Your own place to save what you read, add your notes and write.
+
 [Resources](../resources/index.qmd)
-: Links to datasets and other hubs.
+: Links to datasets, hubs, journals, tools, networks, method schools, jobs and grants.
 
 ## Who It Is For
 

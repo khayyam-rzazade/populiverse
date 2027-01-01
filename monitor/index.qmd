@@ -73,7 +73,7 @@ include-in-header:
 <!-- The second mark puts the paragraph into the site search, under this page. -->
 
 ::: {.pv-mo-lead .quarto-include-in-search-index}
-The Monitor is a monthly digest of what populist actors did around the world. It is for readers who do not follow the news every day and still want a reliable picture. It describes what happened. It also includes a list of the month's scientific publications on populism. It does not analyse or judge. Every item links to its sources. Populism is the object of study, never the target.
+The Monitor is a monthly digest of what populist actors did around the world. It is for readers who do not follow the news every day and still want a reliable picture. It describes what happened. Every third month it also includes a list of the scientific publications on populism of those three months. It does not analyse or judge. Every item links to its sources. Populism is the object of study, never the target.
 :::
 
 ## How to Cite
@@ -92,7 +92,7 @@ Issues are numbered by year, and the number follows the month covered. 2026/1 is
 
 1. **The month in brief.** A short picture of the month.
 2. **Around the world.** Six regions. Europe, North America, Latin America, Asia-Pacific, Middle East and North Africa, and Sub-Saharan Africa. About four full items and a few one-line entries for each region. A full item says what happened, gives the background and says what comes next.
-3. **New research.** A short account of the works on populism published that month that are in the [Library](../library/index.qmd). The full list is one click away. On the web page of an issue this part stands first. In the PDF it is the last of the three.
+3. **New research.** Every third month. A short account of the works on populism published in the last three months that are in the [Library](../library/index.qmd). The full list is one click away. On the web page of an issue this part stands first. In the PDF it is the last.
 
 An issue has 15 pages at most. You can understand each event from the issue itself. The links are there as proof.
 

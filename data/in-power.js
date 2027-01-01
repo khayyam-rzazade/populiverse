@@ -729,7 +729,7 @@
     svg.addEventListener("click", function () { PV.save.picture(svg, stem, "svg", mapFigure); });
     var csv = el("button", { type: "button", class: "pv-lib-link", text: "Every country and year (CSV)" });
     csv.addEventListener("click", downloadCsv);
-    var link = el("button", { type: "button", class: "pv-lib-link", text: "Copy the link to this view" });
+    var link = el("button", { type: "button", class: "pv-lib-link", text: "Copy Link to This View" });
     link.addEventListener("click", function () { PV.copy(window.location.href, link); });
     [png, svg, csv, el("a", { class: "pv-lib-link", href: "sources.txt", download: "populiverse-data-sources.txt", text: "Sources and licences" }), link].forEach(function (b) { ui.tools.appendChild(b); });
     PV.figureMaker(ui.tools, mapFigure);

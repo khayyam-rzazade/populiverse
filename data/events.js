@@ -295,7 +295,7 @@
     // there the page forgets the chart it drew before and "Send to Write" is not
     // offered (Fable's re-check of the trial fixes, point 3).
     PV.figureMaker(ui.tools, hasPicture ? figure : null);
-    ui.tools.appendChild(tool("Copy the link to this view", function (b) { PV.copy(window.location.href, b); }));
+    ui.tools.appendChild(tool("Copy Link to This View", function (b) { PV.copy(window.location.href, b); }));
     ui.tools.appendChild(tool("Copy the citation", function (b) { PV.copy(cite(), b); }));
     if (PV.getThis) PV.getThis(ui.tools, getSpec);
     draw();
@@ -324,7 +324,7 @@
         // Wide enough for the months in view, and not stretched when they are few
         var w = box.clientWidth || 900;
         months(box, Math.min(Math.max(w, AXIS.length * 46 + 120), AXIS.length * 120 + 150), false);
-        ui.view.appendChild(el("p", { class: "pv-ma-dim", text: "One block is one item, in the month of its date. Point at a block for its kind of news, and click it to open the items behind it." }));
+        ui.view.appendChild(el("p", { class: "pv-ma-dim", text: "One block is one item, in the month of its date. Point at a block for its kind of news, and click or tap it to open the items behind it." }));
       } else {
         bars(box, Math.max(320, box.clientWidth || 900), false);
         ui.view.appendChild(el("p", { class: "pv-ma-dim", text: "Click a bar to open the items behind it. A family holds the types under it; every item has one type." }));

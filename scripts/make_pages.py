@@ -405,6 +405,7 @@ THE_COUNTRIES = {
 THE_PARTIES = {
     "sweden-democrats", "league-italy", "swiss-peoples-party", "national-rally",
     "slovenian-democratic-party", "aur", "economic-freedom-fighters",
+    "homeland-movement",
 }
 # The parties whose name is plural, so the question is "Are ... ?" ("Are the
 # Sweden Democrats (SD) a Populist Party?"). Also by their id.
@@ -644,6 +645,10 @@ def write_events_csv(items, by_id, country, iso_of):
 
 REVIEWS = os.path.join(ROOT, "data", "reviews")
 NOT_A_DEFINITION = {"measurement", "other"}  # approach tags that are not one of the six
+# The year in "How to Cite This Page" of "What Is Populism?" and the six reviews:
+# the year these texts were last reviewed. It never changes by itself. When the
+# editor reviews the texts again, the new year goes here.
+CITE_YEAR = 2026
 # A space that does not break, so that on a phone a number stays on the line of
 # the word after it ("927 works"), and the dot between two countries ends a
 # line and never starts one.
@@ -783,9 +788,7 @@ def region_key(head):
 def populism_pages(country, region_of, region, places, written):
     """Writes "What Is Populism?" and the six reviews into data/. Gives back
     their names in search results, for the report."""
-    import datetime
     works = Works(library_entries())
-    year = datetime.date.today().year
     reviews = []  # (region id, head, text), in the order of the taxonomy
     for r in region:
         path = os.path.join(REVIEWS, r + ".md")
@@ -833,7 +836,7 @@ def populism_pages(country, region_of, region, places, written):
     def cite(heading, addr):
         end = "" if heading.endswith("?") else "."
         return ["## How to Cite This Page {#cite}", "",
-                'Rzazade, Khayyam, ed. %d. "%s%s" PopuliVerse. https://populiverse.com/data/%s.html.' % (year, heading, end, addr)]
+                'Rzazade, Khayyam, ed. %d. "%s%s" PopuliVerse. https://populiverse.com/data/%s.html.' % (CITE_YEAR, heading, end, addr)]
 
     def most_are_on(r, text):
         """The countries a review names first should still be the ones with the

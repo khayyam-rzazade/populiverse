@@ -175,7 +175,7 @@ Your own place on PopuliVerse. Save works and Monitor items, add your notes, wri
 ::: {.pv-fp-news}
 ## Newsletter
 
-One email a month with the latest issues that include a short summary and a link to each.
+One email a month with the latest issues: a short summary of each and a link to it.
 
 [Subscribe](https://stats.sender.net/forms/erkOWk/view){.pv-fp-button .is-ink}
 :::

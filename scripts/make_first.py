@@ -277,7 +277,7 @@ def events(mon):
         '<div class="pv-wc-head" data-first="" inert="">%s%s%s</div>' % (
             tabs([("time", "Over time"), ("kinds", "Kinds and types"), ("table", "Table")]), count_line(plural(n, "item", "items")),
             tools(["Download what you see (CSV)", "The whole dataset (CSV)", "Picture (PNG)", "Picture (SVG)",
-                   "Copy the link to this view", "Copy the citation", GET_THIS], SEND, alone=False)),
+                   "Copy Link to This View", "Copy the citation", GET_THIS], SEND, alone=False)),
         legend("pv-key-sw"),
         room("Loading the items…", " is-chart"),
         "<noscript>",
@@ -302,7 +302,7 @@ def actors(mon):
                        ("fam", "Kind of news", "Any", ""), ("sort", "Order", "Most reported first", "items")]),
         '<div class="pv-wc-head" data-first="" inert="">%s%s%s</div>' % (
             tabs([("cards", "Cards"), ("table", "Table"), ("timeline", "Timeline")]), count_line(shown(len(kinds), "actor", "actors")),
-            tools(["Download the list (CSV)", "Their items (CSV)", "Copy the link to this view", GET_THIS], KEEP, alone=False)),
+            tools(["Download the list (CSV)", "Their items (CSV)", "Copy Link to This View", GET_THIS], KEEP, alone=False)),
         legend("pv-ma-dotkey"),
         room("Loading…"), "</div>"])
 
@@ -320,7 +320,7 @@ def countries(mon):
         '<button type="button" data-mode="power">Actors in power</button></div><p class="pv-ma-legend">%s</p></div>' % "".join(
             '<span class="pv-key"><span class="pv-key-sw" style="background:%s"></span>%s</span>' % k for k in key),
         globe("World map of the countries in PopuliVerse Monitor, by the number of items"),
-        tools(["Map as a picture (PNG)", "Map (SVG)", "Download the list (CSV)", "Their items (CSV)", "Copy the link to this view", GET_THIS], SEND),
+        tools(["Map as a picture (PNG)", "Map (SVG)", "Download the list (CSV)", "Their items (CSV)", "Copy Link to This View", GET_THIS], SEND),
         search("ma", "A country or an actor"),
         filters("ma", [("period", "Period", "Last 12 months", "12"), ("region", "Region", "All regions", ""), ("power", "Actors", "All countries", ""),
                        ("fam", "Kind of news", "Any", ""), ("sort", "Order", "Most reported first", "items")]),
@@ -347,7 +347,7 @@ def who_counts(data):
         '<div class="pv-wc-head" data-first="" inert="">%s%s%s</div>' % (
             tabs([("table", "Table"), ("timeline", "Timeline"), ("compare", "Compare")]),
             count_line("%s%s, classed populist by at least one dataset" % (thousands(pop), " party or leader" if pop == 1 else " parties and leaders")),
-            tools(["Download the list (CSV)", GET_THIS, "Sources and licences", "Copy the link to this view"], KEEP, alone=False)),
+            tools(["Download the list (CSV)", GET_THIS, "Sources and licences", "Copy Link to This View"], KEEP, alone=False)),
         '<div class="pv-wc-legend" data-first=""><p>%s%s%s%s</p></div>' % (
             pills, note % " Each column is one dataset in its own words. For the speeches, each small box is a term: ",
             "".join('<span class="pv-key"><span class="pv-chip %s"></span>%s</span>' % (cls, words.lower()) for words, cls, _ in reversed(GPD)),
@@ -383,7 +383,7 @@ def in_power(data, mon):
         '<div class="pv-ip-legend" data-first="">%s</div>' % "".join(
             '<span class="pv-key"><span class="pv-key-sw%s"%s></span>%s</span>' % (cls, style, esc(words)) for style, cls, words in keys),
         globe("World map of populists in power, now"),
-        tools(["Map as a picture (PNG)", "Map (SVG)", "Every country and year (CSV)", "Sources and licences", "Copy the link to this view", GET_THIS],
+        tools(["Map as a picture (PNG)", "Map (SVG)", "Every country and year (CSV)", "Sources and licences", "Copy Link to This View", GET_THIS],
               SEND, " pv-ip-tools"),
         room(),
         "<noscript>",
@@ -521,7 +521,7 @@ def one(mon, a=None, iso=""):
             n[family(it["type"])] = n.get(family(it["type"]), 0) + 1
         most = max(n.values())
         out.append('<section data-first=""><h2 class="no-anchor">Over Time</h2><p class="pv-ma-dim">%s in the Monitor, %s. Each dot is one item. '
-                   'Point at it for its heading and click it to read the item.</p>%s<div class="pv-ma-kinds">%s</div></section>' % (
+                   'Point at it for its heading, and click or tap it to read the item.</p>%s<div class="pv-ma-kinds">%s</div></section>' % (
                        plural(len(items), "item", "items"), mon.span(), dots(items, mon), "".join(
                            '<div><span>%s</span><span class="pv-ma-kbar"><span style="width:%d%%;background:%s"></span></span><span class="pv-ma-dim">%d</span></div>'
                            % (esc(k), half_up(100 * n[k] / most), colour, n[k]) for k, colour in FAMILIES if n.get(k))))

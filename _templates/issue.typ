@@ -358,7 +358,7 @@ $endfor$
       *Web page:* #link(issue.url)[#issue.url.replace("https://", "")]
     ],
     [
-      *How it is made.* The editor sets the rules, decides what goes into an issue and answers for every word. The rules say how an issue is made and how an AI assistant is used in it.
+      *How it is made.* The editor sets the rules, decides what goes into an issue and answers for every word. The rules say how an issue is made.
 
       *How to cite.* #issue.editor-inverted, ed. #issue.year. #emph[PopuliVerse Monitor] #issue.number (#issue.month). #if issue.doi != "" [#link("https://doi.org/" + issue.doi)[https:\/\/doi.org\/#issue.doi].] else [#issue.url.]
 

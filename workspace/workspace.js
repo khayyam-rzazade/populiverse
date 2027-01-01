@@ -91,7 +91,13 @@
     return h("span", { class: "pv-name" }, "Populi", h("em", null, "Verse"));
   }
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
-  function show() { clear(app); for (var i = 0; i < arguments.length; i++) add(app, arguments[i]); }
+  // A page without a title of its own (the doors, a message) names the Workspace
+  // in a main heading that only a screen reader reads.
+  function show() {
+    clear(app);
+    for (var i = 0; i < arguments.length; i++) add(app, arguments[i]);
+    if (!app.querySelector("h1")) app.insertBefore(h("h1", { class: "visually-hidden", text: "Workspace" }), app.firstChild);
+  }
   function debounce(fn, ms) {
     var t;
     return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); };
@@ -145,7 +151,7 @@
         return { status: res.status, ok: res.ok, data: data || {} };
       });
     }, function () {
-      return { status: 0, ok: false, data: { error: "The workspace could not be reached. Please check your connection and try again." } };
+      return { status: 0, ok: false, data: { error: "The Workspace could not be reached. Please check your connection and try again." } };
     });
   }
 
@@ -250,7 +256,7 @@
   });
 
   function back() {
-    return h("p", null, h("a", { href: PAGES.home }, "Go to the workspace"));
+    return h("p", null, h("a", { href: PAGES.home }, "Go to the Workspace"));
   }
 
   // The editor's Mac: the pages are there, the server is not.
@@ -260,14 +266,14 @@
     show(
       message(LOCAL
         ? "This is a preview on your own computer. Sign-in works on populiverse.com only, so the doors below do nothing here."
-        : "The workspace cannot be reached just now. Please try again a little later."),
+        : "The Workspace cannot be reached just now. Please try again a little later."),
       doorsBlock(true, true)
     );
   }
   function previewOther() {
     show(message(LOCAL
       ? "This is a preview on your own computer. This page shows its content on populiverse.com, after sign-in."
-      : "The workspace cannot be reached just now. Please try again a little later."), back());
+      : "The Workspace cannot be reached just now. Please try again a little later."), back());
   }
 
   // ------------------------------------------------------------ The doors
@@ -293,7 +299,7 @@
     add(wrap, h("p", { class: "pv-ws-lede" },
       "Your own place on ", pv(), ". Save what you read, add your notes, and write a draft that cites it. See what is new on the actors and countries you follow, and use tools that help you choose cases, build a chronology and make a bibliography."));
     if (!open && !inert) {
-      add(wrap, message("The workspace is open by invitation for now. If you were invited, use the email the invitation went to."));
+      add(wrap, message("The Workspace is open by invitation for now. If you were invited, use the email the invitation went to."));
     }
     var grid = h("div", { class: "pv-ws-doors" });
     grid.appendChild(emailDoor(inert, null));
@@ -599,7 +605,7 @@
       opts.nameOnly ? null : h("div", { class: "pv-ws-pair" }, h("div", null, pos.parts), h("div", null, fld.parts)),
       opts.nameOnly ? null : field("interests", "Research interests (if you wish)", interests,
         "One line, in your own words. For example, the radical right in Central and Eastern Europe."),
-      opts.nameOnly ? null : field("commentary", "Would you like to write for the Commentary?", commentary,
+      opts.nameOnly ? null : field("commentary", "Would you like to write for Commentary?", commentary,
         "Commentary publishes pieces of up to 1,500 words by PhD holders and doctoral candidates. If you answer Yes or Maybe Later, the editor may write to you about it."),
       news && !opts.nameOnly && !opts.answersOnly ? h("p", { class: "pv-ws-check" }, news, h("label", { for: "ws-news" }, "Send me the monthly newsletter")) : null,
       formErr, btn);
@@ -2801,6 +2807,8 @@
   var HELP = ["Write for the Commentary", "Tell a Colleague or a Student", "Cite It in My Work", "Use It in My Teaching",
     "Suggest Works the Library Lacks", "Try New Tools Before They Open", "Not Now"];
   var HELP_NOT_NOW = "Not Now";
+  // The server keeps these two answers in the words above; the screen says them so.
+  var SAID_AS = { "The Commentary": "Commentary", "Write for the Commentary": "Write for Commentary" };
 
   function cardDue(me) {
     return (me.guest || me.finished) && (me.daysUsed || 0) >= CARD_DAYS && !me.feedbackAt && !me.cardLater;
@@ -2858,7 +2866,7 @@
       var wrap = h("div", { class: "pv-ws-fb-boxes" });
       var inputs = list.map(function (v, n) {
         var c = h("input", { type: "checkbox", id: "ws-fb-" + id + "-" + n, value: v, checked: (have || []).indexOf(v) >= 0 });
-        add(wrap, h("p", { class: "pv-ws-check" }, c, h("label", { for: "ws-fb-" + id + "-" + n, text: v })));
+        add(wrap, h("p", { class: "pv-ws-check" }, c, h("label", { for: "ws-fb-" + id + "-" + n, text: SAID_AS[v] || v })));
         return c;
       });
       return { el: wrap, inputs: inputs };

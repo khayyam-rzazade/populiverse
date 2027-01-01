@@ -541,7 +541,7 @@
     // drew before and "Send to Write" is not offered at all.
     PV.figureMaker(ui.tools, picture ? picture.make : null);
     ui.tools.appendChild(el("a", { class: "pv-lib-link", href: "sources.txt", download: "populiverse-data-sources.txt", text: "Sources and licences" }));
-    var link = el("button", { type: "button", class: "pv-lib-link", text: "Copy the link to this view" });
+    var link = el("button", { type: "button", class: "pv-lib-link", text: "Copy Link to This View" });
     link.addEventListener("click", function () { PV.copy(window.location.href, link); });
     ui.tools.appendChild(link);
   }
