@@ -127,7 +127,7 @@
         {
           "tag": "topic:other",
           "label": "Other",
-          "definition": "A subject not listed here, such as climate, health or science. Recurring subjects become new tags, added to this file first."
+          "definition": "A subject not listed here, such as climate, health or science. Recurring subjects become new tags."
         }
       ]
     },
